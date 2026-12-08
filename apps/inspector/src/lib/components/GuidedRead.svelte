@@ -208,9 +208,9 @@
 			device. What the app let you set becomes vendor-app evidence for a profile.
 		</p>
 		<p class="rounded bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950">
-			The steps ask for the app's extreme values, such as its largest gain. <strong
-				>Take your headphones off or mute the output first.</strong
-			>
+			The steps ask for the app's extreme values, such as its largest gain. <strong>
+				Take your headphones off or mute the output first.
+			</strong>
 		</p>
 		<div class="grid grid-cols-[max-content_1fr] items-center gap-x-3 gap-y-2 text-sm">
 			<label for="g-app">Vendor app</label>
@@ -248,8 +248,10 @@
 			type="button"
 			class="rounded bg-teal-700 px-3 py-2 text-sm text-white disabled:opacity-40"
 			disabled={!appName.trim()}
-			onclick={() => (started = true)}>Start the guided read</button
+			onclick={() => (started = true)}
 		>
+			Start the guided read
+		</button>
 	{:else}
 		<ol class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
 			{#each planned as s (s.id)}
@@ -264,8 +266,11 @@
 								: ''} disabled:cursor-default"
 						disabled={state === 'open' || busy}
 						title={state === 'open' ? '' : 'Redo this step'}
-						onclick={() => (target = s)}>{mark[state]} {stepLabel(s)}</button
+						onclick={() => (target = s)}
 					>
+						{mark[state]}
+						{stepLabel(s)}
+					</button>
 				</li>
 			{/each}
 		</ol>
@@ -313,31 +318,39 @@
 						type="button"
 						class="rounded bg-teal-700 px-3 py-2 text-sm text-white disabled:opacity-40"
 						disabled={busy}
-						onclick={read}>Read</button
+						onclick={read}
 					>
+						Read
+					</button>
 					{#if step.ask === 'each'}
 						<button
 							type="button"
 							class="rounded border border-zinc-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-zinc-700"
 							disabled={busy || listed.length === 0}
-							onclick={done}>Done: every type is listed</button
+							onclick={done}
 						>
+							Done: every type is listed
+						</button>
 					{/if}
 					{#if step.ask !== 'count' && step.ask !== 'restore'}
 						<button
 							type="button"
 							class="rounded border border-zinc-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-zinc-700"
 							disabled={busy}
-							onclick={skip}>Skip</button
+							onclick={skip}
 						>
+							Skip
+						</button>
 					{/if}
 					{#if lost && active.transport.kind === 'hid'}
 						<button
 							type="button"
 							class="rounded border border-zinc-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-zinc-700"
 							disabled={busy}
-							onclick={reconnect}>Reconnect</button
+							onclick={reconnect}
 						>
+							Reconnect
+						</button>
 					{/if}
 				</div>
 				{#if busy}<p class="text-xs text-zinc-500">Reading…</p>{/if}

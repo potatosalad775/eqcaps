@@ -83,13 +83,13 @@
 				</p>
 			{/if}
 			<div class="flex flex-wrap gap-3 pt-1 text-sm">
-				<a href="{resolve('/playground')}?profile={encodeURIComponent(p.id)}"
-					>Try in the playground</a
-				>
+				<a href="{resolve('/playground')}?profile={encodeURIComponent(p.id)}">
+					Try in the playground
+				</a>
 				<a href={resolve('/edit/[[id]]', { id: p.id })}>Edit this profile</a>
-				<a href="{resolve('/edit/[[id]]', {})}?copy={encodeURIComponent(p.id)}"
-					>New profile from this one</a
-				>
+				<a href="{resolve('/edit/[[id]]', {})}?copy={encodeURIComponent(p.id)}">
+					New profile from this one
+				</a>
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- links out of the app -->
 				<a href={profileSourceUrl(p)}>Source on GitHub</a>
 				<a href="{dataUrl()}profiles/{p.id}.json">Published JSON</a>
@@ -225,8 +225,10 @@
 								<td class="py-1.5 pr-4 whitespace-nowrap">
 									{s.kind}
 									{#if isCountingSource(s)}<span
-											class="text-xs text-emerald-700 dark:text-emerald-400">verifies</span
-										>{/if}
+											class="text-xs text-emerald-700 dark:text-emerald-400"
+										>
+											verifies
+										</span>{/if}
 								</td>
 								<td class="max-w-md py-1.5 pr-4 break-all">
 									<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external -->

@@ -106,8 +106,10 @@
 							{@render window(v.freq, true)}
 							<span
 								class="absolute top-1/2 -translate-y-1/2 pl-1 whitespace-nowrap text-amber-700 dark:text-amber-400"
-								style:left={pct(span(v.freq)[1])}>when {whenLabel(v.when)}</span
+								style:left={pct(span(v.freq)[1])}
 							>
+								when {whenLabel(v.when)}
+							</span>
 						</div>
 					{/if}
 				{/each}

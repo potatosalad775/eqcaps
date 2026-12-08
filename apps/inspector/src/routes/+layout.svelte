@@ -51,8 +51,10 @@
 						href={link.href}
 						class={link.active(page.route.id ?? '')
 							? 'font-medium text-zinc-900 dark:text-zinc-100'
-							: 'text-zinc-600 dark:text-zinc-400'}>{link.label}</a
+							: 'text-zinc-600 dark:text-zinc-400'}
 					>
+						{link.label}
+					</a>
 				{/each}
 			</nav>
 			<a class="ml-auto text-sm" href="https://github.com/potatosalad775/eqcaps">GitHub</a>
@@ -76,10 +78,9 @@
 
 	<footer class="border-t border-zinc-200 text-xs text-zinc-500 dark:border-zinc-800">
 		<div class="mx-auto flex max-w-6xl flex-wrap gap-x-4 gap-y-1 px-4 py-3">
-			<span
-				>Data {catalog.index?.dataVersion ?? '…'} · format {catalog.index?.schemaVersion ??
-					'…'}</span
-			>
+			<span>
+				Data {catalog.index?.dataVersion ?? '…'} · format {catalog.index?.schemaVersion ?? '…'}
+			</span>
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- data files, not routes -->
 			<span class="flex gap-3">
 				<a href="{dataUrl()}index.json">index.json</a>

@@ -101,8 +101,10 @@
 				<span
 					class="truncate font-mono {f.personal
 						? 'text-amber-700 dark:text-amber-400'
-						: 'text-zinc-500'}">{f.pointer}</span
+						: 'text-zinc-500'}"
 				>
+					{f.pointer}
+				</span>
 				<input
 					value={edits.get(f.pointer) ?? f.value}
 					oninput={(e) => set(f.pointer, e.currentTarget.value)}
@@ -122,30 +124,40 @@
 				type="button"
 				class="rounded bg-teal-700 px-3 py-2 text-sm text-white"
 				title="A profile of its own for this model, extending {groupBase}"
-				onclick={() => go('new')}>Add my device</button
+				onclick={() => go('new')}
 			>
+				Add my device
+			</button>
 			<button
 				type="button"
 				class="rounded border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700"
-				onclick={() => go('fix')}>Propose a change to the group</button
+				onclick={() => go('fix')}
 			>
+				Propose a change to the group
+			</button>
 		{:else if handoff.profileId}
 			<button
 				type="button"
 				class="rounded bg-teal-700 px-3 py-2 text-sm text-white"
-				onclick={() => go('fix')}>Propose a change to {handoff.profileId}</button
+				onclick={() => go('fix')}
 			>
+				Propose a change to {handoff.profileId}
+			</button>
 		{:else}
 			<button
 				type="button"
 				class="rounded bg-teal-700 px-3 py-2 text-sm text-white"
-				onclick={() => go('new')}>Start a profile for this device</button
+				onclick={() => go('new')}
 			>
+				Start a profile for this device
+			</button>
 		{/if}
 		<button
 			type="button"
 			class="rounded border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700"
-			onclick={download}>Download the evidence file</button
+			onclick={download}
 		>
+			Download the evidence file
+		</button>
 	</div>
 </div>

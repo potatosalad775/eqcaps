@@ -129,8 +129,9 @@
 				class="rounded-full border px-2.5 py-0.5 {features.includes(key as Feature)
 					? 'border-teal-600 bg-teal-600 text-white'
 					: 'border-zinc-300 text-zinc-700 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-300'}"
-				>{label}</button
 			>
+				{label}
+			</button>
 		{/each}
 		<label class="ml-auto flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
 			<input type="checkbox" bind:checked={showDeprecated} /> Show deprecated

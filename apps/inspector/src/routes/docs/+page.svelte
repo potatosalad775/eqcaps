@@ -62,22 +62,22 @@ await device.push(write);                         // exactly what you give it: p
 		</p>
 		<table class="text-left text-sm">
 			<tbody>
-				<tr
-					><td class="pr-4 font-mono"><a href="{dataUrl()}index.json">index.json</a></td><td
-						>every profile's id, names, status and device identity, for search and matching</td
-					></tr
-				>
-				<tr
-					><td class="pr-4 font-mono"><a href="{dataUrl()}bundle.json">bundle.json</a></td><td
-						>every current profile in one file, to embed for offline use</td
-					></tr
-				>
+				<tr>
+					<td class="pr-4 font-mono"><a href="{dataUrl()}index.json">index.json</a></td><td>
+						every profile's id, names, status and device identity, for search and matching
+					</td>
+				</tr>
+				<tr>
+					<td class="pr-4 font-mono"><a href="{dataUrl()}bundle.json">bundle.json</a></td><td>
+						every current profile in one file, to embed for offline use
+					</td>
+				</tr>
 				<tr><td class="pr-4 font-mono">profiles/&lt;id&gt;.json</td><td>one profile</td></tr>
-				<tr
-					><td class="pr-4 font-mono"
-						><a href="{dataUrl()}schema/profile.schema.json">schema/profile.schema.json</a></td
-					><td>the JSON Schema</td></tr
-				>
+				<tr>
+					<td class="pr-4 font-mono">
+						<a href="{dataUrl()}schema/profile.schema.json">schema/profile.schema.json</a>
+					</td><td>the JSON Schema</td>
+				</tr>
 			</tbody>
 		</table>
 		<p class="text-sm">

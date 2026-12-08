@@ -168,27 +168,35 @@
 		type="button"
 		class="rounded bg-teal-700 px-3 py-2 text-sm text-white disabled:opacity-40"
 		disabled={!apis.hid || !!busy}
-		onclick={() => choose('hid')}>USB device (HID)</button
+		onclick={() => choose('hid')}
 	>
+		USB device (HID)
+	</button>
 	<button
 		type="button"
 		class="rounded border border-zinc-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-zinc-700"
 		disabled={!apis.serial || !!busy}
-		onclick={() => choose('serial')}>Serial (USB or Bluetooth)</button
+		onclick={() => choose('serial')}
 	>
+		Serial (USB or Bluetooth)
+	</button>
 	<button
 		type="button"
 		class="rounded border border-zinc-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-zinc-700"
 		disabled={!apis.bluetooth || !!busy}
-		onclick={() => choose('ble')}>Bluetooth LE</button
+		onclick={() => choose('ble')}
 	>
+		Bluetooth LE
+	</button>
 	<button
 		type="button"
 		class="rounded border border-zinc-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-zinc-700"
 		disabled={!apis.hid || !!busy}
 		title="Lists every HID device, for identifying one the database doesn't know"
-		onclick={() => choose('hid-any')}>Any HID device</button
+		onclick={() => choose('hid-any')}
 	>
+		Any HID device
+	</button>
 	{#if chosen}
 		<button type="button" class="ml-auto text-sm underline" onclick={disconnect}>Disconnect</button>
 	{/if}
@@ -293,8 +301,10 @@
 						href={newDeviceIssueUrl({
 							device: chosen.identity.usb?.productName ?? chosen.identity.bluetooth?.name ?? '',
 							identity: reportText
-						})}>Open the issue on GitHub</a
+						})}
 					>
+						Open the issue on GitHub
+					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				</div>
 			{/if}
@@ -307,14 +317,14 @@
 					<p class="mt-1 text-sm">
 						<span class="font-mono">{protocol.handler}</span>
 						{#if driver?.source === 'match'}
-							<span class="text-zinc-500"
-								>· from {driver.profileId}, which this device also matches</span
-							>
+							<span class="text-zinc-500">
+								· from {driver.profileId}, which this device also matches
+							</span>
 						{/if}
 						{#if protocol.experimental}
-							<span class="text-amber-700 dark:text-amber-400"
-								>· experimental: a guess from the USB vendor, unconfirmed for this device</span
-							>
+							<span class="text-amber-700 dark:text-amber-400">
+								· experimental: a guess from the USB vendor, unconfirmed for this device
+							</span>
 						{/if}
 					</p>
 				{:else}
@@ -364,8 +374,10 @@
 						type="button"
 						class="rounded bg-teal-700 px-3 py-2 text-sm text-white disabled:opacity-40"
 						disabled={!!busy}
-						onclick={read}>Read the EQ</button
+						onclick={read}
 					>
+						Read the EQ
+					</button>
 				{/if}
 			{/if}
 
@@ -379,19 +391,21 @@
 				{#if profile}
 					<table class="w-full text-left text-xs">
 						<thead class="text-zinc-500">
-							<tr
-								><th class="font-normal"></th><th class="font-normal">Profile</th><th
-									class="font-normal">Wire</th
-								></tr
-							>
+							<tr>
+								<th class="font-normal"></th><th class="font-normal">Profile</th><th
+									class="font-normal"
+								>
+									Wire
+								</th>
+							</tr>
 						</thead>
 						<tbody>
 							{#each wireRows(profile, c.wire) as row (row.field)}
-								<tr class="align-top"
-									><td class="pr-2">{row.field}</td><td class="pr-2">{row.profile}</td><td
-										>{row.wire}</td
-									></tr
-								>
+								<tr class="align-top">
+									<td class="pr-2">{row.field}</td><td class="pr-2">{row.profile}</td><td>
+										{row.wire}
+									</td>
+								</tr>
 							{/each}
 						</tbody>
 					</table>
@@ -483,8 +497,10 @@
 										profile: profile?.id ?? '',
 										wrong: lines.join('\n'),
 										evidence: `Read back from ${which || 'the device'} with the eqcaps inspector:\n${readBackText(ch.filters)}`
-									})}>Report it as a wrong constraint</a
+									})}
 								>
+									Report it as a wrong constraint
+								</a>
 								<!-- eslint-enable svelte/no-navigation-without-resolve -->
 							{/if}
 						</div>
@@ -492,9 +508,9 @@
 				{/each}
 
 				{#if profileId}
-					<button type="button" class="text-sm underline" onclick={openInPlayground}
-						>Open this EQ in the playground</button
-					>
+					<button type="button" class="text-sm underline" onclick={openInPlayground}>
+						Open this EQ in the playground
+					</button>
 				{/if}
 
 				{#if listedEq}

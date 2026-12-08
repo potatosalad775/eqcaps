@@ -163,15 +163,16 @@ Filter 11: ON PK Fc 19000 Hz Gain 0.8 dB Q 0.70`;
 				bind:value={profileId}
 				class="min-w-0 flex-1 rounded border border-zinc-300 bg-white px-2 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 			>
-				{#if !options.some((o) => o.id === profileId)}<option value={profileId}>{profileId}</option
-					>{/if}
+				{#if !options.some((o) => o.id === profileId)}<option value={profileId}>
+						{profileId}
+					</option>{/if}
 				{#each options as o (o.id)}
-					<option value={o.id}
-						>{o.brand}
+					<option value={o.id}>
+						{o.brand}
 						{o.model}{o.engine ? ` (${o.engine})` : ''}{o.status === 'draft'
 							? ''
-							: ` · ${o.status}`}</option
-					>
+							: ` · ${o.status}`}
+					</option>
 				{/each}
 			</select>
 			<a class="text-sm whitespace-nowrap" href={resolve('/p/[id]', { id: profileId })}>View</a>
@@ -195,16 +196,16 @@ Filter 11: ON PK Fc 19000 Hz Gain 0.8 dB Q 0.70`;
 			class="w-full rounded border border-zinc-300 bg-white p-2 font-mono text-xs dark:border-zinc-700 dark:bg-zinc-900"
 		></textarea>
 		<div class="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
-			<span
-				>{parsed.filters.length} filter{parsed.filters.length === 1 ? '' : 's'}, preamp {formatField(
+			<span>
+				{parsed.filters.length} filter{parsed.filters.length === 1 ? '' : 's'}, preamp {formatField(
 					'preamp',
 					parsed.preamp
-				)} dB{parsed.skipped ? `, ${parsed.skipped} switched off` : ''}</span
-			>
+				)} dB{parsed.skipped ? `, ${parsed.skipped} switched off` : ''}
+			</span>
 			{#if text !== SAMPLE}
-				<button type="button" class="underline" onclick={() => (text = SAMPLE)}
-					>Reset to sample</button
-				>
+				<button type="button" class="underline" onclick={() => (text = SAMPLE)}>
+					Reset to sample
+				</button>
 			{/if}
 		</div>
 		{#if parsed.problems.length}
@@ -266,13 +267,18 @@ Filter 11: ON PK Fc 19000 Hz Gain 0.8 dB Q 0.70`;
 								<th></th>
 								<th class="px-2 font-normal">#</th><th class="px-2 font-normal">type</th>
 								<th class="px-2 text-right font-normal">Hz</th><th
-									class="px-2 text-right font-normal">dB · Q</th
+									class="px-2 text-right font-normal"
 								>
-								<th class="px-2 font-normal">type</th><th class="px-2 text-right font-normal">Hz</th
-								>
+									dB · Q
+								</th>
+								<th class="px-2 font-normal">type</th><th class="px-2 text-right font-normal">
+									Hz
+								</th>
 								<th class="px-2 text-right font-normal">dB</th><th
-									class="px-2 text-right font-normal">Q</th
+									class="px-2 text-right font-normal"
 								>
+									Q
+								</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -285,18 +291,20 @@ Filter 11: ON PK Fc 19000 Hz Gain 0.8 dB Q 0.70`;
 									<td class="px-2 py-1 font-mono">{i + 1}</td>
 									<td class="px-2 py-1 font-mono text-zinc-500">{k !== undefined ? k + 1 : ''}</td>
 									<td class="px-2 py-1 font-mono">{w?.type ?? ''}</td>
-									<td class="px-2 py-1 text-right font-mono tabular-nums"
-										>{w ? formatField('freq', w.freq) : ''}</td
-									>
-									<td class="px-2 py-1 text-right font-mono whitespace-nowrap tabular-nums"
-										>{w ? `${formatField('gain', w.gain)} · ${formatField('q', w.q)}` : ''}</td
-									>
+									<td class="px-2 py-1 text-right font-mono tabular-nums">
+										{w ? formatField('freq', w.freq) : ''}
+									</td>
+									<td class="px-2 py-1 text-right font-mono whitespace-nowrap tabular-nums">
+										{w ? `${formatField('gain', w.gain)} · ${formatField('q', w.q)}` : ''}
+									</td>
 									{#if s}
 										<td
 											class="px-2 py-1 font-mono {changed(r.fitted.changes, k, 'type')
 												? 'bg-amber-100 font-semibold dark:bg-amber-900/50'
-												: ''}">{s.type}</td
+												: ''}"
 										>
+											{s.type}
+										</td>
 										{@render cell('freq', s, changed(r.fitted.changes, k, 'freq'))}
 										{@render cell('gain', s, changed(r.fitted.changes, k, 'gain'))}
 										{@render cell('q', s, changed(r.fitted.changes, k, 'q'))}
@@ -336,8 +344,9 @@ Filter 11: ON PK Fc 19000 Hz Gain 0.8 dB Q 0.70`;
 						class="rounded border border-zinc-300 px-2 py-1 dark:border-zinc-700"
 						onclick={() =>
 							copy('Fitted filters copied', formatApo(present(r.fitted.slots), r.fitted.preamp))}
-						>Copy fitted filters (APO text)</button
 					>
+						Copy fitted filters (APO text)
+					</button>
 					<button
 						type="button"
 						class="rounded border border-zinc-300 px-2 py-1 dark:border-zinc-700"
@@ -345,8 +354,10 @@ Filter 11: ON PK Fc 19000 Hz Gain 0.8 dB Q 0.70`;
 							copy(
 								'Written values copied',
 								JSON.stringify({ preamp: r.fitted.preamp, slots: r.fitted.slots }, null, 2)
-							)}>Copy written values (JSON)</button
+							)}
 					>
+						Copy written values (JSON)
+					</button>
 					{#if copied}<span class="self-center text-xs text-zinc-500">{copied}</span>{/if}
 				</div>
 			</div>

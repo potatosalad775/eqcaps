@@ -332,17 +332,19 @@
 		<div
 			class="mt-4 flex flex-wrap items-center gap-3 rounded bg-sky-50 px-3 py-2 text-sm dark:bg-sky-950"
 		>
-			<span
-				>You have an unsent draft of this file from {new Date(draft.saved).toLocaleString()}.</span
-			>
+			<span>
+				You have an unsent draft of this file from {new Date(draft.saved).toLocaleString()}.
+			</span>
 			<button
 				type="button"
 				class="underline"
 				onclick={() => {
 					text = draft!.text;
 					draft = null;
-				}}>Restore it</button
+				}}
 			>
+				Restore it
+			</button>
 			<button
 				type="button"
 				class="underline"
@@ -353,17 +355,19 @@
 					} catch {
 						// Nothing stored.
 					}
-				}}>Discard it</button
+				}}
 			>
+				Discard it
+			</button>
 		</div>
 	{/if}
 
 	{#if handoff}
 		<div class="mt-4 rounded bg-teal-50 px-3 py-2 text-sm dark:bg-teal-950">
 			{#if handoff.action === 'new' && handoff.extends}
-				A profile of its own for your device, extending <span class="font-mono"
-					>{handoff.extends}</span
-				>: fill in its brand, model and id;
+				A profile of its own for your device, extending <span class="font-mono">
+					{handoff.extends}
+				</span>: fill in its brand, model and id;
 				{handoff.guided
 					? 'the constraints the guided read found are written out, overriding what it inherits.'
 					: 'everything else is inherited.'}
@@ -491,9 +495,9 @@
 
 					<div class="space-y-2">
 						<h3 class="font-medium">
-							Every band <span class="text-xs font-normal text-zinc-500"
-								>(the slot template; {inherited ? 'empty fields are inherited' : 'SPEC §5'})</span
-							>
+							Every band <span class="text-xs font-normal text-zinc-500">
+								(the slot template; {inherited ? 'empty fields are inherited' : 'SPEC §5'})
+							</span>
 						</h3>
 						<div class="flex flex-wrap gap-3 text-sm">
 							{#each FILTER_TYPES as t (t)}
@@ -607,8 +611,10 @@
 									<button
 										type="button"
 										class="ml-auto text-xs underline"
-										onclick={() => put((d) => withoutSource(d, i))}>Remove</button
+										onclick={() => put((d) => withoutSource(d, i))}
 									>
+										Remove
+									</button>
 								</div>
 								<input
 									class="{input} w-full"
@@ -622,8 +628,10 @@
 						<button
 							type="button"
 							class="text-sm underline"
-							onclick={() => put((d) => withNewSource(d, today_))}>Add a source</button
+							onclick={() => put((d) => withNewSource(d, today_))}
 						>
+							Add a source
+						</button>
 						<label class="block text-sm" for="f-contributors">Contributors</label>
 						<input
 							id="f-contributors"
@@ -652,8 +660,10 @@
 						type="button"
 						class="ml-auto text-sm underline"
 						disabled={!parsed}
-						onclick={reformat}>Format</button
+						onclick={reformat}
 					>
+						Format
+					</button>
 				</div>
 				<textarea
 					bind:this={textarea}
@@ -694,8 +704,10 @@
 										<span
 											class={issue.severity === 'error'
 												? 'text-red-700 dark:text-red-400'
-												: 'text-amber-700 dark:text-amber-400'}>{issue.code}</span
+												: 'text-amber-700 dark:text-amber-400'}
 										>
+											{issue.code}
+										</span>
 										{issue.path ? `${issue.path}: ` : ''}{issue.message}
 									</button>
 								</li>
@@ -791,8 +803,9 @@
 								type="button"
 								class="underline"
 								onclick={() => download(evidenceName, handoff!.evidence.text)}
-								>Download the evidence file</button
 							>
+								Download the evidence file
+							</button>
 							(<span class="font-mono">{evidenceName}</span>).
 						</li>
 						<li>Open the pull request below.</li>
@@ -814,25 +827,33 @@
 						type="button"
 						class="rounded bg-teal-700 px-3 py-2 text-sm text-white disabled:opacity-40"
 						disabled={!changed || errors.length > 0 || !result || moved}
-						onclick={openPullRequest}>Open a pull request</button
+						onclick={openPullRequest}
 					>
+						Open a pull request
+					</button>
 					<button
 						type="button"
 						class="rounded border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700"
-						onclick={() => copy(text, 'The file')}>Copy the file</button
+						onclick={() => copy(text, 'The file')}
 					>
+						Copy the file
+					</button>
 					<button
 						type="button"
 						class="rounded border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700"
 						disabled={!path}
-						onclick={() => download(fileName(path), text)}>Download the file</button
+						onclick={() => download(fileName(path), text)}
 					>
+						Download the file
+					</button>
 					<button
 						type="button"
 						class="rounded border border-zinc-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-zinc-700"
 						disabled={!changed}
-						onclick={openIssue}>Open an issue instead</button
+						onclick={openIssue}
 					>
+						Open an issue instead
+					</button>
 				</div>
 				{#if notice}<p class="text-sm">{notice}</p>{/if}
 				<p class="text-xs text-zinc-500">
@@ -851,9 +872,9 @@
 					<ul class="mt-1 columns-1 text-sm sm:columns-2">
 						{#each bases as id (id)}
 							<li>
-								<a class="font-mono text-xs" href="{resolve('/edit/[[id]]', {})}?extends={id}"
-									>{id}</a
-								>
+								<a class="font-mono text-xs" href="{resolve('/edit/[[id]]', {})}?extends={id}">
+									{id}
+								</a>
 							</li>
 						{/each}
 					</ul>
