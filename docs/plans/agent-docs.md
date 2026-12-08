@@ -50,4 +50,5 @@ One session with the middle file set an unreleased option in data and left
 
 ## Next
 
-- If the two slips above recur in real work, give each a check, or failing that its line back.
+- The two lines the short file's slips point at, D39 and D43, are back by the owner's call
+  (2026-12-08): no script can check either.

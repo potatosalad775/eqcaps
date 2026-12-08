@@ -6,6 +6,12 @@ accepts), with the engine, client, device bridge and inspector around it.
 Run `npm run lint`, `npm run check` and `npm test` before a commit, and `npm run data:validate`
 after touching `data/`. They say what they want when they fail.
 
+## Always
+
+- Put a reported firmware quirk in `meta.notes` as a warning; never correct for it (D39).
+- `productName` matches exactly, trailing spaces included; a match field takes a list rather than
+  one entry per combination (D43).
+
 ## Never
 
 - Copy vendor code, app bundles or reverse-engineered vendor material, nor anything from
