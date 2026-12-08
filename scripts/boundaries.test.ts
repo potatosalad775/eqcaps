@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const eslint = new ESLint({ cwd: fileURLToPath(new URL('..', import.meta.url)) });
-const RULES = new Set(['no-restricted-imports', 'no-restricted-globals']);
+const RULES = new Set(['no-restricted-imports', 'no-restricted-globals', 'no-restricted-syntax']);
 
 /** The boundary rules that report on `code` placed at `filePath`. */
 async function broken(filePath: string, code: string): Promise<string[]> {
@@ -63,6 +63,18 @@ describe('import boundaries', () => {
 			'bridge src imports core',
 			'packages/device-bridge/src/a.ts',
 			"import '@potatosalad775/eqcaps-core';",
+			[]
+		],
+		[
+			'the engine reads protocol',
+			'packages/core/src/plan.ts',
+			'export const f = (p: { protocol?: object }) => p.protocol;',
+			['no-restricted-syntax']
+		],
+		[
+			'the validator reads protocol',
+			'packages/core/src/validate-profile.ts',
+			'export const f = (p: { protocol?: object }) => p.protocol;',
 			[]
 		],
 		['a relative import ends in .js', 'scripts/a.ts', "import './b.js';", [IMPORTS]],

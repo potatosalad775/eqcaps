@@ -289,6 +289,24 @@ describe('createClient', () => {
 		expect(await other.client.loadIndex()).toBeNull();
 	});
 
+	// Minors only add (SPEC §15), so data written after this client was built still loads.
+	it('reads a newer minor with fields it does not know', async () => {
+		const newer = { ...profile('a'), schemaVersion: '1.99', later: { field: true } };
+		const { client } = setup({
+			'index.json': [
+				{
+					...index(),
+					schemaVersion: '1.99',
+					later: true,
+					profiles: index().profiles.map((e) => ({ ...e, later: 1 }))
+				}
+			],
+			'profiles/a.json': [newer]
+		});
+		expect((await client.loadIndex())?.profiles.map((e) => e.id)).toEqual(['a']);
+		expect((await client.loadProfile('a'))?.band.gain).toEqual({ min: -12, max: 12 });
+	});
+
 	it('works offline from an embedded snapshot', async () => {
 		const snapshot: DataBundle = {
 			schemaVersion: '1.0',

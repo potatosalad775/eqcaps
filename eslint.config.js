@@ -71,6 +71,23 @@ const restrictImports = (patterns) => ({
 });
 const BRIDGE = 'packages/device-bridge/src';
 
+// The engine works on constraints alone: how a device is driven is the bridge's (D2, D53).
+const ENGINE = [
+	'assign',
+	'complete',
+	'dependencies',
+	'domain',
+	'filler',
+	'filter',
+	'fit',
+	'fit-slot',
+	'plan',
+	'project',
+	'resolve',
+	'slots',
+	'validate'
+].map((name) => `packages/core/src/${name}.ts`);
+
 const boundaries = [
 	{ rules: restrictImports([]) },
 	...Object.keys(MAY_IMPORT).map((pkg) => ({
@@ -124,6 +141,19 @@ export default defineConfig(
 		languageOptions: { globals: { ...globals.browser } }
 	},
 	...boundaries,
+	{
+		files: ENGINE,
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: "MemberExpression[property.name='protocol']",
+					message:
+						'SPEC §13.10: the engine never reads `protocol`. Take what it needs as a parameter.'
+				}
+			]
+		}
+	},
 	{
 		files: ['**/*.svelte', '**/*.svelte.ts'],
 		languageOptions: {

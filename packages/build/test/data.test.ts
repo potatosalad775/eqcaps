@@ -32,6 +32,30 @@ describe('data/', () => {
 		expect(onGroup).toEqual([]);
 	});
 
+	// What every device on a protocol shares is said once, in the base named after its handler
+	// (D44): a profile on that handler has the base somewhere above it.
+	it('puts every profile of a protocol-family handler under its base', () => {
+		const parents = new Map(
+			repo.files.map((f) => {
+				const data = JSON.parse(f.text) as { id: string; extends?: string };
+				return [data.id, data.extends] as const;
+			})
+		);
+		const under = (id: string, base: string) => {
+			for (let at: string | undefined = id; at !== undefined; at = parents.get(at)) {
+				if (at === base) return true;
+			}
+			return false;
+		};
+		const outside = [...repo.profiles.values()].flatMap((p) => {
+			const handler = p.protocol?.handler;
+			return handler !== undefined && parents.has(handler) && !under(p.id, handler)
+				? [`${p.id} is driven by ${handler} and doesn't extend it`]
+				: [];
+		});
+		expect(outside).toEqual([]);
+	});
+
 	// An app translates a control by its role, so one left without shows the vendor's English
 	// label in every language. A new control takes a role (a new one in SPEC §9.1 if none fits),
 	// or a line here when the setting is one only its vendor has.
