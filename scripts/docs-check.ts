@@ -6,6 +6,8 @@
 //   decisions   a D<n> citation is a decision in docs/DECISIONS.md; one under its "Archived"
 //               heading says "archived" on the same line. Two digits only: D900 is a Topping DAC.
 //               A number heads one decision
+//   heldBy      a current decision ends with a `Held by:` line: the paths of what checks it
+//               (repoPaths confirms they exist), or `judgment`
 //   sections    a SPEC, INSPECTOR or ARCHITECTURE §N citation is a numbered heading of that doc;
 //               inside one of them, a §N with no doc name before it is one of its own
 //   repoPaths   a backticked repository path names a tracked file or directory (not in plans)
@@ -330,9 +332,36 @@ const planRows: Check = (repo) => {
 		}));
 };
 
+/** A current decision ends by naming the check that fails when it is broken, or `judgment`. */
+const heldBy: Check = (repo) => {
+	const [live = ''] = (repo.texts.get(DECISIONS) ?? '').split(ARCHIVED_HEADING, 1);
+	const lines = live.split('\n');
+	const findings: Finding[] = [];
+	let open: { line: number; number: string } | undefined;
+	const close = () => {
+		if (open) {
+			findings.push({
+				file: DECISIONS,
+				line: open.line,
+				message: `${open.number} doesn't say what holds it: end it with "Held by: \`<path>\`" or "Held by: judgment."`
+			});
+		}
+		open = undefined;
+	};
+	lines.forEach((line, i) => {
+		const number = /^### (D\d+)\./.exec(line)?.[1];
+		if (number !== undefined || /^## /.test(line)) close();
+		if (number !== undefined) open = { line: i + 1, number };
+		else if (line.startsWith('Held by: ')) open = undefined;
+	});
+	close();
+	return findings;
+};
+
 const CHECKS: readonly Check[] = [
 	links,
 	decisions,
+	heldBy,
 	sections,
 	repoPaths,
 	npmScripts,

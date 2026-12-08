@@ -4,7 +4,8 @@ import { checkDocs, type Exception, type Repo } from './docs-check.ts';
 /** The docs every check reads, small. */
 const BASE: Record<string, string> = {
 	'package.json': JSON.stringify({ scripts: { check: 'tsc' } }),
-	'docs/DECISIONS.md': '# Decisions\n\n### D1. Current\n\n## Archived\n\n### D2. Old (archived)\n',
+	'docs/DECISIONS.md':
+		'# Decisions\n\n### D1. Current\n\nHeld by: judgment.\n\n## Archived\n\n### D2. Old (archived)\n',
 	'docs/SPEC.md': '# Spec\n\n## 9. Preamp\n\n### 9.1 Controls\n',
 	'docs/INSPECTOR.md': '# Inspector\n\n## 3. Guided reads\n',
 	'docs/ARCHITECTURE.md': '# Architecture\n\n## 5. Package boundaries\n',
@@ -38,6 +39,18 @@ describe('checkDocs', () => {
 			'docs/a.md:3',
 			'docs/a.md:4'
 		]);
+	});
+
+	it('finds a current decision that names nothing holding it', () => {
+		const decisions = [
+			'### D1. Held',
+			'Held by: `package.json`.',
+			'### D3. Not',
+			'Because.',
+			'## Archived',
+			'### D2. Old (archived)'
+		].join('\n');
+		expect(at(repo({ 'docs/DECISIONS.md': decisions }))).toEqual(['docs/DECISIONS.md:3']);
 	});
 
 	it('finds decisions that do not exist or are archived without saying so', () => {
