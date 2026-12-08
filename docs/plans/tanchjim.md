@@ -95,7 +95,7 @@ no-EQ device profile is ever wanted.
 
 ## Decided (2026-10-28)
 
-The vendor app comes first (D39, dated note): what Tanchjim's app does is what the bridge does on
+The vendor app comes first (D39): what Tanchjim's app does is what the bridge does on
 Tanchjim devices, through `protocol` options so the other KT Micro brands keep the handler's
 behaviour. The frequency halving is per model and the app converts it, so it is the wire format,
 not a firmware quirk. Matching stays exact, with the chip vendor's id (0x31b2 for KT Micro)

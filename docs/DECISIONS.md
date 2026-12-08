@@ -4,8 +4,9 @@ The design decisions that shape eqcaps today, each with its main reason. Numbers
 comments and other docs cite them (`D39`). The decisions since superseded or removed are listed
 under [Archived](#archived), with where the full log of the build-out is kept.
 
-To change a decision, edit its entry here with a dated note, and update [SPEC.md](SPEC.md) in the
-same change if the format is affected. A new decision takes the next free number. A rule a
+To change a decision, edit its entry to say what holds now and why, and update
+[SPEC.md](SPEC.md) in the same change if the format is affected: `git log` has what it said
+before. A new decision takes the next free number. A rule a
 script can check is a check; the rest are here, and agents find them by searching this file.
 Each current decision ends with what holds it: the checks that fail when it is broken, or
 judgment.
@@ -93,17 +94,12 @@ Held by: `conformance/v1/profiles/cases/schema-rule-unknown.json`, `conformance/
 the rest by judgment.
 
 ### D13. JSON Schema is the structural source of truth
-`profile.schema.json` is hand-written; `scripts/codegen.ts` derives `source.schema.json` and the
-TS types. Every language can read JSON Schema. A semantic validator in `core` covers what the
-schema can't, and Ajv lives in `packages/build` so `core` has no dependencies. Format fixtures are
-RFC 7386 merge patches over one valid profile.
-
-*2026-11-22:* codegen also writes the schema's lists of allowed values as constants in `core`
-(`FILTER_TYPES`, `PREAMP_MODES`, `CONTROL_KINDS`, `CONTROL_ROLES`, `SOURCE_KINDS`, `STATUSES`),
-and code that needs one at run time imports it. **Why:** they were typed again by hand where a
-form lists its options or a lenient reader its known values (the bridge's roles and kinds, the
-editor's source kinds, statuses and preamp modes), with nothing tying a copy to the schema; a new
-control role took an edit in two places and a rule in AGENTS.md to remember the second.
+`profile.schema.json` is hand-written; `scripts/codegen.ts` derives `source.schema.json`, the TS
+types and the schema's lists of allowed values as constants in `core`. Code that needs a list at
+run time imports it and never types it again: a copy has nothing tying it to the schema. Every
+language can read JSON Schema. A semantic validator in `core` covers what the schema can't, and Ajv
+lives in `packages/build` so `core` has no dependencies. Format fixtures are RFC 7386 merge patches
+over one valid profile.
 
 Held by: `scripts/codegen.ts`, `eslint.config.js`; the rest by judgment.
 
@@ -141,8 +137,7 @@ Held by: `conformance/v1/profiles/cases/status-needs-evidence.json`,
 
 ### D36. Format v1 frozen (2026-10-03)
 SPEC.md is the v1 definition. It changes only by additive minors (SPEC §15); anything else waits
-for v2 under a new URL prefix. `/v1/` is the only channel served; the pre-freeze `/next/` was
-dropped on 2026-10-04 along with client 0.1.x.
+for v2 under a new URL prefix. `/v1/` is the only channel served.
 
 Held by: judgment.
 
@@ -182,15 +177,11 @@ Held by: `packages/device-bridge/test/protocols.test.ts`, `scripts/released-brid
 
 ### D43. Match fields take lists; group profiles yield at equal specificity
 `vendorId`, `productId`, `productName`, `name` and `namePrefix` take one value or a list, and an
-entry stands for every combination (SPEC §3). This cut the index from 376 KB to 61 KB. At equal
-specificity a device profile beats a group profile.
-
-*2026-11-11:* a device profile no longer has to be carved out of a group. The `match-collision`
-check skips a pair of profiles when exactly one is a group profile, so a device may claim the same
-vendor and product id the group lists. **Why:** the tie was already resolved at run time (the
-group yields), and the carve-outs only repeated the group's vendor list once per device, which
-grew with every device that got its own profile. Two groups, or two devices, still collide. A
-consumer that ignores the tie-break falls back to offering a choice, never a silent pick.
+entry stands for every combination (SPEC §3), which keeps the index small. At equal specificity a
+device profile beats a group profile, so a device may claim the same vendor and product id its
+group lists: the `match-collision` check skips a pair of profiles when exactly one is a group.
+Two groups, or two devices, still collide. A consumer that ignores the tie-break falls back to
+offering a choice, never a silent pick.
 
 Held by: `packages/client/test/client.test.ts`,
 `conformance/v1/profiles/cases/match-group-yields.json`.
@@ -211,21 +202,17 @@ Held by: `conformance/v1/profiles/cases/protocol-writable-presets.json`,
 `conformance/v1/profiles/cases/schema-protocol-writable-bypass.json`; the rest by judgment.
 
 ### D49. Device controls: format 1.2 (2026-10-28)
-`protocol.controls` lists a device's settings besides the EQ (volume, output gain, DAC filter,
-upsampling, USB mode, sound modes, lights, tone, amplifier class, mic gain, channel balance, and
-since 2026-11-11 a headset's noise control, microphone noise reduction and prompt tones, since
-2026-11-21 mute, input, output, a one-value balance, polarity, crossfeed and display brightness),
-because they change what the device plays and whether its EQ applies. Like presets, the data
-says which values the device takes and the handler knows how to send them: ids are each
-handler's vocabulary, values are the device's own numbers, and an optional closed `role` lets
-apps present them alike. Since 2026-11-21 every control in `data/` has a role unless it is a
-setting only its vendor has: an app translates a control by its role, so one left without shows
-the vendor's English label in every language. A control can depend on another control (`when`,
-one level deep) and on firmware, mark values at which the EQ stops applying (`disablesEq`), and
-mark writes that reconnect the device. Controls are opt-in: apps write one only when the user
-changes it, and never raise a volume on their own. The bridge reads the device's firmware so apps
-can choose between firmware-split profiles. The inspector reads controls at most and never writes
-them (invariant 9). First data: the Fosi Audio DS3, from Fosi's web control center.
+`protocol.controls` lists a device's settings besides the EQ (volume, output gain, DAC filter and
+the like), because they change what the device plays and whether its EQ applies. Like presets, the
+data says which values the device takes and the handler knows how to send them: ids are each
+handler's vocabulary, values are the device's own numbers, and an optional closed `role` (SPEC
+§9.1) lets apps present them alike. Every control in `data/` has a role unless it is a setting only
+its vendor has: an app translates a control by its role, so one left without shows the vendor's
+English label in every language. A control can depend on another control (`when`, one level deep)
+and on firmware, mark values at which the EQ stops applying (`disablesEq`), and mark writes that
+reconnect the device. Controls are opt-in: apps write one only when the user changes it, and never
+raise a volume on their own. The bridge reads the device's firmware so apps can choose between
+firmware-split profiles. The inspector reads controls at most and never writes them (invariant 9).
 
 Held by: `packages/build/test/data.test.ts`, `packages/device-bridge/test/handlers.test.ts`,
 `packages/core/src/controls.test.ts`; the rest by judgment.
@@ -234,30 +221,20 @@ Held by: `packages/build/test/data.test.ts`, `packages/device-bridge/test/handle
 Qudelix's devices run a user EQ on top of a headphone EQ, each with its own values, switch and
 memories, over one connection. `protocol.eqs` lists the EQs besides the one the profile
 describes, each with the handler's id for it, the vendor's label, its band count and its own
-presets; everything else in the profile holds for it. One connection drives them all, and core's
-`eqProfile` gives the engine the profile of one. Checked on a 5K and a 5K Plus first: both EQs
-read and written, neither touching the other.
+presets; everything else in the profile holds for it. Core's `eqProfile` gives the engine the
+profile of one. The bridge hands out the device viewed as one EQ: `openDevice` gives the EQ the
+profile describes and `eq(id)` a listed one, over the same connection and queue, while the
+firmware, the controls and closing are the device's from every view. A view holds no state, and
+"which EQ" is said by the app, once.
 Rejected: a profile per EQ sharing the match under different `engine` labels (SPEC §3), which
 ties at every connect, so the user is asked which EQ before anything is read; and a handler
 option or a switch held by the bridge, which is session state posing as device data and leaves
-the profile's band count wrong for the 5K Plus's 20-band headphone EQ. The list sits in `protocol`
+the profile's band count wrong for a headphone EQ of another size. The list sits in `protocol`
 because its ids are the handler's vocabulary, like controls, and the index already carries
 `protocol`. It covers EQs that differ in band count and presets only: one with other filter types
 or domains still needs its own profile. The device's mode that swaps both EQs for one larger EQ
 (Qudelix's single-EQ mode) is not modelled: the handler drives that EQ as the profile's own and
 reports its band count.
-
-*2026-11-21:* the bridge no longer takes the EQ per operation: it hands out the device viewed as
-one EQ. `openDevice` gives it viewed as the EQ the profile describes, and `eq(id)` as a listed
-one, over the same connection and queue: that EQ's `pull`, `push`, switch, presets and band
-count, and its `slots` and `perChannel` in `capabilities`. The firmware, the controls and closing
-are the device's from every view. **Why:** `eq` reached the operations three ways (in the
-request, as a trailing argument, after an optional one), every per-EQ fact was a branch on "own or
-listed" in the session and again in `capabilities`, and both callers that drove two EQs (uniPEQ
-and the Qudelix tests) had written the same adapter to bind it. A view holds no state, so it is
-not the switch rejected above, and "which EQ" is still said by the app, once. A handler gives its
-capabilities for each EQ, which replaces `perChannelEqs`. Breaking for the bridge on npm; the
-format, core and client are unchanged.
 
 Held by: `packages/device-bridge/test/qudelix.test.ts`, `packages/core/src/eqs.test.ts`,
 `eslint.config.js`; the rest by judgment.
@@ -266,13 +243,9 @@ Held by: `packages/device-bridge/test/qudelix.test.ts`, `packages/core/src/eqs.t
 `channels: "independent"`, the value v1 reserved for it, says an EQ holds a filter set and a
 preamp for each output channel, left and right, each with the profile's band count, domains and
 rules. The engine is unchanged: an app runs it once per channel. An app that knows only linked
-EQs still drives such an EQ by writing both channels alike, so older apps lose nothing. First
-data: Topping's DX5 II, whose app edits the channels apart and which stores them apart (seen on
-a maintainer's unit). Only a stereo pair is described; an EQ of more channels (the Qudelix T71's
-surround EQ, crossover drivers) stays out. Left for later: a `channels` of its own for an EQ in
-`protocol.eqs`, which Qudelix's headphone EQ needs (two channels under a one-channel user EQ).
-
-*2026-11-21:* done the same day, as format 1.5 (D55).
+EQs still drives such an EQ by writing both channels alike, so older apps lose nothing. Only a
+stereo pair is described; an EQ of more channels (the Qudelix T71's surround EQ, crossover
+drivers) stays out. An EQ in `protocol.eqs` says its own `channels` (D55).
 
 Held by: `packages/device-bridge/test/handlers.test.ts`,
 `packages/device-bridge/test/protocols.test.ts`, `packages/client/test/client.test.ts`; the rest
@@ -332,19 +305,17 @@ never silently rewrite user filters, and keep "unlimited" one click away.
 Held by: judgment.
 
 ### D12. Enforcement is consumer policy
-Soft path: `validateList` while editing. Hard path: `fit` + `complete` before every device write.
-
-*2026-11-21:* the hard path is one operation, `plan` (D56), which is `fit` + `complete` for each
-channel a write carries. Enforcement is still the consumer's: an app decides when to write and
-whether to show the plan first, and the bridge's `push` takes any written values.
+Soft path: `validateList` while editing. Hard path: `plan` (D56) before every device write. An app
+decides when to write and whether to show the plan first; the bridge's `push` takes any written
+values.
 
 Held by: judgment.
 
 ### D15. Normative vs informative engine behaviour; conformance vectors
-`project`, `resolveSlot` and `validate` are exact across languages. `assign`, `fit` and `complete`
-are normative only through their properties (sound, faithful on valid input, idempotent, safe).
-Ports prove themselves against `conformance/v1/`. No port is scheduled: every known consumer runs
-TypeScript. *2026-11-21:* `plan` (D56) is normative through its properties too.
+`project`, `resolveSlot` and `validate` are exact across languages. `assign`, `fit`, `complete` and
+`plan` are normative only through their properties (sound, faithful on valid input, idempotent,
+safe). Ports prove themselves against `conformance/v1/`. No port is scheduled: every known
+consumer runs TypeScript.
 
 Held by: `packages/core/test/conformance.test.ts`, `packages/core/test/properties.test.ts`.
 
@@ -378,19 +349,16 @@ Held by: `packages/core/src/complete.test.ts`.
 ### D56. The write recipe is an engine operation: `plan` (2026-11-21)
 `plan(profile, wanted, { writesPreamp, perChannel, held })` in `core` gives what a write sends:
 `fit`, then `complete` with what the device holds as hints, for each channel that is written
-(SPEC §13.10). **Why:** "the recipe every app follows" existed only as prose and README snippets,
-so the bridge's README and recipe test, uniPEQ and modernGraphTool had each assembled it, and they
-had come apart: the README and the test sent the preamp for `manual` only, which refuses a push on
-a handler that writes none and leaves an `unknown` device on its old preamp while the bands boost;
-the apps sent it for `manual` and `unknown` where the handler writes one, which is the rule kept,
-as the one that has run on hardware. Formats 1.3, 1.4 and 1.5 each had to be learned by every
-copy, and the bridge's recipe test never pushed a listed EQ or a right channel. It lives in
-`core` because it is pure and made only of `fit` and `complete`; what it needs from the write
-path is two yes-or-no facts, which the bridge's `capabilities` state under the same names, so no
-bridge type enters `core` and the engine still never reads `protocol` (D2). An app's change
-report (what moved, clip risk, whether to ask first) stays the app's, built from each channel's
-`fit` result. Rejected: a package above `core`, `client` and the bridge for it, which about
-thirty lines don't need; and a `push` that takes only a plan, which D12 leaves to the consumer.
+(SPEC §13.10). **Why:** the recipe existed only as prose and README snippets, every app and the
+bridge's own test had assembled a copy, and the copies had come apart on when the preamp is sent.
+The rule kept is the one that has run on hardware: sent for `manual` and `unknown` where the
+handler writes one. It lives in `core` because it is pure and made only of `fit` and `complete`;
+what it needs from the write path is two yes-or-no facts, which the bridge's `capabilities` state
+under the same names, so no bridge type enters `core` and the engine still never reads `protocol`
+(D2). An app's change report (what moved, clip risk, whether to ask first) stays the app's, built
+from each channel's `fit` result. Rejected: a package above `core`, `client` and the bridge for
+it, which so little code doesn't need; and a `push` that takes only a plan, which D12 leaves to
+the consumer.
 
 Held by: `packages/core/src/plan.test.ts`, `conformance/v1/plan.json`, `eslint.config.js`; the
 rest by judgment.
@@ -456,9 +424,8 @@ Held by: `scripts/walkplay-catalog.ts`; the rest by judgment.
 `packages/build` validates `data/` (with file and line, annotated in PR diffs) and publishes
 `/v1/`. The client caches with TTL + ETag, takes an embedded snapshot, and reports failures only
 through `onError`, never throwing into the app. Releases run locally (`npm run release`) so npm
-can prompt for 2FA.
-*2026-10-26:* no data package. Apps read the data from `/v1/` or embed `bundle.json` from a
-GitHub Release.
+can prompt for 2FA. There is no data package: apps read the data from `/v1/` or embed
+`bundle.json` from a GitHub Release.
 
 Held by: `packages/build/test/pipeline.test.ts`, `packages/client/test/client.test.ts`; the rest
 by judgment.
@@ -467,9 +434,9 @@ by judgment.
 Handlers see two transport interfaces (HID and stream), never browser APIs. A handler is a pure
 codec (`encode`, `decode`, `wire`) plus a session that does the I/O. Codecs write exactly what
 they're given, rounded onto the wire grid; anything the wire can't carry is a `BridgeError` before
-anything is sent. Push takes written values (apps run `fit` + `complete` first); pull returns
-them. Tests decode recorded device answers and round-trip every codec, rather than reproducing
-devicePEQ's bytes. Where the bridge deliberately differs from devicePEQ is listed in the archive.
+anything is sent. Push takes written values (apps run `plan` first, D56); pull returns them. Tests
+decode recorded device answers and round-trip every codec, rather than reproducing devicePEQ's
+bytes.
 
 *2026-11-22:* two things an architecture review proposed and withdrew, so they aren't proposed
 again. **A codec returns bare frames**, not frames tagged with what each is (a band, a save).
@@ -509,7 +476,7 @@ by the maintainer's fetch script, kept outside this repository (D52), run by han
 maintainer's scheduled watcher (2026-11-26 below), never in CI; `npm run data:walkplay`
 regenerates the groups from it. A device profile still beats its group on the same pair (D43).
 **Why:** the groups matched every vendor id with every product id of a scheme, a cross product of
-which about 80 of 1501 pairs exist for SchemeNo16. The real pairs are known, so the groups can say
+which only a small share exists. The real pairs are known, so the groups can say
 what exists, and a refresh is a diff someone reads: a new scheme needs a base chosen by hand, a
 named product may deserve its own profile (D37), and `main` deploys `/v1/` on every push.
 
@@ -560,17 +527,12 @@ Held by: `apps/inspector/src/lib/editor.test.ts`, `apps/inspector/src/lib/eviden
 rest by judgment.
 
 ### D40. The inspector never writes to a device
-It calls the bridge's `pull` only. A probe that wrote test values was built and removed: on a real
-device, writes past its band count corrupted its stored EQ, and every firmware quirk is a new risk
-to hardware and hearing. Writing is for apps, through `fit` + `complete`.
-
-*2026-11-22:* the bridge names the reading side. `openReader` gives a device with its reads only
-(`pull`, `currentSlot`, `eqEnabled`, `slots`, `bandCount`, `firmware`, `readControls`), on every
-EQ's view, and the inspector opens devices with nothing else: it no longer imports `openDevice`
-to strip the writes itself. **Why:** the inspector's own copy picked five members by hand, so it
-lacked `firmware` and `readControls`, which reading a device's firmware and controls needs, and a
-write added to the bridge was kept out only by that list. The bridge's test now fails when a new
-member of a device is placed on neither side.
+It reads only. A probe that wrote test values was built and removed: on a real device, writes
+past its band count corrupted its stored EQ, and every firmware quirk is a new risk to hardware
+and hearing. Writing is for apps, through `plan` (D56). The inspector opens devices with the
+bridge's `openReader`, which gives a device's reads and nothing else, on every EQ's view. The
+bridge's test fails when a new member of a device is placed on neither the reading nor the
+writing side, so a write added to the bridge can't reach the inspector by default.
 
 Held by: `apps/inspector/src/lib/no-writes.test.ts`,
 `packages/device-bridge/test/protocols.test.ts`.
