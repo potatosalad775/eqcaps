@@ -241,7 +241,7 @@ A read (T2) is recorded as one experiment:
 ```
 
 A profile cites it as a `community` source: it shows values the device holds, not its limits
-(SPEC §10, DECISIONS D35). The file is named `<date>-<first 6 hex of its SHA-256>.json`.
+(SPEC §10, DECISIONS D35). The file is named `<date>-<a short hash>.json`.
 
 A guided read (§3) adds the vendor app and one experiment per step (DECISIONS D41):
 

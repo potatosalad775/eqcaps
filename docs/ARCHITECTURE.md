@@ -193,9 +193,9 @@ right channel as `right`. Without `right`, a push writes both channels alike, as
 - **Transports.** Handlers see only `HidTransport` and `StreamTransport` (`src/transport.ts`).
   WebHID, Web Serial and Web Bluetooth implementations are in `./browser`, typed structurally; a
   native app supplies its own.
-- **Handlers** are a pure codec (`encode`, `decode`, `wire`) plus a session that does the I/O. 16
-  protocols, ported from devicePEQ `0617f38` and since changed to do what the vendors' own apps
-  do, where one is known (D50): Walkplay's, NICEHCK's, Tanchjim's and Fosi Audio's so far.
+- **Handlers** are a pure codec (`encode`, `decode`, `wire`) plus a session that does the I/O.
+  They were ported from devicePEQ `0617f38` and since changed to do what the vendors' own apps
+  do, where one is known (D50).
 - **Protocols are data.** A profile names its handler, options and presets (D42), inherited from
   its base, so a new device on a known protocol needs no bridge release. `src/protocols.ts`
   checks the block against the handlers and holds per-vendor guesses for devices without a
