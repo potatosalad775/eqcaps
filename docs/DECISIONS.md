@@ -5,7 +5,7 @@ comments and other docs cite them (`D39`). The decisions since superseded or rem
 under [Archived](#archived), with where the full log of the build-out is kept.
 
 To change a decision, edit its entry here with a dated note, and update [SPEC.md](SPEC.md) in the
-same change if the format is affected. A new decision takes the next free number (D56). The rules
+same change if the format is affected. A new decision takes the next free number. The rules
 agents follow are in [AGENTS.md](../AGENTS.md); this file is the record of why.
 
 ---
@@ -399,7 +399,7 @@ rule for unit conversions.
 Walkplay's app has a product catalog: vendor id, product id, `SchemeNo`, brand and model of every
 product. `data/catalogs/walkplay.json` keeps a trimmed
 snapshot of it, facts only (D25), CC0 like the rest of `data/` and not published under `/v1/`.
-The `match.usb` of the ten Walkplay group profiles is generated from the snapshot, one entry per
+The `match.usb` of the Walkplay group profiles is generated from the snapshot, one entry per
 vendor id with its real product ids, and is not edited by hand. What the catalog doesn't list, and
 only devicePEQ `0617f38` does, is kept by hand in the snapshot's `extra` list. The snapshot is
 refreshed by the maintainer's fetch script, kept outside this repository (D52), run by hand or by

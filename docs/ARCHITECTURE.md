@@ -237,10 +237,10 @@ right channel as `right`. Without `right`, a push writes both channels alike, as
 
 Work in progress has a plan in [plans/](plans/), with its status in the plans README.
 
-- **More verified profiles.** Eight are `maintainer-verified`, from guided reads and recordings:
-  CrinEar Protocol Micro, EarAcoustic OSHUN DECO, both Fosi Audio DS3 firmwares and NICEHCK's
-  PureAural, StringSnow, Tears and 10th Anniversary Edition. The Tanchjim FOLA is next. The RME
-  drafts' notes list what to check.
+- **More verified profiles.** Some are `maintainer-verified`, from guided reads and recordings,
+  among them CrinEar Protocol Micro, EarAcoustic OSHUN DECO, both Fosi Audio DS3 firmwares and
+  NICEHCK's PureAural, StringSnow, Tears and 10th Anniversary Edition. The Tanchjim FOLA is next.
+  The RME drafts' notes list what to check.
 - **Vendor apps against the handlers** (D50). Walkplay: the pre-gain in band frames and noise
   reduction. Tanchjim's TTGK devices: whether the firmware filters by the coefficients or the
   band's metadata, which needs a measurement; a Space II retest. More Fosi Audio devices (C1,

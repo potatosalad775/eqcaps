@@ -5,6 +5,7 @@
 //               heading of the linked Markdown file
 //   decisions   a D<n> citation is a decision in docs/DECISIONS.md; one under its "Archived"
 //               heading says "archived" on the same line. Two digits only: D900 is a Topping DAC.
+//               A number heads one decision
 //   sections    a SPEC, INSPECTOR or ARCHITECTURE §N citation is a numbered heading of that doc;
 //               inside one of them, a §N with no doc name before it is one of its own
 //   repoPaths   a backticked repository path names a tracked file or directory (not in plans)
@@ -170,6 +171,19 @@ const decisions: Check = (repo) => {
 	const current = decisionNumbers(live);
 	const archived = decisionNumbers(retired);
 	const findings: Finding[] = [];
+	const headed = new Set<string>();
+	(repo.texts.get(DECISIONS) ?? '').split('\n').forEach((line, i) => {
+		const number = /^### (D\d+)\./.exec(line)?.[1];
+		if (number === undefined) return;
+		if (headed.has(number)) {
+			findings.push({
+				file: DECISIONS,
+				line: i + 1,
+				message: `${number} heads two decisions: the later one takes the next free number`
+			});
+		}
+		headed.add(number);
+	});
 	for (const [file, text] of texts(repo, (p) => isLiveDoc(p) || isSource(p))) {
 		text.split('\n').forEach((line, i) => {
 			for (const m of line.matchAll(/\bD(\d{1,2})\b/g)) {

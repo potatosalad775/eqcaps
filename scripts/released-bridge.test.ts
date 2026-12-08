@@ -48,6 +48,19 @@ function checkOut(tag: string): string {
 
 const tag = releasedTag();
 
+// A released id keeps resolving: a rename leaves the old file behind, `deprecated` with
+// `replacedBy`.
+test.skipIf(tag === undefined)('every profile id of the last release is still in data/', () => {
+	const released = execFileSync('git', ['ls-tree', '-r', '--name-only', tag!, 'data/profiles/'], {
+		cwd: root,
+		encoding: 'utf8'
+	})
+		.split('\n')
+		.flatMap((path) => /([^/]+)\.json$/.exec(path)?.[1] ?? []);
+	const ids = validateRepository().profiles;
+	expect(released.filter((id) => !ids.has(id))).toEqual([]);
+});
+
 // A clone without tags (a shallow one) can't tell; CI fetches them.
 test.skipIf(tag === undefined && !process.env.CI)(
 	'the last released bridge reads every protocol in data/',

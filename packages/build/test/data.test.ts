@@ -19,6 +19,19 @@ describe('data/', () => {
 		expect(repo.profiles.size).toBe(repo.files.length - abstract);
 	});
 
+	// A group is a guess at what its devices share, replaced as they are identified (D37): a
+	// device's profile extends the group's base, so it stays right when the group goes.
+	it('extends no group profile', () => {
+		const groups = new Set(
+			[...repo.profiles.values()].filter((p) => p.device?.group).map((p) => p.id)
+		);
+		const onGroup = repo.files.flatMap((f) => {
+			const parent = (JSON.parse(f.text) as { extends?: string }).extends;
+			return parent !== undefined && groups.has(parent) ? [`${f.path} extends ${parent}`] : [];
+		});
+		expect(onGroup).toEqual([]);
+	});
+
 	// An app translates a control by its role, so one left without shows the vendor's English
 	// label in every language. A new control takes a role (a new one in SPEC §9.1 if none fits),
 	// or a line here when the setting is one only its vendor has.
