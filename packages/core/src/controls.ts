@@ -4,6 +4,37 @@
 import { near, onGrid } from './domain.ts';
 import { firmwareInRange } from './firmware.ts';
 import type { Control } from './types/schema.generated.ts';
+import type { CONTROL_ROLES } from './types/values.generated.ts';
+
+/** What each control role means, in one line: the definition apps and profile authors go by. */
+export const CONTROL_ROLE_MEANINGS: Readonly<Record<(typeof CONTROL_ROLES)[number], string>> = {
+	volume: "The device's playback volume.",
+	'output-gain': 'An amplifier gain or level switch, apart from the volume.',
+	'dac-filter': "The DAC's reconstruction filter.",
+	upsampling: 'Whether, or how, the device upsamples what it plays.',
+	'usb-mode': 'The USB audio class or descriptor set the device presents.',
+	'sound-mode': 'A game, surround or similar processing mode.',
+	light: 'An indicator light.',
+	'tone-bass': 'A bass tone control.',
+	'tone-treble': 'A treble tone control.',
+	'amp-mode': "The amplifier's operating class, such as class AB or class H.",
+	'mic-gain': 'The gain of a built-in microphone input.',
+	'balance-left': 'The gain of the left output channel alone.',
+	'balance-right': 'The gain of the right output channel alone.',
+	'noise-control': "A headset's noise cancelling and transparency modes.",
+	'mic-noise-reduction': 'Noise reduction on a built-in microphone.',
+	'prompt-tone': "The device's own announcement sounds.",
+	'prompt-tone-volume': "The level of the device's announcement sounds.",
+	mute: 'Silences the output.',
+	input: 'The source the device plays.',
+	output: 'The outputs the device plays to.',
+	balance: 'One value for both channels, negative towards the left.',
+	polarity: "The output's absolute phase.",
+	crossfeed: 'Feeds some of each channel into the other, for headphones.',
+	'display-brightness': "A screen's brightness, where `light` is an indicator's.",
+	headroom:
+		"A fixed cut the device applies with an EQ so that boosts don't clip, beside that EQ's preamp."
+};
 
 /** The current value of each control by id; null or missing for one not read, or absent. */
 export type ControlValues = Readonly<Record<string, number | null | undefined>>;

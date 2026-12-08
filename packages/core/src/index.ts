@@ -15,7 +15,7 @@ export type { Issue, IssueCode } from './issues.ts';
 export { EPSILON, near, onGrid, domainForm, domainBounds, isLockedDomain } from './domain.ts';
 export type { DomainForm } from './domain.ts';
 export { compareFirmware, firmwareInRange, firmwareRangesOverlap } from './firmware.ts';
-export { controlPresent, controlTakes, eqDisabledBy } from './controls.ts';
+export { CONTROL_ROLE_MEANINGS, controlPresent, controlTakes, eqDisabledBy } from './controls.ts';
 export type { ControlValues } from './controls.ts';
 export { eqProfile, profileEqs } from './eqs.ts';
 export type { ProfileEq } from './eqs.ts';

@@ -99,8 +99,8 @@ handler or an option treats the device as one it can't drive, and keeps the prof
 The device's settings besides the EQ, each `{ id, name, kind }` and one value the device holds.
 
 - `kind`: `toggle` (0 or 1), `choice` (`values`) or `range` (`range`, in dB only when `unit` says).
-- `role` says what the control is, so apps present it alike across devices: `CONTROL_ROLES` of
-  `packages/core`. `headroom` is a fixed cut beside an EQ's preamp; `balance` is negative leftwards.
+- `role` says what the control is, so apps present it alike across devices. Each role and its
+  meaning is in `CONTROL_ROLE_MEANINGS` of `packages/core`.
 - `eq` (1.6): the control is a setting of one EQ, `true` for the profile's or an id of `eqs`.
 - `when`: it exists only while another control holds one of the values. `firmware`: only on those
   versions. `disablesEq`: the values at which the device doesn't apply the EQ. `reconnect`: a write
