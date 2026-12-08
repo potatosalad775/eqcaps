@@ -64,6 +64,7 @@ Filter 11: ON PK Fc 19000 Hz Gain 0.8 dB Q 0.70`;
 		if (!routerReady) return;
 		const url = new URL(page.url.href);
 		url.searchParams.set('profile', profileId);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the current URL, new search
 		if (url.search !== page.url.search) replaceState(url, {});
 	});
 

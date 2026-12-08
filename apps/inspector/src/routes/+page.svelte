@@ -56,6 +56,7 @@
 		set('connection', connection);
 		set('features', features.join(','));
 		set('deprecated', showDeprecated ? '1' : '');
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the current URL, new search
 		if (url.search !== page.url.search) replaceState(url, {});
 	});
 

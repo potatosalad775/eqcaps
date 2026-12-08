@@ -73,9 +73,9 @@
 		});
 		const target =
 			action === 'fix' && handoff.profileId
-				? resolve('/edit/[[id]]', { id: handoff.profileId })
-				: resolve('/edit/[[id]]', {});
-		await goto(`${target}?device=1`);
+				? resolve('/edit/[[id]]?device=1', { id: handoff.profileId })
+				: resolve('/edit/[[id]]?device=1', {});
+		await goto(target);
 	}
 </script>
 

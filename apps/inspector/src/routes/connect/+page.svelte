@@ -137,7 +137,7 @@
 		} catch {
 			// The playground then shows its sample.
 		}
-		await goto(`${resolve('/playground')}?profile=${encodeURIComponent(profileId)}`);
+		await goto(resolve(`/playground?profile=${encodeURIComponent(profileId)}`));
 	}
 </script>
 
