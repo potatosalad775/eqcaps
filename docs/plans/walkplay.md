@@ -33,11 +33,21 @@ write checks, not yet its snapshots (Next 4).
   them as CB. The KT, CX and MT families are other chips (some 10-byte frames, some with a CRC),
   not covered here; CB1200_32S is not read yet.
 - **CB1100AU (S24)** takes the whole EQ as one block: the ASCII header `EQ1#`, its length, the band
-  count, a gain, then five 32-bit coefficients per band (RBJ at 48 kHz), closed by a CRC-16
-  (polynomial 0x1021, start 0xFFFF). The app sends it as nine 32-byte reports on report id 0xCB,
-  each starting with 0xCB and its index, 10 ms apart, then `[1,tag,0,0,FF]` to apply or
-  `[1,tag,0,1,FF]` to save; `[0x80,0,0,0,FF]` reads the tag (byte 1). It offers no firmware, mic,
-  DAC or pre-gain control for it; 10 bands of the five types. No handler here speaks it.
+  count, a gain, then five 32-bit coefficients per band, closed by a CRC-16 (polynomial 0x1021,
+  start 0xFFFF). The app sends it as nine 32-byte reports on report id 0xCB, each starting with
+  0xCB and its index, 10 ms apart, then `[1,tag,0,0,FF]` to apply or `[1,tag,0,1,FF]` to save;
+  `[0x80,0,0,0,FF]` reads the tag (byte 1). It offers no firmware, mic, DAC or pre-gain control
+  for it; 10 bands of the five types.
+  - **The numbers:** the gain is a linear factor scaled by 2^23, which the app always sends as
+    0 dB; a coefficient is scaled by 2^27, in the order b0, b2, −a1, b1, −a2. Nine reports hold
+    12 bands at most.
+  - **The filters:** RBJ biquads with the angle π·f/48000, which is a design for 96 kHz, as the CB
+    protocol's coefficients are. The shelves use alpha = sin/2Q, not the slope form of the CB
+    protocol, and low-pass and high-pass are true pass filters whose gain is ignored.
+  - **No read:** the device answers only the tag. A band is on the wire as coefficients alone, so
+    nothing a device holds can be shown, and a shelf at 0 dB is the same write as a peak at 0 dB.
+  - The bridge writes it as the app's save does (the block, then the save), since 2026-12-08.
+    No profile names that handler yet, and nothing is tried on a device.
 - **Writing the EQ** (CB): the band frames, then `[1,0x0A,4,0,0,FF,FF]`, which applies it; saving
   adds `[1,0x01,0]`, which writes it to flash, a second later. NICEHCK's app writes the same apply
   and save frames (nicehck.md). A band frame carries the pre-gain in byte 34 and the preset tag in
@@ -142,8 +152,8 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
   of their own, Joy2Hear AA080 (scheme 21) and Strauss & Wagner (scheme 11). Like the catalog's
   other named products, they are left to their scheme's group.
 - **2026-12-08:** scheme 24 has three TANGZU products (AMBER LION, LZD PRO, NE ZHA2), left without
-  a profile: no handler here speaks CB1100AU. Scheme 29 has its first product, `0x3302:0x7203`,
-  named only TBD; its group follows the web app (CB, 8 bands, no pre-gain).
+  a profile: the bridge had no handler for CB1100AU that day. Scheme 29 has its first product,
+  `0x3302:0x7203`, named only TBD; its group follows the web app (CB, 8 bands, no pre-gain).
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -169,10 +179,14 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
 3. **Controls**: add `noiseReduction` (toggle, 0x1B). An app that changes a control may need to
    save it (`[1,1,0]`).
 4. A snapshot checker for `walkplay-peq`.
-5. **Schemes 24, 26, 28, 2801 and 32** (5, 1, 4, 1 and 2 catalog products on 2026-12-08): a group
-   profile each, or none, once a handler for their chip family exists. Scheme 24 (CB1100AU,
-   above) has the most products. **Scheme 25** is CB in the web app (2026-12-08), 10 bands in the
-   app's product details, with no pre-gain: a group on `walkplay-app-10-band` would follow it.
+5. **Scheme 24** (CB1100AU, 5 catalog products on 2026-12-08): once a bridge release has its
+   handler, a base and a group (10 bands, the five types, the editor's limits, no pre-gain), then
+   profiles for the three TANGZU products (D37). Open until a device answers: whether it takes
+   the reports at all, whether the angle π·f/48000 puts a band where the app shows it, and
+   whether the gain in the block acts as a pre-gain. **Schemes 26, 28, 2801 and 32** (1, 4, 1
+   and 2 products): a group profile each, or none, once a handler for their chip family exists.
+   **Scheme 25** is CB in the web app (2026-12-08), 10 bands in the app's product details, with
+   no pre-gain: a group on `walkplay-app-10-band` would follow it.
    **Scheme 29**: check its band count against the product's details or a device; 8 is the web
    app's default.
 6. **Device profiles for named catalog products** (D37), starting with the schemes the bridge

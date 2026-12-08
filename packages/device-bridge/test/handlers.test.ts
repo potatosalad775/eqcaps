@@ -36,6 +36,10 @@ import {
 	type ToppingFamily
 } from '../src/handlers/topping-usb-hid.ts';
 import { ritaCodec } from '../src/handlers/tanchjim-rita-serial.ts';
+import {
+	walkplayCb1100auCodec,
+	walkplayCb1100auHid
+} from '../src/handlers/walkplay-cb1100au-hid.ts';
 import { encodeWalkplayControl, walkplayHidCodec } from '../src/handlers/walkplay-hid.ts';
 import { outputReportSize, typeCodes } from '../src/io.ts';
 import { utf8Decode, utf8Encode } from '../src/platform.ts';
@@ -1698,6 +1702,163 @@ describe("Moondrop USB HID as Moondrop's web app drives it", () => {
 		expect(() => moondropUsbHidCodec.encode({ ...two, slot: 2 }, {})).toThrow(
 			expect.objectContaining({ code: 'invalid-request' })
 		);
+	});
+});
+
+describe("Walkplay CB1100AU as Walkplay's web app drives it", () => {
+	const codec = walkplayCb1100auCodec;
+	const band = (type: Filter['type'], freq: number, gain: number, q = 0.7): Filter => ({
+		type,
+		freq,
+		gain,
+		q
+	});
+	/** The block the first nine reports carry, 30 bytes each after the index. */
+	const blockOf = (frames: readonly { data: Uint8Array }[]) =>
+		frames.slice(0, 9).flatMap((f) => [...f.data.slice(1)]);
+	const i32 = (b: number[], at: number) =>
+		b[at]! | (b[at + 1]! << 8) | (b[at + 2]! << 16) | (b[at + 3]! << 24) | 0;
+	/** A band's [b0, b1, b2, a1, a2], from the block's order b0, b2, −a1, b1, −a2 in Q4.27. */
+	const biquad = (b: number[], index: number) => {
+		const w = Array.from({ length: 5 }, (_, i) => i32(b, 18 + 20 * index + 4 * i) / 2 ** 27);
+		return [w[0]!, w[3]!, w[1]!, -w[2]!, -w[4]!];
+	};
+	/** The gain in dB of a biquad at `freq`, for a 96 kHz angle. */
+	const gainAt = ([b0, b1, b2, a1, a2]: number[], freq: number) => {
+		const w = (2 * Math.PI * freq) / 96000;
+		const mag = (c0: number, c1: number, c2: number) =>
+			Math.hypot(
+				c0 + c1 * Math.cos(w) + c2 * Math.cos(2 * w),
+				c1 * Math.sin(w) + c2 * Math.sin(2 * w)
+			);
+		return 20 * Math.log10(mag(b0!, b1!, b2!) / mag(1, a1!, a2!));
+	};
+
+	test('the EQ is one block in nine reports, then the save under the preset tag', () => {
+		const frames = codec.encode({ filters: [band('PK', 1000, 6), band('LSC', 100, -3)] }, {});
+		expect(frames).toHaveLength(10);
+		expect(frames.every((f) => f.reportId === 0xcb && !f.feature)).toBe(true);
+		expect(frames.slice(0, 9).map((f) => [f.data.length, f.data[0]])).toEqual(
+			Array.from({ length: 9 }, (_, i) => [31, i])
+		);
+		const b = blockOf(frames);
+		// "EQ1#", the length of what follows it, the band count twice, unity pre-gain in Q8.23.
+		expect(b.slice(0, 18)).toEqual([
+			...[0x45, 0x51, 0x31, 0x23],
+			...[14 + 40, 0],
+			...[0, 2, 4, 5, 1, 2, 0, 0],
+			...[0, 0, 0x80, 0]
+		]);
+		// CRC-16, polynomial 0x1021 from 0xFFFF, over the 58 bytes before it; zeros after.
+		let crc = 0xffff;
+		for (const byte of b.slice(0, 58)) {
+			crc ^= byte << 8;
+			for (let i = 0; i < 8; i++) crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xffff;
+		}
+		expect(b.slice(58, 60)).toEqual([crc & 0xff, crc >> 8]);
+		expect(b.slice(60).every((v) => v === 0)).toBe(true);
+		expect([...frames[9]!.data]).toEqual([1, 101, 0, 1, 0xff]);
+		expect([...codec.encode({ filters: [], slot: 7 }, {})[9]!.data]).toEqual([1, 7, 0, 1, 0xff]);
+	});
+
+	test('a band is its biquad at the angle π·f/48000', () => {
+		const b = blockOf(
+			codec.encode(
+				{
+					filters: [
+						band('PK', 1000, 6),
+						band('LSC', 200, -4),
+						band('HSC', 8000, 5),
+						band('LPQ', 5000, 0),
+						band('HPQ', 80, 0)
+					]
+				},
+				{}
+			)
+		);
+		expect(gainAt(biquad(b, 0), 1000)).toBeCloseTo(6, 4);
+		expect(gainAt(biquad(b, 0), 20)).toBeCloseTo(0, 1);
+		expect(gainAt(biquad(b, 1), 1)).toBeCloseTo(-4, 2);
+		expect(gainAt(biquad(b, 1), 200)).toBeCloseTo(-2, 4);
+		expect(gainAt(biquad(b, 2), 47999)).toBeCloseTo(5, 2);
+		expect(gainAt(biquad(b, 2), 8000)).toBeCloseTo(2.5, 4);
+		// A pass filter is 20·log10(Q) at its corner, unity far inside and silent far outside.
+		expect(gainAt(biquad(b, 3), 5000)).toBeCloseTo(20 * Math.log10(0.7), 3);
+		expect(gainAt(biquad(b, 3), 20)).toBeCloseTo(0, 3);
+		expect(gainAt(biquad(b, 3), 47990)).toBeLessThan(-100);
+		expect(gainAt(biquad(b, 4), 80)).toBeCloseTo(20 * Math.log10(0.7), 2);
+		expect(gainAt(biquad(b, 4), 20000)).toBeCloseTo(0, 3);
+	});
+
+	test('the pre-gain is a linear factor, and the tag comes back', () => {
+		const frames = codec.encode({ filters: [band('PK', 1000, 6)], preamp: -6, slot: 3 }, {});
+		expect(i32(blockOf(frames), 14)).toBe(Math.round(10 ** (-6 / 20) * 2 ** 23));
+		expect(codec.decode(frames, {})).toEqual({
+			filters: [band('PK', 1000, 6)],
+			preamp: -6,
+			slot: 3
+		});
+	});
+
+	test('decode finds the band again, down to the corners of the grid', () => {
+		const filters = [
+			band('PK', 20, 0.1, 10),
+			band('PK', 20000, -18, 0.1),
+			band('LSC', 20, 0.1, 10),
+			band('LSC', 20000, 18, 0.1),
+			band('HSC', 20, -0.1, 10),
+			band('HSC', 20, 18, 10),
+			band('HSC', 20000, -18, 0.1),
+			band('LPQ', 20, 0, 10),
+			band('HPQ', 20000, 0, 0.1),
+			band('PK', 1234, 0, 3.21)
+		];
+		expect(codec.decode(codec.encode({ filters }, {}), {}).filters).toEqual(filters);
+	});
+
+	test('bands with one response are one write: decode gives the plainest', () => {
+		const back = (f: Filter) => codec.decode(codec.encode({ filters: [f] }, {}), {}).filters[0];
+		expect(back(band('LSC', 300, 0, 2))).toEqual(band('PK', 300, 0, 2));
+		expect(back(band('HSC', 300, 0, 2))).toEqual(band('PK', 300, 0, 2));
+		expect(back(band('LPQ', 300, 5, 2))).toEqual(band('LPQ', 300, 0, 2));
+		expect(back(band('HPQ', 300, -5, 2))).toEqual(band('HPQ', 300, 0, 2));
+	});
+
+	test('what the block or a coefficient cannot hold is refused', () => {
+		const refusal = (request: Parameters<typeof codec.encode>[0]) => {
+			try {
+				codec.encode(request, {});
+			} catch (e) {
+				return (e as BridgeError).code;
+			}
+			return undefined;
+		};
+		const flat = band('PK', 1000, 0);
+		expect(refusal({ filters: Array.from({ length: 12 }, () => flat) })).toBeUndefined();
+		expect(refusal({ filters: Array.from({ length: 13 }, () => flat) })).toBe('invalid-request');
+		expect(refusal({ filters: [flat], slot: 256 })).toBe('invalid-request');
+		expect(refusal({ filters: [band('HSC', 20, 18.1)] })).toBe('unrepresentable');
+		expect(refusal({ filters: [band('PK', 19, 0)] })).toBe('unrepresentable');
+		expect(refusal({ filters: [band('NO', 1000, 0)] })).toBe('unsupported-type');
+	});
+
+	test('a push waits 10 ms between the reports of the block and none before the save', async () => {
+		const { t, sent } = scriptedHid();
+		const sleeps: number[] = [];
+		await walkplayCb1100auHid.push(hidContext(t, {}, sleeps), { filters: [pk(1000, 2)] });
+		expect(sent).toHaveLength(10);
+		expect(sent[9]).toEqual([1, 101, 0, 1, 0xff]);
+		expect(sleeps).toEqual(new Array(8).fill(10));
+	});
+
+	test('has no EQ read, and asks the device for its preset tag', async () => {
+		const { t, sent } = scriptedHid((d) => (d[0] === 0x80 ? [[0x80, 42, 0, 0, 0]] : []));
+		const ctx = hidContext(t, {});
+		await expect(walkplayCb1100auHid.pull(ctx, {})).rejects.toMatchObject({
+			code: 'unsupported'
+		});
+		expect(await walkplayCb1100auHid.currentSlot!(ctx)).toBe(42);
+		expect(sent).toEqual([[0x80, 0, 0, 0, 0xff]]);
 	});
 });
 

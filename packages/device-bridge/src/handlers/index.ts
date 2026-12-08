@@ -15,12 +15,14 @@ import { qudelixUsbHid } from './qudelix-usb-hid.ts';
 import { qudelixV2UsbHid } from './qudelix-v2-usb-hid.ts';
 import { tanchjimRitaSerial } from './tanchjim-rita-serial.ts';
 import { toppingUsbHid } from './topping-usb-hid.ts';
+import { walkplayCb1100auHid } from './walkplay-cb1100au-hid.ts';
 import { walkplayHid } from './walkplay-hid.ts';
 
 /** Every handler, by id. */
 export const HANDLERS = {
 	'fiio-usb-hid': fiioUsbHid,
 	'walkplay-hid': walkplayHid,
+	'walkplay-cb1100au-hid': walkplayCb1100auHid,
 	'moondrop-usb-hid': moondropUsbHid,
 	'moondrop-old-fashioned-hid': moondropOldFashionedHid,
 	'conexant-usb-hid': conexantUsbHid,

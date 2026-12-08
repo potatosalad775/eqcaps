@@ -134,6 +134,7 @@ const OPTIONS: {
 		linkCheck: flag,
 		ledCommand: byte
 	},
+	'walkplay-cb1100au-hid': {},
 	'moondrop-old-fashioned-hid': {},
 	'conexant-usb-hid': {},
 	'ktmicro-usb-hid': {

@@ -42,6 +42,8 @@ const add = (handler: string, options: object = {}, from: Pick<Variant, 'eq' | '
 	variants.set(`${handler} ${JSON.stringify(options)}`, { handler, options, ...from });
 for (const p of Object.values(PROTOCOLS)) add(p.handler, p.options);
 for (const v of KNOWN_HID_VENDORS) add(guessProtocol(v)!.handler, guessProtocol(v)!.options);
+// Walkplay's CB1100AU: no profile names it yet.
+add('walkplay-cb1100au-hid');
 // Airoha: the BLE layout, which the handler takes from the transport.
 add('airoha', { ble: true }, { kind: 'ble' });
 // Qudelix: the speaker EQ, which an operation selects (SPEC §9.2), not a profile's options.
@@ -98,6 +100,13 @@ function onGrid(w: WireField, lo: number, hi: number): fc.Arbitrary<number> {
 const freqs = (wire: WireGrid) =>
 	'values' in wire.freq ? fc.constantFrom(...wire.freq.values) : onGrid(wire.freq, 10, 20000);
 
+/**
+ * Codecs whose wire holds a band as coefficients alone: a response, not a band. Two bands with
+ * one response (a shelf and a peak at 0 dB, a pass filter at any gain) are one write, so what
+ * `decode` owes is a request that writes the same frames.
+ */
+const RESPONSE_ONLY: ReadonlySet<string> = new Set(['walkplay-cb1100au-hid']);
+
 const close = (a: number | undefined, b: number | undefined) =>
 	a !== undefined && b !== undefined && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
 
@@ -141,8 +150,12 @@ describe.each(
 	test('decode(encode(request)) gives the request back', () => {
 		fc.assert(
 			fc.property(request, (r) => {
-				const state = codec.decode(codec.encode(r, options), options);
-				expectFilters(state.filters, r.filters);
+				const frames = codec.encode(r, options);
+				const state = codec.decode(frames, options);
+				if (RESPONSE_ONLY.has(id)) {
+					const filters = state.filters as Filter[];
+					expect(codec.encode({ ...r, filters }, options)).toEqual(frames);
+				} else expectFilters(state.filters, r.filters);
 				if (r.preamp !== undefined) expect(close(state.preamp, r.preamp)).toBe(true);
 			}),
 			{ numRuns: 50 }
