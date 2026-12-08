@@ -15,15 +15,39 @@ note said the vendor app comes first, and agents followed CLAUDE.md.
 - **AGENTS.md** is the one agent file; CLAUDE.md only imports it (`@AGENTS.md`), as in uniPEQ.
   Short imperatives: what the repo is, commands, sources of truth in order (the vendor's app,
   recorded device answers, devicePEQ), hard rules, where things live.
-- **A rule exists for agents only if it is a line in AGENTS.md.** DECISIONS.md stays as the human
-  record of why, and is not where an agent looks up what to do.
+- **AGENTS.md holds only what no check and no doc carries.** Agents search DECISIONS.md and
+  SPEC.md for the rest without being sent there (the comparison below).
 - **A rule a script can check is a check, not a line**: it fails `npm run check` or the linter.
 - **Skills for repeated procedures.** The first, reading a vendor app, is kept in the maintainer's
   private folder (D52).
 
+## The fresh-session comparison (2026-12-08)
+
+Three AGENTS.md files on the same commit: the rules left after the checks took theirs (5280
+bytes), the data and bridge rules alone (2446), and the commands with four lines no check can undo
+(882). Two tasks, a new device profile and a per-vendor option on a shared handler, three fresh
+sessions each, scored out of 10 by held-out tests and a judge that saw only the diffs. The rule,
+written before the runs: the longer file stays only if it wins by 2 of 20.
+
+| AGENTS.md | Profile task, median (range) | Option task, median (range) | Sum |
+| --- | --- | --- | --- |
+| 5280 bytes | 9.5 (9.5 to 10) | 9.5 (9.5 to 10) | 19.0 |
+| 2446 bytes | 10 (10 to 10) | 9.0 (7.6 to 9.5) | 19.0 |
+| 882 bytes | 9.05 (9.0 to 9.05) | 8.55 (8.55 to 9.5) | 17.6 |
+
+Neither longer file won by 2, so the 882-byte file is AGENTS.md. Every session with it searched
+DECISIONS.md and SPEC.md unprompted. Across all 18, INSPECTOR.md was never opened and
+ARCHITECTURE.md once, by a search.
+
+What the short file cost, each in the sessions that had no line for it:
+
+- Two of three left the product name out of `match.usb` though it was given with its trailing
+  space (D43).
+- One narrowed a gain range for a reported quirk, and one recorded the report nowhere (D39).
+
+One session with the middle file set an unreleased option in data and left
+`scripts/released-bridge.test.ts` failing: the check caught what its prose had not prevented.
+
 ## Next
 
-- Check it by starting a fresh session on a past task (the Tanchjim read of its Walkplay-chip
-  devices, say) and seeing whether it follows the vendor app without being told.
-- A second skill if another procedure repeats: recording a device with the WebHID recorder and
-  adding an adapter is the likely one (tools/userscripts/README.md covers it for people).
+- If the two slips above recur in real work, give each a check, or failing that its line back.

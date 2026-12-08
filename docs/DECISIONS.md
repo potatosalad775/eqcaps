@@ -5,8 +5,8 @@ comments and other docs cite them (`D39`). The decisions since superseded or rem
 under [Archived](#archived), with where the full log of the build-out is kept.
 
 To change a decision, edit its entry here with a dated note, and update [SPEC.md](SPEC.md) in the
-same change if the format is affected. A new decision takes the next free number. The rules
-agents follow are in [AGENTS.md](../AGENTS.md); this file is the record of why.
+same change if the format is affected. A new decision takes the next free number. A rule a
+script can check is a check; the rest are here, and agents find them by searching this file.
 
 ---
 
