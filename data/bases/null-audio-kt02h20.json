@@ -1,0 +1,50 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"abstract": true,
+	"id": "null-audio-kt02h20",
+	"schemaVersion": "1.2",
+	"kind": "hardware",
+	"bandCount": 5,
+	"band": {
+		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ"],
+		"freq": { "min": 20, "max": 20000, "step": 1 },
+		"q": { "min": 0.2, "max": 60, "step": 0.01 },
+		"gain": { "min": -12, "max": 12, "step": 0.1 }
+	},
+	"preamp": { "mode": "none" },
+	"protocol": {
+		"handler": "ktmicro-usb-hid",
+		"options": {
+			"enableRegister": "0x24",
+			"enableLast": true,
+			"typeFlag": 8,
+			"preampRegister": false,
+			"frameDelay": 15
+		},
+		"disconnectOnSave": true,
+		"controls": [
+			{
+				"id": "globalGain",
+				"name": "Gain Switch",
+				"kind": "choice",
+				"role": "output-gain",
+				"values": [
+					{ "value": 7, "name": "Low" },
+					{ "value": 11, "name": "Mid" },
+					{ "value": 15, "name": "High" }
+				]
+			}
+		]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Null Audio PEQ Studio web app (https://peq.null-audio.com), as served 2026-10-27: how it reads, previews and saves the EQ, its band editor and its Gain Switch",
+				"date": "2026-12-08"
+			}
+		],
+		"notes": "What Null Audio's web app does with its KT02H20 DAC: 5 bands from register 0x26 in the KT Micro register layout (gain s16 x 10 with the frequency, then Q u16 x 1000 with the type), peaking, low-pass, high-pass, low shelf and high shelf, 20 to 20000 Hz in whole Hz, gain +/-12 dB in 0.1 dB steps and Q 0.2 to 60, two decimals from its slider (0.001 on the wire). The type byte is the type code plus 8, as in Walkplay's app; this app does not mask a type it reads. It has no pre-gain and never touches register 0x66. A preview writes the ten band registers 15 ms apart and then a 1 to register 0x24, without saving; a save does the same 10 ms apart and adds the commit, after which the device leaves USB and comes back, and the app connects again. It waits for no answer to a write. The bridge sends the commit with every push, so every push is the app's save. Gain Switch is register 0x3b with three of its sixteen steps, 7, 11 and 15, which the app calls Low, Mid and High (-9, -3 and +3 dB by its own account); it shows any other step as another setting, and a changed step lasts only with the next save. One deliberate difference: before it reads or writes the bands the app writes 0x65 to register 0x02, which the bridge does not send; what that register does is not known, and Walkplay's app keeps its own preset index there. If a push does not take on a device, this is the first thing to try. The app never writes a 0 to register 0x24, so it has no EQ off switch; the bridge can still write one, which is how Kiwi Ears' KT firmware turns its EQ off. These are the app's editor limits, and nothing here is confirmed on a device. The app's graph draws every band as peaking whatever its type. Out of scope: the firmware update in Null Audio's Android app."
+	}
+}
