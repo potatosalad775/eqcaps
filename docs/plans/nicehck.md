@@ -77,7 +77,7 @@ Each recording is `test/recordings/2026-10-28-nicehck-<device>.json`.
 - The default slot stays 101: it works, and the app shows it as "custom", as it does for its own
   custom writes there.
 - The brand stays NiceHCK and the ids stay `nicehck-*` (2026-10-28): they are sold as NICEHCK
-  products, and ids are permanent once published (invariant 4). Each profile's notes say the app
+  products, and ids are permanent once published. Each profile's notes say the app
   files it under YUANDAO.
 - Walkplay's catalog lists `0x3302:0x4322` as scheme 16 with no name; StringSnow, Tears and the
   10th Anniversary Edition aren't in it. The PureAural wins over the scheme 16 group, by

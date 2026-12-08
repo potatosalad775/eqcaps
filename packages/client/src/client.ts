@@ -35,7 +35,7 @@ export interface ClientOptions {
 	timeout?: number;
 	/**
 	 * An embedded bundle.json, used when neither the network nor the cache has an answer, so the
-	 * app works offline and without the CDN (invariant 8).
+	 * app works offline and without the CDN.
 	 */
 	snapshot?: DataBundle;
 	/** Every failure is reported here and nowhere else; the client never throws. */

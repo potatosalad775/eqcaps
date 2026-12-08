@@ -17,7 +17,7 @@ export interface HidReportInfo {
 	size?: number;
 }
 
-/** A HID collection, as far as a bridge or a descriptor dump needs it (INSPECTOR §2 T1). */
+/** A HID collection, as far as a bridge or a descriptor dump needs it. */
 export interface HidCollectionInfo {
 	usagePage: number;
 	usage: number;

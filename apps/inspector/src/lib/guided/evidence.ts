@@ -1,5 +1,5 @@
-// A guided read's evidence file (INSPECTOR §6, DECISIONS D41): the T2 file of the first read, plus
-// the vendor app, one experiment per step with its full read-back, and the constraints found.
+// A guided read's evidence file (D41): the first read's file, plus the vendor app, one experiment
+// per step with its full read-back, and the constraints found.
 
 import type { EvidenceReport, GuidedExperiment } from '../evidence.ts';
 import type { Derived } from './constraints.ts';

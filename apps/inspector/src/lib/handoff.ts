@@ -32,7 +32,7 @@ export interface Handoff {
 	/** The protocol reads as many bands as it is asked for, so the count says nothing (D33). */
 	needsBandCount: boolean;
 	/**
-	 * A guided read (T3) rather than a single read: the evidence file is cited as `vendor-app`
+	 * A guided read rather than a single read: the evidence file is cited as `vendor-app`
 	 * (D41), and the constraints it found go into the profile, with what it didn't settle in the
 	 * notes.
 	 */

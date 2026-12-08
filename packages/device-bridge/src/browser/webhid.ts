@@ -23,7 +23,7 @@ function reportInfo(r: HidReportInfoLike): HidReportInfo {
 	return info;
 }
 
-/** The descriptor's collections in the bridge's shape (also the T1 descriptor dump). */
+/** The descriptor's collections in the bridge's shape (also the inspector's descriptor dump). */
 export function hidCollections(collections: readonly HidCollectionInfoLike[]): HidCollectionInfo[] {
 	return collections.map((c) => ({
 		usagePage: c.usagePage ?? 0,
@@ -109,7 +109,7 @@ function preferred(devices: readonly HidDeviceLike[]): HidDeviceLike | undefined
 export interface RequestHidOptions {
 	/** Database entries whose devices to offer, on top of the vendors `guessProtocol` knows. */
 	entries?: Iterable<ChooserEntry>;
-	/** Offer every HID device: for identifying unknown devices (INSPECTOR T1). */
+	/** Offer every HID device: for identifying unknown devices. */
 	anyDevice?: boolean;
 	/** Default: `navigator.hid`. */
 	hid?: HidLike;

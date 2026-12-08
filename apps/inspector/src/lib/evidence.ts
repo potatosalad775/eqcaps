@@ -1,4 +1,4 @@
-// Evidence files (INSPECTOR §6): what the inspector saw on a device, as a JSON file the contributor
+// Evidence files: what the inspector saw on a device, as a JSON file the contributor
 // reviews, downloads and submits with a profile change. Stored in the repository at
 // data/evidence/<profile id>/<date>-<short hash>.json and referenced from meta.sources.
 
@@ -7,7 +7,7 @@ import type { DeviceIdentity, PullResult } from '@potatosalad775/eqcaps-device-b
 import type { GuidedConstraints } from './guided/constraints.ts';
 import type { Change, Conclusion, StepAsk, StepField } from './guided/types.ts';
 
-/** A read-back (T2): the EQ the device holds, as its protocol reports it. No push. */
+/** A read-back: the EQ the device holds, as its protocol reports it. No push. */
 export interface ReadExperiment {
 	id: 'read';
 	readBack: {
@@ -21,7 +21,7 @@ export interface ReadExperiment {
 }
 
 /**
- * A guided read's step (T3, DECISIONS D41): the instruction, the full read-back, what changed since
+ * A guided read's step (D41): the instruction, the full read-back, what changed since
  * the previous read, and what it established. A skipped step has only `id` and `skipped`; an
  * `each` step the user finished has `done`.
  */
@@ -117,7 +117,7 @@ export function readEvidence(input: {
 	};
 }
 
-/** A string in the report, by JSON Pointer, for the PII review (INSPECTOR §6). */
+/** A string in the report, by JSON Pointer, for the PII review. */
 export interface StringField {
 	pointer: string;
 	value: string;

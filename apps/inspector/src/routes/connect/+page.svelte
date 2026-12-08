@@ -1,5 +1,5 @@
 <script lang="ts">
-	// T1 identify, T2 read and T3 guided read (INSPECTOR §2): connect a device, show what it says
+	// Identify, read and guided read: connect a device, show what it says
 	// about itself, match it against the database, and read its EQ back to check the profile. The
 	// state and its rules are the read session's (lib/read-session.ts); this page shows it, and
 	// asks the browser for a device. The inspector never writes to one: the session and GuidedRead

@@ -1,4 +1,4 @@
-// The step planner (INSPECTOR §3.2): each step names one band and one field, chosen from what is
+// The step planner: each step names one band and one field, chosen from what is
 // still unknown. The first band always; the last band too; the bands between only for a field
 // where the first and last disagree. Then the preamp, the grid checks and "put your EQ back".
 

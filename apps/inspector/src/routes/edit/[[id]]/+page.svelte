@@ -1,5 +1,5 @@
 <script lang="ts">
-	// T4 author and submit (INSPECTOR §2): edit an authoring file as a form and as JSON, check it
+	// Author and submit: edit an authoring file as a form and as JSON, check it
 	// the way CI does while typing, see the result and the diff, and turn it into a pull request
 	// or an issue on GitHub. Nothing is sent anywhere by the app: submitting is a link.
 	import { untrack } from 'svelte';

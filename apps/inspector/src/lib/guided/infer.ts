@@ -1,4 +1,4 @@
-// Inference from reads only (INSPECTOR §3.3): a bound is the value read at the extreme step; a step
+// Inference from reads only: a bound is the value read at the extreme step; a step
 // is the difference of two reads one step apart, cross-checked by the GCD of every value the app
 // set for that field; a type is the code read after the user chose it. A typed value the device
 // holds as the wire's rounding of it shows the app passes typed values through: the field's step
@@ -137,7 +137,7 @@ export interface Inference {
 	preamp: FieldFindings;
 	checks: GridCheck[];
 	/**
-	 * Fields whose typed values the app passes to the device as they are (§3.3): their step is the
+	 * Fields whose typed values the app passes to the device as they are: their step is the
 	 * wire's and their bounds are the values the device holds.
 	 */
 	passThrough: Set<NumField>;

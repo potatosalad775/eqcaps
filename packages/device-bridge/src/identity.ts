@@ -3,7 +3,7 @@ import type { Transport } from './transport.ts';
 /**
  * What the transport tells about the device, in the shape the eqcaps client's `matchDevice` takes
  * (USB ids as lower-case 4-digit hex strings). Serial numbers and Bluetooth addresses are never
- * read (INSPECTOR §6).
+ * read.
  */
 export interface DeviceIdentity {
 	usb?: { vendorId: string; productId?: string; productName?: string };

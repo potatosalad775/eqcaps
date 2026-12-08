@@ -178,7 +178,7 @@ Editing is opt-in per handler (`editsSlots`, which can also depend on the option
 three calls are `unsupported`. A new preset is empty, and may become the active one at once, so ask
 `currentSlot()` after a create or a delete. A push to a preset the device doesn't hold is still
 refused (`invalid-request`): create it first. Like controls, these are never called by `pull` or
-`push`, and the inspector doesn't call them (invariant 9, D40).
+`push`, and the inspector doesn't call them (D40).
 
 ## Other EQs
 

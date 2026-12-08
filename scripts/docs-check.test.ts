@@ -7,8 +7,6 @@ const BASE: Record<string, string> = {
 	'docs/DECISIONS.md':
 		'# Decisions\n\n### D1. Current\n\nHeld by: judgment.\n\n## Archived\n\n### D2. Old (archived)\n',
 	'docs/SPEC.md': '# Spec\n\n## 9. Preamp\n\n### 9.1 Controls\n',
-	'docs/INSPECTOR.md': '# Inspector\n\n## 3. Guided reads\n',
-	'docs/ARCHITECTURE.md': '# Architecture\n\n## 5. Package boundaries\n',
 	'docs/plans/README.md': '# Plans\n\n| Plan | Status |\n| --- | --- |\n'
 };
 
@@ -69,7 +67,7 @@ describe('checkDocs', () => {
 
 	it('finds section citations that name no heading', () => {
 		const other = [
-			'SPEC §9.1, ARCHITECTURE.md §5, INSPECTOR §3',
+			'SPEC §9.1',
 			'SPEC §7',
 			'SPEC §9 and §8',
 			'prior-art.md §2.1, [prior-art §2.1](research/prior-art.md)',
@@ -79,18 +77,18 @@ describe('checkDocs', () => {
 			BASE['docs/SPEC.md'],
 			'Preamp (§9), controls (§9.1).',
 			'Missing (§4).',
-			'A range §9–§12.',
-			'See INSPECTOR',
-			'§3 and ARCHITECTURE §6.'
+			'A range §9–§12.'
 		].join('\n');
 		expect(
 			at(repo({ 'docs/a.md': other, 'docs/SPEC.md': spec }, ['docs/research/prior-art.md']))
-		).toEqual([
-			'docs/SPEC.md:8',
-			'docs/SPEC.md:9',
-			'docs/SPEC.md:11',
-			'docs/a.md:2',
-			'docs/a.md:3'
+		).toEqual(['docs/SPEC.md:8', 'docs/SPEC.md:9', 'docs/a.md:2', 'docs/a.md:3']);
+	});
+
+	it('finds citations of a removed doc', () => {
+		const code = ['// ARCHITECTURE §5', '// (INSPECTOR.md)', '// an inspector'].join('\n');
+		expect(at(repo({ 'packages/core/src/a.ts': code, 'scripts/docs-check.ts': code }))).toEqual([
+			'packages/core/src/a.ts:1',
+			'packages/core/src/a.ts:2'
 		]);
 	});
 

@@ -1,4 +1,4 @@
-// Invariant 9 (D40): no code path in the inspector writes to a device. Devices are opened only
+// D40: no code path in the inspector writes to a device. Devices are opened only
 // with the bridge's openReader, which hands out no `push`, `setEnabled` or `writeControl`, and
 // nothing imports a way to write: the bridge's openDevice, its handlers (codecs encode writes) or
 // raw transports.

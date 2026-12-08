@@ -1,4 +1,5 @@
-// The import boundaries eslint.config.js derives from ARCHITECTURE §5 and §9, and its rule that a
+// The import boundaries in eslint.config.js (which package may import which, and that only the
+// bridge's src/browser/ sees browser APIs), and its rule that a
 // workspace package is imported by name, run through ESLint with the repository's own config on
 // code at paths that need not exist.
 

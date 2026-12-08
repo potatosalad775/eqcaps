@@ -1,7 +1,8 @@
 <script lang="ts">
-	// Guided read (T3, INSPECTOR §3): the user changes the EQ in the vendor's own app, one step at
-	// a time, and this component reads the device back after each step. It only ever calls the
-	// bridge's pull (invariant 9, D40); the planning and inference live in #lib/guided.
+	// Guided read: the user changes the EQ in the vendor's own app, one step at a time, and this
+	// component reads the device back after each step. It only ever calls the bridge's pull
+	// (D40); the planning and inference live in #lib/guided. The hearing notice stays:
+	// the steps ask for the app's extreme values, which the user sets.
 	import type { Profile } from '@potatosalad775/eqcaps-core';
 	import {
 		openReader,

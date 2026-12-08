@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Paste filters, pick a profile, and see what the engine says (INSPECTOR §2 T0): validateList's
+	// Paste filters, pick a profile, and see what the engine says: validateList's
 	// violations, fit's result as a diff against the input, and for hardware the bands complete
 	// would write. Everything runs locally, on the same engine apps use.
 	import { page } from '$app/state';

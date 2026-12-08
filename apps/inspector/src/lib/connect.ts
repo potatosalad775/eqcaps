@@ -1,5 +1,5 @@
-// Identify (T1) and read (T2) helpers: what a connected device says about itself, and what its
-// read-back says about its profile (INSPECTOR §2). Nothing here writes to a device.
+// Identify and read helpers: what a connected device says about itself, and what its read-back
+// says about its profile. Nothing here writes to a device.
 
 import {
 	describeDomain,
@@ -39,7 +39,7 @@ export function identityText(identity: DeviceIdentity): string {
 }
 
 /**
- * The HID descriptor as an indented outline (INSPECTOR §2 T1): collections with their usage page
+ * The HID descriptor as an indented outline: collections with their usage page
  * and usage, and every report id with its payload size.
  */
 export function descriptorText(collections: readonly HidCollectionInfo[], depth = 0): string {
@@ -96,7 +96,7 @@ export function wrongConstraintIssueUrl(fields: {
 	return url.href;
 }
 
-/** What a read-back says about the profile (INSPECTOR §2 T2). Each finding is a discrepancy. */
+/** What a read-back says about the profile. Each finding is a discrepancy. */
 export interface ReadFindings {
 	/** The device returned a different number of bands than the profile has. */
 	bandCount: { read: number; profile: number } | null;
@@ -138,7 +138,7 @@ export function findingLines(
 	return lines;
 }
 
-/** One channel of a read (INSPECTOR §2 T2): what it holds, and what that says about the profile. */
+/** One channel of a read: what it holds, and what that says about the profile. */
 export interface ChannelRead {
 	/** Where the pull returned the channels apart (`right`); left out for one set for both. */
 	channel?: 'Left' | 'Right';

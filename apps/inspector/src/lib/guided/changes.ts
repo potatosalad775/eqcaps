@@ -1,4 +1,4 @@
-// Change detection between two reads (INSPECTOR §3.1 step 4). Every change is reported, not only
+// Change detection between two reads. Every change is reported, not only
 // the one a step asked for: users touch other controls, and a step whose read shows nothing new
 // usually means the app hasn't saved yet.
 

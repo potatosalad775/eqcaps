@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The evidence export with its PII review (INSPECTOR §6): every string in the file is shown and
+	// The evidence export with its PII review: every string in the file is shown and
 	// can be changed or removed before the file leaves the page. Then: download it, or take it to
 	// the editor to fix the profile, add the device under its group, or start a new profile.
 	import { SvelteMap } from 'svelte/reactivity';

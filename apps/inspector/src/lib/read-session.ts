@@ -1,4 +1,4 @@
-// T1 identify and T2 read as one session (INSPECTOR §2): the device the user chose, the profiles
+// Identify and read as one session: the device the user chose, the profiles
 // it matches, the profile and protocol in use, the open device, the EQ being read and what was
 // read. The connect route shows `state` and calls the methods; nothing here touches the page or a
 // browser chooser, so a test drives it with a fake device and an index of its own.

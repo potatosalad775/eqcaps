@@ -2,7 +2,7 @@
 // differ between the devices it drives: options, preset slots, transport details. The database
 // holds them, so a device on a known protocol needs a profile and no bridge release; this module
 // checks what the data says against the handlers this bridge has. The wire formats themselves are
-// in the handlers (invariant 2).
+// in the handlers.
 
 import { CONTROL_KINDS, CONTROL_ROLES, type Control } from '@potatosalad775/eqcaps-core';
 import type { AnyHandler, Slot } from './handler.ts';

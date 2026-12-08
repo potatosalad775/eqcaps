@@ -9,7 +9,7 @@ import ts from 'typescript-eslint';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
-// docs/ARCHITECTURE.md §5: the workspace packages each package's src may import.
+// The workspace packages each package's src may import.
 const MAY_IMPORT = {
 	core: [],
 	client: ['core'],
@@ -26,7 +26,7 @@ function packageBans(pkg) {
 		.filter((other) => other !== pkg && !allowed.includes(other))
 		.map((other) => ({
 			regex: `^${escape(`@potatosalad775/eqcaps-${other}`)}(/|$)`,
-			message: `ARCHITECTURE §5: ${pkg} may import ${allowed.join(' and ')} only, not ${other}. Move what both need into a package ${pkg} may import.`
+			message: `${pkg} may import ${allowed.join(' and ')} only, not ${other}. Move what both need into a package ${pkg} may import.`
 		}));
 }
 
@@ -35,7 +35,7 @@ const CORE_BANS = [
 	{
 		regex: '^(?!\\.\\.?/)',
 		message:
-			'ARCHITECTURE §5: core has zero dependencies and no environment types. Import only its own files, by relative path.'
+			'core has zero dependencies and no environment types. Import only its own files, by relative path.'
 	}
 ];
 
@@ -43,11 +43,11 @@ const CORE_BANS = [
 const BROWSER_IMPORT = {
 	regex: '(^|/)browser(/|$)',
 	message:
-		'ARCHITECTURE §9: outside src/browser/, the bridge sees only the transports in src/transport.ts. Take a transport as a parameter.'
+		'Outside src/browser/, the bridge sees only the transports in src/transport.ts. Take a transport as a parameter.'
 };
 const BROWSER_GLOBALS = ['navigator', 'window', 'document'].map((name) => ({
 	name,
-	message: `ARCHITECTURE §9: outside src/browser/, the bridge sees only the transports in src/transport.ts. Use ${name} in src/browser/ and pass a transport in.`
+	message: `Outside src/browser/, the bridge sees only the transports in src/transport.ts. Use ${name} in src/browser/ and pass a transport in.`
 }));
 
 // A workspace package is imported by its name, from anywhere: a path into its src/ skips its

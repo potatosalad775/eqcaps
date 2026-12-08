@@ -61,13 +61,13 @@ select, with the EQ on or off. The EQ switch (`0x9E`) is separate state.
 
 ## Next
 
-1. **Inspector support.** T2 read also reads the firmware and the controls, shows them, and
+1. **Inspector support.** A read also reads the firmware and the controls, shows them, and
    records both in the evidence file: `device.firmware` comes from the device rather than the
    user, and the read experiment gets a `controls` entry. The bridge's `DeviceReader` has
    `firmware` and `readControls`, never `writeControl` (D40, 2026-11-22). When matches differ only
-   by firmware, the inspector reads the firmware and matches again. INSPECTOR.md §2 and §6 change
-   to match. Raw recordings stay with the userscript, which records the vendor's own traffic; the
-   inspector would only record ours.
+   by firmware, the inspector reads the firmware and matches again. The inspector's connect page
+   and evidence file change to match. Raw recordings stay with the userscript, which records the
+   vendor's own traffic; the inspector would only record ours.
 2. **The C1, C3, ZH1 and ZH3** get no profile until one of two things happens: a device of each
    answers 0x91 (a recording), or the handler writes where the app does, after the built-in count
    0x91 reports. That second route is a bridge change and needs a release.

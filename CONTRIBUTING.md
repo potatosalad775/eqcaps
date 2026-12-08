@@ -94,8 +94,26 @@ CI runs the same checks on every pull request and marks each problem on its line
 
 ## Working on the code
 
-How the packages fit together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the
-invariants there hold for every change.
+How the packages fit together:
+
+```
+schema/v1 ──codegen──▶ core ◀──┬── client
+                               ├── build          (+ Ajv)
+                               └── device-bridge
+apps/inspector ──▶ core, client, build, device-bridge
+```
+
+- `core` (types, validator, engine) has no dependencies and no environment types.
+- `client` fetches and caches the published data and matches devices. It never throws into the
+  host app.
+- `build` holds Ajv and everything CI runs on `data/`; it publishes `/v1/`.
+- `device-bridge` knows how to talk to a device, not what the device accepts or which device it
+  is.
+
+The linter enforces these imports, and the rules that hold for every change are in
+[docs/DECISIONS.md](docs/DECISIONS.md), each with the check behind it. A profile goes from
+`data/` through `npm run data:validate` and `npm run data:build` to `/v1/`, which `main` deploys
+on every push.
 
 ```sh
 npm run lint           # Prettier + ESLint

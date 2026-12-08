@@ -59,7 +59,7 @@ A recording holds the device's USB ids and product name, the reports exchanged, 
 for the device (presets, bands, settings), the browser's user agent and your notes. WebHID doesn't
 expose serial numbers. The Walkplay and NICEHCK adapters leave out the addresses of the vendor's
 servers and image storage that the app's product data holds (D52). Read the file before you submit
-it, as for inspector evidence (INSPECTOR §6).
+it, as for inspector evidence.
 
 ### Format
 

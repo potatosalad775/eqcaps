@@ -8,8 +8,8 @@
 //               A number heads one decision
 //   heldBy      a current decision ends with a `Held by:` line: the paths of what checks it
 //               (repoPaths confirms they exist), or `judgment`
-//   sections    a SPEC, INSPECTOR or ARCHITECTURE §N citation is a numbered heading of that doc;
-//               inside one of them, a §N with no doc name before it is one of its own
+//   sections    a SPEC §N citation is a numbered heading of SPEC.md; inside it, a §N with no
+//               doc name before it is one of its own. A citation of a removed doc is a finding
 //   repoPaths   a backticked repository path names a tracked file or directory (not in plans)
 //   npmScripts  an `npm run <name>` is a root package.json script (not in plans)
 //   wrap        no prose line is wider than 100 columns where it could be wrapped (Prettier
@@ -60,10 +60,10 @@ const PLANS = 'docs/plans/';
 const PLANS_README = 'docs/plans/README.md';
 /** The docs whose numbered sections are cited as `<NAME> §N`. */
 const SECTION_DOCS: Readonly<Record<string, string>> = {
-	SPEC: 'docs/SPEC.md',
-	INSPECTOR: 'docs/INSPECTOR.md',
-	ARCHITECTURE: 'docs/ARCHITECTURE.md'
+	SPEC: 'docs/SPEC.md'
 };
+/** Docs that were removed: what they said is in the code and its checks. */
+const REMOVED_DOCS = /\b(INSPECTOR|ARCHITECTURE)(?:\.md)?\b(?= §|\))/g;
 /** Source files whose comments and text may cite decisions and sections. */
 const SOURCE = /\.(ts|js|svelte|yml)$/;
 const WIDTH = 100;
@@ -225,7 +225,7 @@ function sectionNumbers(text: string | undefined): Set<string> {
 function citedDoc(file: string, before: string): string | undefined {
 	const word = /(\S*)\s*$/.exec(before)?.[1] ?? '';
 	const name = word.replace(/^[([`*]+/, '');
-	const doc = /^(?:[\w./-]*\/)?(SPEC|INSPECTOR|ARCHITECTURE)(?:\.md)?$/.exec(name)?.[1];
+	const doc = /^(?:[\w./-]*\/)?(SPEC)(?:\.md)?$/.exec(name)?.[1];
 	if (doc) return SECTION_DOCS[doc];
 	if (name.endsWith('.md') || (name !== '' && word.includes('['))) return undefined;
 	return Object.values(SECTION_DOCS).includes(file) ? file : undefined;
@@ -237,6 +237,14 @@ const sections: Check = (repo) => {
 	);
 	const findings: Finding[] = [];
 	for (const [file, text] of texts(repo, (p) => isLiveDoc(p) || isSource(p))) {
+		// This script and its test name the removed docs to find them.
+		for (const m of file.startsWith('scripts/docs-check') ? [] : text.matchAll(REMOVED_DOCS)) {
+			findings.push({
+				file,
+				line: lineAt(text, m.index),
+				message: `${m[1]}.md was removed: say the rule here, or cite the check that holds it`
+			});
+		}
 		let previous: { end: number; doc: string | undefined } | undefined;
 		for (const m of text.matchAll(/§(\d+(?:\.\d+)*)/g)) {
 			const start = m.index;

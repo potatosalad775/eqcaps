@@ -52,7 +52,7 @@ function localData(): Plugin {
 	};
 }
 
-// The commit the app is built from, for the evidence files it writes (INSPECTOR §6).
+// The commit the app is built from, for the evidence files it writes.
 process.env.VITE_EQCAPS_COMMIT ??= (() => {
 	try {
 		return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();

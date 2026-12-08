@@ -1,4 +1,4 @@
-// How an edit begins, and which evidence it may cite (INSPECTOR §2 T4): the choices the editor
+// How an edit begins, and which evidence it may cite: the choices the editor
 // makes before the first keystroke, given what the route has fetched. Nothing here reads a file.
 
 import type { AuthoringProfile } from '@potatosalad775/eqcaps-core';

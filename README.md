@@ -98,9 +98,7 @@ setup.
 | | |
 | --- | --- |
 | [docs/SPEC.md](docs/SPEC.md) | The format (v1) and the engine's semantics |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit together, data flow, roadmap |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Why things are the way they are |
-| [docs/INSPECTOR.md](docs/INSPECTOR.md) | The inspector: tiers, guided reads, safety, privacy |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | The project's rules, and the check behind each |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Adding devices, evidence, development |
 
 ## License

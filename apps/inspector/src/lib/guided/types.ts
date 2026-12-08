@@ -1,4 +1,4 @@
-// Guided reads (INSPECTOR §3, DECISIONS D41): the user changes the EQ in the vendor's own app, one
+// Guided reads (D41): the user changes the EQ in the vendor's own app, one
 // step at a time, and the inspector reads the device back after each step. Nothing here talks to a
 // device: the page reads, and these modules plan the steps and interpret the reads.
 

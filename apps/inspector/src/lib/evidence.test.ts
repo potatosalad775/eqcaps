@@ -9,7 +9,7 @@ import {
 	today
 } from './evidence.ts';
 
-const report = () =>
+const report = (over: Partial<Parameters<typeof readEvidence>[0]> = {}) =>
 	readEvidence({
 		transport: 'hid',
 		identity: { usb: { vendorId: '0x2972', productId: '0x0093', productName: 'FIIO KA17' } },
@@ -24,7 +24,8 @@ const report = () =>
 		findings: ['Slot 1: q 1.41 is off the grid'],
 		commit: 'abc1234',
 		userAgent: 'Mozilla/5.0',
-		date: '2026-10-03'
+		date: '2026-10-03',
+		...over
 	});
 
 describe('readEvidence', () => {
@@ -56,6 +57,20 @@ describe('readEvidence', () => {
 		const personal = fields.filter((f) => f.personal).map((f) => f.pointer);
 		expect(personal).toEqual(['/tool/userAgent', '/device/productName']);
 		expect(fields.map((f) => f.pointer)).toContain('/experiments/0/findings/0');
+	});
+
+	it('never records a serial number or a Bluetooth address, and lists a Bluetooth name for review', () => {
+		// An identity carrying more than the bridge reads: the file takes only ids and names.
+		const identity = {
+			usb: { vendorId: '0x2972', productId: '0x0093', serialNumber: 'SN-0042' },
+			bluetooth: { name: "Alex's EH13", address: 'a4:c1:38:00:00:01' }
+		};
+		const r = report({ transport: 'ble', identity });
+		const text = evidenceText(r);
+		expect(text).not.toContain('SN-0042');
+		expect(text).not.toContain('a4:c1:38:00:00:01');
+		const personal = stringFields(r).filter((f) => f.personal);
+		expect(personal.map((f) => f.pointer)).toContain('/device/bluetoothName');
 	});
 
 	it('applies redactions and edits', () => {

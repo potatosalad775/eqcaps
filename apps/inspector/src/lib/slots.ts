@@ -1,4 +1,4 @@
-// Merged slots of a profile, shaped for the per-slot chart (INSPECTOR §2 T0).
+// Merged slots of a profile, shaped for the per-slot chart.
 
 import {
 	mergeSlotFields,

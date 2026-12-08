@@ -2,9 +2,8 @@
 
 Work in progress, one file per effort: what it is for, what was found, what is open. A plan is a
 working note, not a source of truth, and not a changelog: `git log` has what changed. The format is
-defined only in [../SPEC.md](../SPEC.md), decisions are recorded in
-[../DECISIONS.md](../DECISIONS.md), and what the project is now lives in
-[../ARCHITECTURE.md](../ARCHITECTURE.md). Once the work has landed and nothing cites the plan, it is
+defined only in [../SPEC.md](../SPEC.md) and decisions are recorded in
+[../DECISIONS.md](../DECISIONS.md). Once the work has landed and nothing cites the plan, it is
 deleted: the repository's history keeps it.
 
 | Plan | Status |

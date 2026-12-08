@@ -1,4 +1,4 @@
-// The editor (T4, INSPECTOR §2): checks an authoring file the way CI does, formats it the way
+// The editor: checks an authoring file the way CI does, formats it the way
 // the repository does, diffs it against the file it started from, and turns it into a GitHub
 // pull request or issue. Nothing here talks to GitHub: submission is a link the user follows.
 
@@ -222,7 +222,7 @@ export function diffHunks(diff: readonly DiffLine[], context = 3): (DiffLine | n
 	return out;
 }
 
-/** GitHub ignores longer URLs, or rejects them, in practice (INSPECTOR §2 T4). */
+/** GitHub ignores longer URLs, or rejects them, in practice. */
 export const MAX_URL_LENGTH = 8000;
 
 export interface Submission {
@@ -233,7 +233,7 @@ export interface Submission {
 }
 
 /**
- * A pull request without any backend (INSPECTOR §2 T4). A new file opens GitHub's "new file" page
+ * A pull request without any backend. A new file opens GitHub's "new file" page
  * with the text filled in; GitHub forks for people who can't write to the repository and offers
  * to propose the file. An existing file opens its edit page, where the user pastes the text.
  */

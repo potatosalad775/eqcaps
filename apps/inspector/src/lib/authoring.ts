@@ -1,4 +1,4 @@
-// Authoring files: what the editor (T4) edits. They live in the repository's data/, may use
+// Authoring files: what the editor edits. They live in the repository's data/, may use
 // `extends` and `abstract` (SPEC §11), and are never published, so the editor reads them from
 // the repository itself (sourcesUrl), not from the data channel.
 

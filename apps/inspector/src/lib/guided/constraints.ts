@@ -1,4 +1,4 @@
-// From a guided read's findings to profile constraints (INSPECTOR §3.3): band count, the slot
+// From a guided read's findings to profile constraints: band count, the slot
 // template from band 1, overrides for bands that differ, and the preamp. A field no step settled
 // comes from the matched profile, else from the protocol's wire limits, and the notes say which.
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Consumer guide (INSPECTOR §7): where the data is, and how an app uses it. The packages'
+	// Consumer guide: where the data is, and how an app uses it. The packages'
 	// READMEs and the SPEC have the details; this page is the map.
 	import { resolve } from '$app/paths';
 	import { dataUrl } from '#lib/channel.ts';

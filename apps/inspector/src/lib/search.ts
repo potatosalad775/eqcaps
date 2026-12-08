@@ -10,7 +10,7 @@ import {
 } from '@potatosalad775/eqcaps-core';
 import { handlerTransports } from '@potatosalad775/eqcaps-device-bridge';
 
-/** Profile traits a user can filter by (INSPECTOR §2 T0). */
+/** Profile traits a user can filter by. */
 export const FEATURES = {
 	stepped: 'Stepped values',
 	sets: 'Value sets',
