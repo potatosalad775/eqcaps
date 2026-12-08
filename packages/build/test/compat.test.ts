@@ -41,5 +41,7 @@ test.skipIf(tag === undefined && !process.env.CI)(
 			})
 		];
 		expect(found, `valid in ${tag}, so valid now: a minor only adds (SPEC §15)`).toEqual([]);
-	}
+	},
+	// One git process per file read, over a hundred of them.
+	30_000
 );

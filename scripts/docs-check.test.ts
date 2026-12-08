@@ -45,10 +45,20 @@ describe('checkDocs', () => {
 			'Held by: `package.json`.',
 			'### D3. Not',
 			'Because.',
+			'### D4. Wrapped',
+			'Held by: `package.json`,',
+			'`docs/SPEC.md`.',
+			'### D5. Not last',
+			'Held by: judgment.',
+			'',
+			'A rule added after.',
 			'## Archived',
 			'### D2. Old (archived)'
 		].join('\n');
-		expect(at(repo({ 'docs/DECISIONS.md': decisions }))).toEqual(['docs/DECISIONS.md:3']);
+		expect(at(repo({ 'docs/DECISIONS.md': decisions }))).toEqual([
+			'docs/DECISIONS.md:3',
+			'docs/DECISIONS.md:8'
+		]);
 	});
 
 	it('finds decisions that do not exist or are archived without saying so', () => {
@@ -85,10 +95,17 @@ describe('checkDocs', () => {
 	});
 
 	it('finds citations of a removed doc', () => {
-		const code = ['// ARCHITECTURE §5', '// (INSPECTOR.md)', '// an inspector'].join('\n');
+		const code = [
+			'// ARCHITECTURE §5',
+			'// (INSPECTOR.md)',
+			'// an inspector',
+			'// see INSPECTOR',
+			'// §3'
+		].join('\n');
 		expect(at(repo({ 'packages/core/src/a.ts': code, 'scripts/docs-check.ts': code }))).toEqual([
 			'packages/core/src/a.ts:1',
-			'packages/core/src/a.ts:2'
+			'packages/core/src/a.ts:2',
+			'packages/core/src/a.ts:4'
 		]);
 	});
 

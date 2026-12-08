@@ -63,7 +63,7 @@ const SECTION_DOCS: Readonly<Record<string, string>> = {
 	SPEC: 'docs/SPEC.md'
 };
 /** Docs that were removed: what they said is in the code and its checks. */
-const REMOVED_DOCS = /\b(INSPECTOR|ARCHITECTURE)(?:\.md)?\b(?= §|\))/g;
+const REMOVED_DOCS = /\b(INSPECTOR|ARCHITECTURE)(?:\.md)?\b(?=\s+(?:(?:\/\/|\*)\s+)?§|\))/g;
 /** Source files whose comments and text may cite decisions and sections. */
 const SOURCE = /\.(ts|js|svelte|yml)$/;
 const WIDTH = 100;
@@ -346,7 +346,10 @@ const heldBy: Check = (repo) => {
 	const lines = live.split('\n');
 	const findings: Finding[] = [];
 	let open: { line: number; number: string } | undefined;
+	// The decision whose `Held by:` paragraph is the last one read so far.
+	let held: typeof open;
 	const close = () => {
+		held = undefined;
 		if (open) {
 			findings.push({
 				file: DECISIONS,
@@ -360,7 +363,9 @@ const heldBy: Check = (repo) => {
 		const number = /^### (D\d+)\./.exec(line)?.[1];
 		if (number !== undefined || /^## /.test(line)) close();
 		if (number !== undefined) open = { line: i + 1, number };
-		else if (line.startsWith('Held by: ')) open = undefined;
+		else if (line.startsWith('Held by: ')) [held, open] = [open ?? held, undefined];
+		// A paragraph after it: the decision no longer ends with what holds it.
+		else if (held && line.trim() !== '' && lines[i - 1]?.trim() === '') open = held;
 	});
 	close();
 	return findings;

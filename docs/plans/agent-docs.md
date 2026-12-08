@@ -13,8 +13,7 @@ note said the vendor app comes first, and agents followed CLAUDE.md.
 ## Shape
 
 - **AGENTS.md** is the one agent file; CLAUDE.md only imports it (`@AGENTS.md`), as in uniPEQ.
-  Short imperatives: what the repo is, commands, sources of truth in order (the vendor's app,
-  recorded device answers, devicePEQ), hard rules, where things live.
+  Short imperatives: what the repo is, the commands to run, and the rules no check can hold.
 - **AGENTS.md holds only what no check and no doc carries.** Agents search DECISIONS.md and
   SPEC.md for the rest without being sent there (the comparison below).
 - **A rule a script can check is a check, not a line**: it fails `npm run check` or the linter.
@@ -35,7 +34,8 @@ written before the runs: the longer file stays only if it wins by 2 of 20.
 | 2446 bytes | 10 (10 to 10) | 9.0 (7.6 to 9.5) | 19.0 |
 | 882 bytes | 9.05 (9.0 to 9.05) | 8.55 (8.55 to 9.5) | 17.6 |
 
-Neither longer file won by 2, so the 882-byte file is AGENTS.md. Every session with it searched
+Neither longer file won by 2, so the 882-byte file is AGENTS.md, plus the two lines under Next.
+Every session with it searched
 DECISIONS.md and SPEC.md unprompted. Across all 18, INSPECTOR.md was never opened and
 ARCHITECTURE.md once, by a search.
 

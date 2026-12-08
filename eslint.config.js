@@ -69,6 +69,11 @@ const TS_EXTENSION = {
 const restrictImports = (patterns) => ({
 	'no-restricted-imports': ['error', { patterns: [BY_NAME, TS_EXTENSION, ...patterns] }]
 });
+// `no-restricted-imports` doesn't see `import()`.
+const DYNAMIC_TS_EXTENSION = {
+	selector: 'ImportExpression[source.value=/^\\.\\.?\\/.*\\.js$/]',
+	message: TS_EXTENSION.message
+};
 const BRIDGE = 'packages/device-bridge/src';
 
 // The engine works on constraints alone: how a device is driven is the bridge's (D2, D53).
@@ -141,13 +146,17 @@ export default defineConfig(
 		languageOptions: { globals: { ...globals.browser } }
 	},
 	...boundaries,
+	{ rules: { 'no-restricted-syntax': ['error', DYNAMIC_TS_EXTENSION] } },
 	{
+		// Replaces the entry above for these files, so it repeats it.
 		files: ENGINE,
 		rules: {
 			'no-restricted-syntax': [
 				'error',
+				DYNAMIC_TS_EXTENSION,
 				{
-					selector: "MemberExpression[property.name='protocol']",
+					selector:
+						":matches(MemberExpression[property.name='protocol'], MemberExpression[property.value='protocol'], ObjectPattern > Property[key.name='protocol'])",
 					message:
 						'SPEC §13.10: the engine never reads `protocol`. Take what it needs as a parameter.'
 				}
