@@ -1,15 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import {
-	checkDatabase,
-	ISSUE_CODES,
-	validateProfile,
-	type Issue,
-	type Profile
-} from '@potatosalad775/eqcaps-core';
-import { loadSchemas, repoRoot } from '../src/node.ts';
-import { createSchemaValidator } from '../src/schema.ts';
+import { checkDatabase, ISSUE_CODES, type Issue, type Profile } from '@potatosalad775/eqcaps-core';
+import { repoRoot } from '../src/node.ts';
 import { validateSources } from '../src/validate.ts';
+import { checkPublished, runCase, schema, show, type Case } from './format-conformance.ts';
 
 // Runs conformance/v1/profiles/ (format conformance, see its README.md).
 
@@ -20,54 +14,7 @@ const jsonFiles = (sub: string) =>
 		.filter((f) => f.endsWith('.json'))
 		.sort();
 
-const schema = createSchemaValidator(loadSchemas());
 const base = readJson(new URL('base.json', dir));
-
-/** RFC 7386 JSON Merge Patch. */
-function mergePatch(target: unknown, patch: unknown): unknown {
-	if (patch === null || typeof patch !== 'object' || Array.isArray(patch)) return patch;
-	const out: Record<string, unknown> =
-		target !== null && typeof target === 'object' && !Array.isArray(target)
-			? { ...(target as Record<string, unknown>) }
-			: {};
-	for (const [k, v] of Object.entries(patch)) {
-		if (v === null) delete out[k];
-		else out[k] = mergePatch(out[k], v);
-	}
-	return out;
-}
-
-/** Structural, then (if clean) semantic validation of one published profile. */
-function checkPublished(profile: unknown): Issue[] {
-	const structural = schema.published(profile);
-	return structural.length > 0 ? structural : validateProfile(profile as Profile);
-}
-
-interface Case {
-	description: string;
-	spec: string;
-	profile?: object;
-	profiles?: object[];
-	files?: { id: string }[];
-	expect: { code: string; path: string; profileId?: string }[];
-}
-
-function runCase(c: Case): Issue[] {
-	if (c.profile) return checkPublished(mergePatch(base, c.profile));
-	if (c.profiles) {
-		const profiles = c.profiles.map((p) => mergePatch(base, p) as Profile);
-		const own = profiles.flatMap((p) => checkPublished(p));
-		return own.length > 0 ? own : checkDatabase(profiles);
-	}
-	if (c.files) {
-		const files = c.files.map((data) => ({ path: data.id, data }));
-		return validateSources(files, { schema }).issues;
-	}
-	throw new Error('a case has profile, profiles or files');
-}
-
-const show = (issues: Issue[]) =>
-	issues.map((i) => `${i.code} ${i.path}${i.profileId ? ` (${i.profileId})` : ''}: ${i.message}`);
 
 describe('examples (SPEC §12)', () => {
 	const examples = jsonFiles('examples/').map((f) => readJson(new URL(`examples/${f}`, dir)));
@@ -97,7 +44,7 @@ describe('cases', () => {
 	);
 
 	it.each(cases)('%s', (_f, c) => {
-		const actual = runCase(c);
+		const actual = runCase(c, base);
 		const matches = (a: Issue, e: Case['expect'][number]) =>
 			a.code === e.code &&
 			a.path === e.path &&

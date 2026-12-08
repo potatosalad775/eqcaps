@@ -42,6 +42,38 @@
 			}
 		},
 		{
+			"description": "an overridden domain keeps nothing of the template",
+			"profile": {
+				"band": { "variants": [{ "when": { "gain": { "gt": 0 } }, "q": { "value": 0.707 } }] },
+				"bands": [{ "index": 1, "gain": { "min": -6, "max": 6 }, "variants": [] }]
+			},
+			"op": "resolveSlot",
+			"input": { "slot": 1 },
+			"expect": {
+				"types": ["PK"],
+				"freq": { "min": 20, "max": 20000 },
+				"q": { "min": 0.1, "max": 10, "step": 0.01 },
+				"gain": { "min": -6, "max": 6 },
+				"locked": { "type": true, "freq": false, "q": false, "gain": false }
+			}
+		},
+		{
+			"description": "overridden variants keep none of the template's",
+			"profile": {
+				"band": { "variants": [{ "when": { "gain": { "gt": 0 } }, "q": { "value": 0.707 } }] },
+				"bands": [{ "index": 1, "gain": { "min": -6, "max": 6 }, "variants": [] }]
+			},
+			"op": "resolveSlot",
+			"input": { "slot": 1, "filter": { "type": "PK", "freq": 1000, "q": 1, "gain": 3 } },
+			"expect": {
+				"types": ["PK"],
+				"freq": { "min": 20, "max": 20000 },
+				"q": { "min": 0.1, "max": 10, "step": 0.01 },
+				"gain": { "min": -6, "max": 6 },
+				"locked": { "type": true, "freq": false, "q": false, "gain": false }
+			}
+		},
+		{
 			"description": "without a filter, variants are ignored",
 			"profile": "examples/d-gain-dependent-window",
 			"op": "resolveSlot",

@@ -111,6 +111,11 @@ const LONG_CYCLE = {
 	rules: [{ type: 'ascendingFrequency' }],
 	preamp: { mode: 'manual', gain: { min: -6, max: 6 } }
 };
+/** Slot 1 gives gain a domain without the template's step, and empty variants (SPEC §5.2). */
+const PARTIAL_OVERRIDE = {
+	band: { variants: [{ when: { gain: { gt: 0 } }, q: { value: 0.707 } }] },
+	bands: [{ index: 1, gain: { min: -6, max: 6 }, variants: [] }]
+};
 const CONDITIONS = {
 	band: {
 		types: ['PK', 'LSC', 'LPQ'],
@@ -270,6 +275,13 @@ const files: Record<string, { description: string; vectors: Vector[] }> = {
 			exact('resolveSlot', 'template merged with an override', JDS, { slot: 0 }),
 			exact('resolveSlot', 'a slot without override', JDS, { slot: 5 }),
 			exact('resolveSlot', 'override per key, replace', PARTITIONED, { slot: 3 }),
+			exact('resolveSlot', 'an overridden domain keeps nothing of the template', PARTIAL_OVERRIDE, {
+				slot: 1
+			}),
+			exact('resolveSlot', "overridden variants keep none of the template's", PARTIAL_OVERRIDE, {
+				slot: 1,
+				filter: pk(1000, 3)
+			}),
 			exact('resolveSlot', 'without a filter, variants are ignored', GAIN_WINDOW, { slot: 0 }),
 			exact('resolveSlot', 'variant holds: gain > 0', GAIN_WINDOW, {
 				slot: 0,

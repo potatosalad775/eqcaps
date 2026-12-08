@@ -33,7 +33,7 @@ Held by: `eslint.config.js`; the rest by judgment.
 
 ### D4. Template + override, replace-merge
 A slot override replaces a key, never deep-merges it (SPEC §5.2).
-Held by: judgment.
+Held by: `conformance/v1/resolveSlot.json`.
 
 ### D5. Domain forms and tolerance
 Held by: `conformance/v1/project.json`.
@@ -75,7 +75,7 @@ Held by: `conformance/v1/profiles/cases/status-needs-evidence.json`; the rest by
 
 ### D36. Format v1 frozen (2026-10-03)
 SPEC changes only by additive minors (SPEC §15); anything else waits for v2.
-Held by: judgment.
+Held by: `packages/build/test/compat.test.ts`; the rest by judgment.
 
 ### D37. Group profiles are marked in the data
 A device gets its own profile, extending the group's base and not the group.

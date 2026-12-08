@@ -7,23 +7,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test } from 'vitest';
+import { releasedTag } from './released.ts';
 import { validateRepository } from '@potatosalad775/eqcaps-build/node';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const CORE = '@potatosalad775/eqcaps-core';
-
-/** The latest release tag HEAD descends from, pre-releases left out; undefined with no tags. */
-function releasedTag(): string | undefined {
-	try {
-		return execFileSync(
-			'git',
-			['describe', '--tags', '--abbrev=0', '--match', 'v*', '--exclude', '*-*'],
-			{ cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
-		).trim();
-	} catch {
-		return undefined;
-	}
-}
 
 /** The bridge's and core's sources at `tag`, the bridge importing that core, under dist/. */
 function checkOut(tag: string): string {
