@@ -52,6 +52,7 @@
 					"0x434b",
 					"0x434c",
 					"0x434e",
+					"0x4350",
 					"0x4351",
 					"0x4352",
 					"0x4355",
@@ -216,7 +217,7 @@
 			{
 				"kind": "vendor-app",
 				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
-				"date": "2026-12-04"
+				"date": "2026-12-08"
 			},
 			{
 				"kind": "handler-code",
