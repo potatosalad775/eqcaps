@@ -1,20 +1,17 @@
 {
 	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "fiio-usb-hid",
 	"id": "fiio-br15-r2r",
 	"schemaVersion": "1.1",
-	"kind": "hardware",
 	"device": { "brand": "FiiO", "model": "BR15 R2R" },
 	"match": { "usb": [{ "vendorId": ["0x0a12", "0x2972"], "productName": "FIIO BR15 R2R" }] },
 	"bandCount": 10,
 	"band": {
 		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ", "AP"],
-		"freq": { "min": 20, "max": 20000, "step": 1 },
-		"q": { "min": 0.25, "max": 8, "step": 0.01 },
 		"gain": { "min": -24, "max": 12, "step": 0.1 }
 	},
 	"preamp": { "mode": "manual", "gain": { "min": -24, "max": 12, "step": 0.1 } },
 	"protocol": {
-		"handler": "fiio-usb-hid",
 		"presets": [
 			{ "id": 240, "name": "BYPASS", "bypass": true },
 			{ "id": 0, "name": "Jazz" },
