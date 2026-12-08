@@ -21,16 +21,16 @@
 		"@potatosalad775/eqcaps-client": "0.0.0",
 		"@potatosalad775/eqcaps-core": "0.0.0",
 		"@potatosalad775/eqcaps-device-bridge": "0.0.0",
-		"prettier": "^3.9.10"
+		"prettier": "^3.10.2"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/kit": "^3.1.1",
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"@tailwindcss/vite": "^4.3.3",
-		"svelte": "^5.57.3",
-		"svelte-check": "^4.7.7",
-		"tailwindcss": "^4.3.3",
-		"vite": "^8.3.5"
+		"@sveltejs/kit": "^3.5.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@tailwindcss/vite": "^4.3.5",
+		"svelte": "^5.60.2",
+		"svelte-check": "^4.7.9",
+		"tailwindcss": "^4.3.5",
+		"vite": "^8.4.1"
 	}
 }
