@@ -47,11 +47,6 @@ export const EXCEPTIONS: readonly Exception[] = [
 		file: 'docs/SPEC.md',
 		text: 'schema/profile.schema.json',
 		why: 'a published path under /v1/, not a repository path'
-	},
-	{
-		file: 'AGENTS.md',
-		text: 'npm run walkplay:fetch',
-		why: 'a script in ../eqcaps_private (D52)'
 	}
 ];
 

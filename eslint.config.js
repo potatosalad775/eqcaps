@@ -58,9 +58,16 @@ const BY_NAME = {
 		'Import a workspace package by its name (@potatosalad775/eqcaps-<package>, or its /node or /browser subpath), not by a path into its src/.'
 };
 
-// Every entry carries BY_NAME: a flat config replaces a rule's options instead of merging them.
+// Node runs the sources as they are, so a relative import names the file: `./a.ts`. tsc alone
+// lets `./a.js` through, and it fails only when Node runs it.
+const TS_EXTENSION = {
+	regex: '^\\.\\.?/.*\\.js$',
+	message: 'A relative import names the file as it is on disk: ./a.ts, not ./a.js.'
+};
+
+// Every entry carries these: a flat config replaces a rule's options instead of merging them.
 const restrictImports = (patterns) => ({
-	'no-restricted-imports': ['error', { patterns: [BY_NAME, ...patterns] }]
+	'no-restricted-imports': ['error', { patterns: [BY_NAME, TS_EXTENSION, ...patterns] }]
 });
 const BRIDGE = 'packages/device-bridge/src';
 

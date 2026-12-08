@@ -65,6 +65,8 @@ describe('import boundaries', () => {
 			"import '@potatosalad775/eqcaps-core';",
 			[]
 		],
+		['a relative import ends in .js', 'scripts/a.ts', "import './b.js';", [IMPORTS]],
+		['a relative import ends in .ts', 'scripts/a.ts', "import './b.ts';", []],
 		[
 			'a handler imports a browser transport',
 			'packages/device-bridge/src/handlers/a.ts',
