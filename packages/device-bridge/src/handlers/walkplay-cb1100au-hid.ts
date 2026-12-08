@@ -3,7 +3,7 @@
 // on a device.
 //
 // The whole EQ is one block: "EQ1#", u16 LE length (14 + 20·bands, what follows it),
-// [0, bands, 4, 5, 1, bands, 0, 0], the pre-gain as a linear factor in Q8.23 (s32 LE), then per
+// [0, bands, 4, 5, 1, bands, 0, 0], a gain as a linear factor in Q8.23 (s32 LE), then per
 // band five s32 LE coefficients in Q4.27, in the order b0, b2, −a1, b1, −a2, and a CRC-16
 // (polynomial 0x1021, start 0xFFFF, no reflection) of everything before it, u16 LE. The block
 // goes out as nine reports on id 0xCB, each [index, 30 bytes], the rest zero, 10 ms apart: room
@@ -22,12 +22,15 @@
 // Q in hundredths up to 10 and gain in tenths of a dB up to ±18, over which Q4.27 keeps every
 // band apart and `decode` finds it again. A low high shelf's b1 nears −2·10^(dB/20), past the
 // field's −16 above 18 dB. The app's editor is narrower in gain (±10 dB).
+//
+// The block's gain is always unity, as the app sends it (its pre-gain slider is off for this
+// scheme), so the write carries no preamp: whether the device takes it as one is not known.
 
 import type { Filter, FilterType } from '@potatosalad775/eqcaps-core';
 import { field, grid, I32, le16, le32, readI32le, readU16le } from '../bytes.ts';
 import { BridgeError } from '../errors.ts';
-import type { Codec, HidFrame, HidHandler, WriteState } from '../handler.ts';
-import { decimals, hidFrame, hidRequest, sendFrame } from '../io.ts';
+import type { Codec, HidFrame, HidHandler, WireGrid, WriteState } from '../handler.ts';
+import { decimals, hidFrame, hidRequest, refuseUncarried, sendFrame } from '../io.ts';
 
 const REPORT_ID = 0xcb;
 const REPORTS = 9;
@@ -50,13 +53,11 @@ const TYPES: readonly FilterType[] = ['PK', 'HSC', 'LSC', 'HPQ', 'LPQ'];
 const FREQ = [20, 20000] as const;
 const Q = [10, 1000] as const;
 const GAIN = [-180, 180] as const;
-const PREAMP = [-600, 200] as const;
 
-const WIRE = {
+const WIRE: WireGrid = {
 	freq: grid(1, FREQ),
 	q: grid(100, Q),
-	gain: grid(10, GAIN),
-	preamp: grid(10, PREAMP)
+	gain: grid(10, GAIN)
 };
 
 const angle = (freq: number) => (2 * Math.PI * freq) / DESIGN_RATE;
@@ -109,7 +110,9 @@ function words(filter: Filter): number[] {
 		type: filter.type,
 		freq: field(filter.freq, 1, FREQ, 'freq'),
 		q: field(filter.q, 100, Q, 'q') / 100,
-		gain: field(filter.gain, 10, GAIN, 'gain') / 10
+		// A pass filter has no gain (SPEC §5.3), and none is on the wire.
+		gain:
+			filter.type === 'LPQ' || filter.type === 'HPQ' ? 0 : field(filter.gain, 10, GAIN, 'gain') / 10
 	};
 	return coefficients(band).map((c) => field(c, COEFF_Q, I32, 'coefficient'));
 }
@@ -169,12 +172,9 @@ function passFilter(w: readonly number[]): Filter | undefined {
 	const freq = Math.round(
 		(Math.acos(Math.max(-1, Math.min(1, cos))) * DESIGN_RATE) / (2 * Math.PI)
 	);
-	return {
-		type: w[3]! > 0 ? 'LPQ' : 'HPQ',
-		freq,
-		q: decimals(Math.sin(angle(freq)) / (2 * alpha), 2),
-		gain: 0
-	};
+	const q = decimals(Math.sin(angle(freq)) / (2 * alpha), 2);
+	if (!onGrid(freq, 1, FREQ) || !onGrid(q, 100, Q)) return undefined;
+	return { type: w[3]! > 0 ? 'LPQ' : 'HPQ', freq, q, gain: 0 };
 }
 
 /** How far a band's own coefficient words are from `w`: 0 when it writes the same band. */
@@ -205,12 +205,11 @@ function decodeBand(w: readonly number[]): Filter | null {
 	return best;
 }
 
-/** The block of an EQ: header, pre-gain, coefficients and CRC. */
-function block(filters: readonly Filter[], preamp: number): Uint8Array {
+/** The block of an EQ: header, unity gain, coefficients and CRC. */
+function block(filters: readonly Filter[]): Uint8Array {
 	const n = filters.length;
 	const bytes = [0x45, 0x51, 0x31, 0x23, ...le16(14 + 20 * n), 0, n, 4, 5, 1, n, 0, 0];
-	const factor = Math.pow(10, field(preamp, 10, PREAMP, 'preamp') / 200);
-	bytes.push(...le32(field(factor, GAIN_Q, I32, 'preamp')));
+	bytes.push(...le32(GAIN_Q));
 	for (const f of filters) for (const word of words(f)) bytes.push(...le32(word));
 	bytes.push(...le16(crc16(bytes, bytes.length)));
 	return Uint8Array.from(bytes);
@@ -220,7 +219,8 @@ export const walkplayCb1100auCodec: Codec<object, HidFrame> = {
 	types: TYPES,
 	wire: () => WIRE,
 	encode(request) {
-		const { filters, preamp = 0, slot = CUSTOM } = request;
+		refuseUncarried('walkplay-cb1100au-hid', request, WIRE, true);
+		const { filters, slot = CUSTOM } = request;
 		if (filters.length > MAX_BANDS) {
 			throw new BridgeError(
 				'invalid-request',
@@ -230,7 +230,7 @@ export const walkplayCb1100auCodec: Codec<object, HidFrame> = {
 		if (!Number.isInteger(slot) || slot < 0 || slot > 0xff) {
 			throw new BridgeError('invalid-request', `Walkplay CB1100AU: no preset tag ${slot}`);
 		}
-		const bytes = block(filters, preamp);
+		const bytes = block(filters);
 		const frames = Array.from({ length: REPORTS }, (_, index) => {
 			const data = new Uint8Array(1 + PAYLOAD);
 			data[0] = index;
@@ -248,10 +248,15 @@ export const walkplayCb1100auCodec: Codec<object, HidFrame> = {
 			} else if (data[0] === SAVE && data.length === 5) state.slot = data[1]!;
 		}
 		const n = (readU16le(bytes, 4) - 14) / 20;
-		if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'EQ1#' || n !== bytes[7]) {
-			throw new BridgeError('bad-response', 'Walkplay CB1100AU: not an EQ block');
+		const end = HEADER + 20 * n;
+		if (
+			String.fromCharCode(...bytes.subarray(0, 4)) !== 'EQ1#' ||
+			n !== bytes[7] ||
+			n > MAX_BANDS ||
+			readU16le(bytes, end) !== crc16(bytes, end)
+		) {
+			throw new BridgeError('bad-response', 'Walkplay CB1100AU: not a whole EQ block');
 		}
-		state.preamp = decimals(20 * Math.log10(readI32le(bytes, 14) / GAIN_Q), 1);
 		for (let band = 0; band < n; band++) {
 			const at = HEADER + 20 * band;
 			state.filters.push(

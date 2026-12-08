@@ -1790,14 +1790,24 @@ describe("Walkplay CB1100AU as Walkplay's web app drives it", () => {
 		expect(gainAt(biquad(b, 4), 20000)).toBeCloseTo(0, 3);
 	});
 
-	test('the pre-gain is a linear factor, and the tag comes back', () => {
-		const frames = codec.encode({ filters: [band('PK', 1000, 6)], preamp: -6, slot: 3 }, {});
-		expect(i32(blockOf(frames), 14)).toBe(Math.round(10 ** (-6 / 20) * 2 ** 23));
-		expect(codec.decode(frames, {})).toEqual({
-			filters: [band('PK', 1000, 6)],
-			preamp: -6,
-			slot: 3
-		});
+	test("the block's gain stays at the app's unity, and the tag comes back", () => {
+		const frames = codec.encode({ filters: [band('PK', 1000, 6)], slot: 3 }, {});
+		expect(i32(blockOf(frames), 14)).toBe(2 ** 23);
+		expect(codec.decode(frames, {})).toEqual({ filters: [band('PK', 1000, 6)], slot: 3 });
+		expect(() => codec.encode({ filters: [], preamp: 0 }, {})).toThrow(
+			expect.objectContaining({ code: 'invalid-request' })
+		);
+	});
+
+	test('decode refuses a block that is not whole', () => {
+		const frames = codec.encode({ filters: [band('PK', 1000, 6), band('LSC', 100, -3)] }, {});
+		const bad = expect.objectContaining({ code: 'bad-response' });
+		expect(() => codec.decode(frames.slice(1), {})).toThrow(bad);
+		expect(() => codec.decode([...frames.slice(0, 1), ...frames.slice(2)], {})).toThrow(bad);
+		const flipped = frames.map((f, i) =>
+			i === 1 ? { ...f, data: f.data.map((v, at) => (at === 5 ? v ^ 1 : v)) } : f
+		);
+		expect(() => codec.decode(flipped, {})).toThrow(bad);
 	});
 
 	test('decode finds the band again, down to the corners of the grid', () => {
@@ -1821,10 +1831,11 @@ describe("Walkplay CB1100AU as Walkplay's web app drives it", () => {
 		expect(back(band('LSC', 300, 0, 2))).toEqual(band('PK', 300, 0, 2));
 		expect(back(band('HSC', 300, 0, 2))).toEqual(band('PK', 300, 0, 2));
 		expect(back(band('LPQ', 300, 5, 2))).toEqual(band('LPQ', 300, 0, 2));
+		expect(back(band('LPQ', 300, 25, 2))).toEqual(band('LPQ', 300, 0, 2));
 		expect(back(band('HPQ', 300, -5, 2))).toEqual(band('HPQ', 300, 0, 2));
 	});
 
-	test('what the block or a coefficient cannot hold is refused', () => {
+	test('what the block or the grid cannot hold is refused', () => {
 		const refusal = (request: Parameters<typeof codec.encode>[0]) => {
 			try {
 				codec.encode(request, {});
