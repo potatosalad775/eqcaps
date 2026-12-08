@@ -5,7 +5,7 @@ with it in places. Walkplay's own apps are the reference for the chip. Both are 
 (D25: facts may become data; nothing is copied) and cited as a `vendor-app` source:
 
 - the web app, peq.szwalkplay.com ("TTGK", the platform of NICEHCK's devices too), read on
-  2026-10-28;
+  2026-10-28, and a newer build of it on 2026-12-08;
 - the Android app, version 2.3.1, package `com.ttgk.musicbox`, read on 2026-11-12, with its
   [product catalog](#the-product-catalog-2026-11-12).
 
@@ -25,11 +25,19 @@ write checks, not yet its snapshots (Next 4).
 
 ## What the app does
 
-- **The app picks the chip family from the product's scheme number**: S17 and S22 → KT02H20, S19
-  and S23 → KT0231H, S21 → CB1300D, S24 → CB1100AU (another protocol), S26 → KT1213, S27 →
-  CX31993, S28 and S2801 → MT2000; **every other scheme (S10, S11, S15, S16, S18, …) → CB**, the
-  0x4B protocol `walkplay-hid` speaks. The KT, CX and MT families are other chips (some 10-byte
-  frames, some with a CRC), not covered here.
+- **The app picks the chip family from the product's scheme number** (web app, 2026-12-08): S17
+  and S22 → KT02H20, S19 and S23 → KT0231H, S21 → CB1300D, S24 → CB1100AU (another protocol,
+  below), S26 → KT1213, S27 → CX31993, S28 and S2801 → MT2000, S30 → KT0230H, S32 → CB1200_32S;
+  **every other scheme (S10, S11, S15, S16, S18, …) → CB**, the 0x4B protocol `walkplay-hid`
+  speaks. The app's list of schemes has S25 and S29 without a family of their own, so it drives
+  them as CB. The KT, CX and MT families are other chips (some 10-byte frames, some with a CRC),
+  not covered here; CB1200_32S is not read yet.
+- **CB1100AU (S24)** takes the whole EQ as one block: the ASCII header `EQ1#`, its length, the band
+  count, a gain, then five 32-bit coefficients per band (RBJ at 48 kHz), closed by a CRC-16
+  (polynomial 0x1021, start 0xFFFF). The app sends it as nine 32-byte reports on report id 0xCB,
+  each starting with 0xCB and its index, 10 ms apart, then `[1,tag,0,0,FF]` to apply or
+  `[1,tag,0,1,FF]` to save; `[0x80,0,0,0,FF]` reads the tag (byte 1). It offers no firmware, mic,
+  DAC or pre-gain control for it; 10 bands of the five types. No handler here speaks it.
 - **Writing the EQ** (CB): the band frames, then `[1,0x0A,4,0,0,FF,FF]`, which applies it; saving
   adds `[1,0x01,0]`, which writes it to flash, a second later. NICEHCK's app writes the same apply
   and save frames (nicehck.md). A band frame carries the pre-gain in byte 34 and the preset tag in
@@ -51,6 +59,12 @@ write checks, not yet its snapshots (Next 4).
   through it (below). The band count per scheme, as the app gives it for its products (sampled,
   three products per scheme): 10: 8, 11: 8, 13: 8, 15: 8, 16: 10, 17: 5, 18: 10, 19: 6, 20: 10,
   21: 8, 24: 10, 25: 10, 26: 15, 28: 15. Types: PK, LS, HS, LP, HP, less the high shelf above.
+- **The web app's editor** (2026-12-08) is the same for every CB scheme: 20 to 20000 Hz, Q 0.1 to
+  10, ±10 dB. The band count is the product's own when its details give one, else the app's
+  number for the scheme (5 for 17 and 22, 6 for 19 and 23, 9 for 27, 10 for 16, 18, 20, 24 and 30,
+  15 for 26, 28 and 2801, 32 for 32), else 8. Its pre-gain slider (−16 to +6 dB, whole dB) is
+  enabled only for schemes 11 to 23, 30 and 32: not for 24, 25, 27 or 29 (S10 isn't in its list
+  of schemes).
 - **Schemes 17 and 19 are KT Micro register devices** in the Android app (2.3.1), not the CB
   protocol devicePEQ uses for them (the first bullet):
   - Scheme 17: 5 bands from register 0x26, the frequency stored as half the Hz, types PK, LS, HP,
@@ -103,7 +117,8 @@ write checks, not yet its snapshots (Next 4).
   (pre-gain +6 dB), the ddHiFi DSP Cable (−9 dB), the CS43131 HiFi Audio DSP (−10 dB) and the
   Quark2 (a band with Q 6) are outside the Android app's limits. A base must not be narrower than
   what the vendor's web app sets and a device holds, so `walkplay-app` takes the wider of the two.
-  Whether the web app's limits differ by scheme is not known.
+  The web app's limits are the same for every CB scheme (2026-12-08); only whether its pre-gain
+  slider is enabled differs by scheme.
 - **The Kiwi Ears AD1** is under scheme 17 in the catalog, but Kiwi Ears' own app writes it whole
   Hz; its own profile wins (D43).
 - **The preset index of schemes 17 and 19.** The bridge doesn't write the app's preset index: there
@@ -126,6 +141,9 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
   28 now has 5 rows, still with no group (another chip family). Two of the new products have names
   of their own, Joy2Hear AA080 (scheme 21) and Strauss & Wagner (scheme 11). Like the catalog's
   other named products, they are left to their scheme's group.
+- **2026-12-08:** scheme 24 has three TANGZU products (AMBER LION, LZD PRO, NE ZHA2), left without
+  a profile: no handler here speaks CB1100AU. Scheme 29 has its first product, `0x3302:0x7203`,
+  named only TBD; its group follows the web app (CB, 8 bands, no pre-gain).
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -136,9 +154,9 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
     absent or unnamed.
   - It lists products eqcaps drives with other handlers (several Moondrop `0x35d8` devices, Kiwi
     Ears AD1), so a scheme number alone doesn't prove the `walkplay-hid` protocol.
-  - Schemes 24, 25, 26 and 28 have no group profile here. 24, 26 and 28 are other chip families
-    (the first bullet of "What the app does"). 25 isn't in that list: the web app as read on
-    2026-10-28 would drive it as CB, or predates it.
+  - Schemes 24, 25, 26, 28, 2801 and 32 have no group profile here. 24, 26, 28, 2801 and 32 are
+    other chip families (the first bullet of "What the app does"). The web app lists 25 and drives
+    it as CB (2026-12-08), as it does 29.
 
 ## Next
 
@@ -151,9 +169,12 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
 3. **Controls**: add `noiseReduction` (toggle, 0x1B). An app that changes a control may need to
    save it (`[1,1,0]`).
 4. A snapshot checker for `walkplay-peq`.
-5. **Schemes 24, 25, 26 and 28** (2, 2, 1 and 5 catalog products on 2026-11-26; 10, 10, 15 and 15
-   bands): a group profile each, or none, once a handler for their chip family exists. Read the web
-   app again for the family of S25, still unknown.
+5. **Schemes 24, 26, 28, 2801 and 32** (5, 1, 4, 1 and 2 catalog products on 2026-12-08): a group
+   profile each, or none, once a handler for their chip family exists. Scheme 24 (CB1100AU,
+   above) has the most products. **Scheme 25** is CB in the web app (2026-12-08), 10 bands in the
+   app's product details, with no pre-gain: a group on `walkplay-app-10-band` would follow it.
+   **Scheme 29**: check its band count against the product's details or a device; 8 is the web
+   app's default.
 6. **Device profiles for named catalog products** (D37), starting with the schemes the bridge
    already drives. Check each against its vendor's app first: the catalog also lists devices
    eqcaps drives with other handlers.

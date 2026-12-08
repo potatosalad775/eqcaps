@@ -1,0 +1,24 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "walkplay-app-8-band",
+	"id": "walkplay-schemeno29-devices",
+	"device": { "brand": "Walkplay", "model": "SchemeNo29 devices", "group": true },
+	"match": { "usb": [{ "vendorId": "0x3302", "productId": "0x7203" }] },
+	"preamp": { "mode": "none" },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
+				"date": "2026-12-08"
+			},
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay web app (https://peq.szwalkplay.com/): the chip family it picks for scheme 29, and the EQ editor it shows for the scheme: band count, filter types, limits and the pre-gain slider",
+				"date": "2026-12-08"
+			}
+		],
+		"notes": "The vendor and product id pairs Walkplay's product catalog lists under SchemeNo29 (data/catalogs/walkplay.json; this match is generated from it, D51). On 2026-12-08 that is one product, 0x3302:0x7203, named only with the placeholder TBD. A device with its own profile matches that instead of this group. Walkplay's web app lists scheme 29 but gives it no chip family of its own, so it drives it as CB, the protocol of walkplay-hid, as it does every scheme it doesn't name; the Android app 2.3.1 names no scheme above 21 and would drive it the same way. The web app's editor gives the scheme 8 bands of PK, LS, HS, HP and LP (8 is the app's default for a scheme it has no band count for, used unless the product's details give one; this product's weren't read) with the limits of every scheme, and keeps the pre-gain slider disabled, so this group has no pre-gain. Nothing here is confirmed on a device."
+	}
+}
