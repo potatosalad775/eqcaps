@@ -57,8 +57,8 @@ write checks, not yet its snapshots (Next 4).
     nothing after them. Saving adds `[0,0,0,0,0x63]`. The app never sends this chip the `0x53`
     commit that ends a push on the other KT Micro devices. Its factory reset is `[0,0,0,0,0x44]`.
   - The bridge can write it as the app's save does (1 to 0x3C, the bands, then the `0x63` frame),
-    since 2026-12-09, and leaves the tag alone, as on schemes 17 and 19. No profile asks for that
-    yet, and nothing is tried on a device.
+    since 2026-12-09, and leaves the tag alone, as on schemes 17 and 19. The scheme 30 group
+    asks for that; nothing is tried on a device.
   - **Pre-gain:** the slider (−9 to 0 dB, whole dB) writes register 0x79 as minus ten times the
     dB, on its own, not with the bands.
   - **Reads:** the tag (register 0x70, byte 6) and the firmware (registers 6 and 7, ASCII in bytes
@@ -171,7 +171,8 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
   a profile: the bridge had no handler for CB1100AU that day. Scheme 29 has its first product,
   `0x3302:0x7203`, named only TBD; its group follows the web app (CB, 8 bands, no pre-gain).
 - **2026-12-09:** scheme 30 has its first product, `0x3302:0x0301` (DAT4031HM-TT), left without a
-  group: the bridge could not end a push as the app's KT0230H save does (above) that day.
+  group at first: the bridge could not end a push as the app's KT0230H save does (above). Its
+  group follows the web app (10 bands, PK, LS, LP and HP, the −9 to 0 dB slider).
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -182,8 +183,8 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
     absent or unnamed.
   - It lists products eqcaps drives with other handlers (several Moondrop `0x35d8` devices, Kiwi
     Ears AD1), so a scheme number alone doesn't prove the `walkplay-hid` protocol.
-  - Schemes 24, 25, 26, 28, 2801, 30 and 32 have no group profile here. 24, 26, 28, 2801, 30 and
-    32 are other chip families (the first bullet of "What the app does"). The web app lists 25 and
+  - Schemes 24, 25, 26, 28, 2801 and 32 have no group profile here. 24, 26, 28, 2801 and 32 are
+    other chip families (the first bullet of "What the app does"). The web app lists 25 and
     drives it as CB (2026-12-08), as it does 29.
 
 ## Next
@@ -207,10 +208,10 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
    no pre-gain: a group on `walkplay-app-10-band` would follow it.
    **Scheme 29**: check its band count against the product's details or a device; 8 is the web
    app's default.
-   **Scheme 30** (KT0230H, 1 product on 2026-12-09): once a bridge release can end a push with
-   the app's `0x63` save, a base (10 bands from 0x3D, 0x3C first, the type + 8, PK, LS, LP and HP,
-   the editor's limits, the 0x79 slider from −9 to 0 dB) and a group. Open until a device answers:
-   what `0x53` does on this chip, and whether 0x3C is an EQ switch.
+   **Scheme 30** (KT0230H): its group follows the web app. Open until a device answers: whether
+   the bands and register 0x79 answer a read (the app reads neither back), what `0x53` does on
+   this chip, whether 0x3C is an EQ switch, and the band count in the product's details (10 is
+   the web app's default).
 6. **Device profiles for named catalog products** (D37), starting with the schemes the bridge
    already drives. Check each against its vendor's app first: the catalog also lists devices
    eqcaps drives with other handlers.

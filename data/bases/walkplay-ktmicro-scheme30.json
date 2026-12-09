@@ -1,0 +1,47 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"abstract": true,
+	"id": "walkplay-ktmicro-scheme30",
+	"schemaVersion": "1.2",
+	"kind": "hardware",
+	"bandCount": 10,
+	"band": {
+		"types": ["PK", "LSC", "LPQ", "HPQ"],
+		"freq": { "min": 20, "max": 20000, "step": 1 },
+		"q": { "min": 0.1, "max": 10, "step": 0.001 },
+		"gain": { "min": -10, "max": 10, "step": 0.1 }
+	},
+	"preamp": { "mode": "none" },
+	"protocol": {
+		"handler": "ktmicro-usb-hid",
+		"options": {
+			"baseRegister": "0x3d",
+			"enableRegister": "0x3c",
+			"typeFlag": 8,
+			"preampRegister": false,
+			"gainRegister": "0x79",
+			"commitCommand": "0x63"
+		},
+		"controls": [
+			{
+				"id": "globalGainDb",
+				"name": "Global Gain",
+				"kind": "range",
+				"role": "output-gain",
+				"range": { "min": -9, "max": 0, "step": 1 },
+				"unit": "dB"
+			}
+		]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay web app (https://peq.szwalkplay.com/): the chip family it picks for scheme 30 (KT0230H), what an apply and a save send to it, and the EQ editor it shows for the scheme: band count, filter types, limits and the pre-gain slider",
+				"date": "2026-12-09"
+			}
+		],
+		"notes": "Walkplay's web app drives scheme 30 as KT0230H, a KT Micro register chip, not with the Walkplay protocol: 10 bands from register 0x3d, each band a gain register (s16 dB x 10, then the frequency in whole Hz) and a Q register (u16 x 1000, then the type), the same layout as schemes 17 and 19. The type byte is the type code plus 8 (bit 3 always set). The app writes a 1 to register 0x3c, then the bands, and nothing after them on an apply; a save adds a frame with command 0x63. It never sends this chip the 0x53 commit that ends a push on the other KT Micro devices, and it does not wait for an answer to a write. The bridge writes what the app's save writes, and also writes the pre-gain slider as the Global Gain control: register 0x79 holding minus ten times the dB, -9 to 0 dB in whole dB, on its own with no save after it, as the app does. The editor offers peaking, low shelf, low pass and high pass (it turns the high shelf off for this scheme), 20 to 20000 Hz, gain +/-10 dB in 0.1 dB steps and Q 0.1 to 10 (0.001 on the wire), with no pre-gain besides that slider. 10 bands is the app's default for this chip, used unless the product's details give another count; those weren't read. These are the app's editor limits, and nothing here is confirmed on a device. Open until a device answers: the app reads no band and no gain back from this chip, so whether the band registers and register 0x79 answer a read is not known, and a pull or the Global Gain control may show nothing or fail; whether register 0x3c is an EQ switch is not known either (the app only ever writes 1 to it; the bridge writes 0 to turn the EQ off, which is how Kiwi Ears' KT firmware does it on its own switch register). The bridge does not write the register where the app records which of its own presets is selected (0x70); we have no meaningful index to put there, so the app may show a stale selection after a push. Out of scope: the app's microphone EQ, microphone gain and in-ear monitoring, and a factory reset command."
+	}
+}
