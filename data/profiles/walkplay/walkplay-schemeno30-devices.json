@@ -1,0 +1,18 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "walkplay-ktmicro-scheme30",
+	"id": "walkplay-schemeno30-devices",
+	"device": { "brand": "Walkplay", "model": "SchemeNo30 devices", "group": true },
+	"match": { "usb": [{ "vendorId": "0x3302", "productId": "0x0301" }] },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
+				"date": "2026-12-09"
+			}
+		],
+		"notes": "The vendor and product id pairs Walkplay's product catalog lists under SchemeNo30 (data/catalogs/walkplay.json; this match is generated from it, D51). On 2026-12-09 that is one product, 0x3302:0x0301 (DAT4031HM-TT). A device with its own profile matches that instead of this group. Walkplay's web app drives the scheme as a KT Micro register chip (KT0230H); the Android app 2.3.1 names no scheme above 21. Nothing here is confirmed on a device."
+	}
+}
