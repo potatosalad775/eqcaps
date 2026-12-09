@@ -18,6 +18,11 @@
 // the switch is written after the bands, each write waits up to a second for an answer it never
 // checks, and the DAC offset sits in register 0x3b (as a step) or 0x57 (in dB). The app also
 // writes its own preset index (0x02, 0x16), which the bridge leaves alone.
+//
+// Walkplay's web app (peq.szwalkplay.com) drives scheme 30 (KT0230H) the same way: 10 bands from
+// register 0x3d, a 1 to register 0x3c before them, the DAC offset in dB in register 0x79, and its
+// preset index in 0x70. Its save ends with cmd 0x63, not 0x53, which it never sends to this chip:
+// `commitCommand` says so.
 
 import type { Filter } from '@potatosalad775/eqcaps-core';
 import {
@@ -77,6 +82,8 @@ export interface KtmicroHidOptions {
 	typeFlag?: number;
 	/** Register of the DAC gain the `globalGain` controls drive. Default 0x3b. */
 	gainRegister?: number;
+	/** The cmd byte of the frame that ends a push and saves it. Default 0x53. */
+	commitCommand?: number;
 }
 
 const REPORT_ID = 0x4b;
@@ -151,7 +158,7 @@ export const ktmicroCodec: Codec<KtmicroHidOptions, HidFrame> = {
 		});
 		if (preamp !== undefined)
 			frames.push(packet(PREAMP, WRITE, [field(preamp, 1, I8, 'preamp') & 0xff]));
-		frames.push(packet(0, COMMIT));
+		frames.push(packet(0, o.commitCommand ?? COMMIT));
 		return frames.map((d) => hidFrame(REPORT_ID, d));
 	},
 	decode(frames, o) {

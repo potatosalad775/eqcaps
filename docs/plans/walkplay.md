@@ -55,7 +55,10 @@ write checks, not yet its snapshots (Next 4).
     (below); the high shelf is off for scheme 30, so PK, LS, LP and HP.
   - **Writing the EQ:** 1 to register 0x3C, the app's preset tag to 0x70, then the bands, and
     nothing after them. Saving adds `[0,0,0,0,0x63]`. The app never sends this chip the `0x53`
-    commit that `ktmicro-usb-hid` ends every push with. Its factory reset is `[0,0,0,0,0x44]`.
+    commit that ends a push on the other KT Micro devices. Its factory reset is `[0,0,0,0,0x44]`.
+  - The bridge can write it as the app's save does (1 to 0x3C, the bands, then the `0x63` frame),
+    since 2026-12-09, and leaves the tag alone, as on schemes 17 and 19. No profile asks for that
+    yet, and nothing is tried on a device.
   - **Pre-gain:** the slider (−9 to 0 dB, whole dB) writes register 0x79 as minus ten times the
     dB, on its own, not with the bands.
   - **Reads:** the tag (register 0x70, byte 6) and the firmware (registers 6 and 7, ASCII in bytes
@@ -168,7 +171,7 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
   a profile: the bridge had no handler for CB1100AU that day. Scheme 29 has its first product,
   `0x3302:0x7203`, named only TBD; its group follows the web app (CB, 8 bands, no pre-gain).
 - **2026-12-09:** scheme 30 has its first product, `0x3302:0x0301` (DAT4031HM-TT), left without a
-  group: the app's KT0230H writes (above) need a handler option first.
+  group: the bridge could not end a push as the app's KT0230H save does (above) that day.
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -204,11 +207,10 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
    no pre-gain: a group on `walkplay-app-10-band` would follow it.
    **Scheme 29**: check its band count against the product's details or a device; 8 is the web
    app's default.
-   **Scheme 30** (KT0230H, 1 product on 2026-12-09): `ktmicro-usb-hid` sends the `0x53` commit
-   after every push, where the app sends nothing after an apply and `0x63` after a save. Once a
-   bridge release can write it that way, a base (10 bands from 0x3D, 0x3C first, the type + 8, PK,
-   LS, LP and HP, the editor's limits, the 0x79 slider from −9 to 0 dB) and a group. Open until a
-   device answers: what `0x53` does on this chip, and whether 0x3C is an EQ switch.
+   **Scheme 30** (KT0230H, 1 product on 2026-12-09): once a bridge release can end a push with
+   the app's `0x63` save, a base (10 bands from 0x3D, 0x3C first, the type + 8, PK, LS, LP and HP,
+   the editor's limits, the 0x79 slider from −9 to 0 dB) and a group. Open until a device answers:
+   what `0x53` does on this chip, and whether 0x3C is an EQ switch.
 6. **Device profiles for named catalog products** (D37), starting with the schemes the bridge
    already drives. Check each against its vendor's app first: the catalog also lists devices
    eqcaps drives with other handlers.

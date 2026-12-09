@@ -151,7 +151,8 @@ const OPTIONS: {
 		writeWait: nonNegative,
 		bandDelay: nonNegative,
 		typeFlag: byte,
-		gainRegister: byte
+		gainRegister: byte,
+		commitCommand: byte
 	},
 	'fosi-audio-usb-hid': { reportId: byte, bandwidth: number, defaultSlot: byte },
 	'topping-usb-hid': { family: oneOf('dx1', 'dx5', 'e50', 'dx9d', 'd900') },
