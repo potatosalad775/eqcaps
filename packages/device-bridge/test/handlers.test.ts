@@ -747,15 +747,49 @@ describe('KT Micro as Walkplay drives it', () => {
 		expect(sent.filter((d) => d[4] === 0x57).at(-1)).toEqual([0x3b, 0, 0, 0, 0x57, 0, 9, 0, 0, 0]);
 	});
 
+	test('commitCommand ends a push as the web app saves a scheme 30 device', async () => {
+		const scheme30 = {
+			baseRegister: 0x3d,
+			enableRegister: 0x3c,
+			typeFlag: 8,
+			preampRegister: false,
+			gainRegister: 0x79,
+			commitCommand: 0x63
+		};
+		const { t, sent } = walkplayDevice(false);
+		const device = openDevice(t, walkplay(scheme30), { sleep: noSleep });
+		await device.push({ filters: [pk(100, -3), pk(1000, 2)] });
+		expect(sent.map((d) => d[0])).toEqual([0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0]);
+		expect(sent[0]).toEqual([0x3c, 0, 0, 0, 0x57, 0, 1, 0, 0, 0]);
+		expect(sent.at(-1)).toEqual([0, 0, 0, 0, 0x63, 0, 0, 0, 0, 0]);
+		expect(sent.some((d) => d[4] === 0x53)).toBe(false);
+		// The DAC offset is written on its own, with no commit after it.
+		sent.length = 0;
+		await device.writeControl('globalGainDb', -9);
+		expect(sent.filter((d) => d[4] !== 0x52)).toEqual([[0x79, 0, 0, 0, 0x57, 0, 90, 0, 0, 0]]);
+	});
+
 	test('the options are read from a profile as bytes and numbers', () => {
 		expect(
 			protocolOf({
 				protocol: {
 					handler: 'ktmicro-usb-hid',
-					options: { typeFlag: '0x08', gainRegister: '0x57', enableLast: true, writeWait: 1000 }
+					options: {
+						typeFlag: '0x08',
+						gainRegister: '0x57',
+						enableLast: true,
+						writeWait: 1000,
+						commitCommand: '0x63'
+					}
 				}
 			})?.options
-		).toEqual({ typeFlag: 8, gainRegister: 0x57, enableLast: true, writeWait: 1000 });
+		).toEqual({
+			typeFlag: 8,
+			gainRegister: 0x57,
+			enableLast: true,
+			writeWait: 1000,
+			commitCommand: 0x63
+		});
 	});
 });
 
