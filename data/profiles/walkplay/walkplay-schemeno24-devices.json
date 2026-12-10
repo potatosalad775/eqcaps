@@ -1,0 +1,25 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "walkplay-cb1100au",
+	"id": "walkplay-schemeno24-devices",
+	"device": { "brand": "Walkplay", "model": "SchemeNo24 devices", "group": true },
+	"match": {
+		"usb": [
+			{
+				"vendorId": "0x3302",
+				"productId": ["0x8901", "0x8902", "0x8904", "0x8905", "0x8906", "0x8907", "0x8908"]
+			}
+		]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
+				"date": "2026-12-10"
+			}
+		],
+		"notes": "The vendor and product id pairs Walkplay's product catalog lists under SchemeNo24 (data/catalogs/walkplay.json; this match is generated from it, D51). On 2026-12-10 that is seven products: two Walk Play rows (USB DSP Audio, USB Audio) and five TANGZU ones (AMBER LION twice, under two product ids, LZD PRO, NE ZHA2 and SUN LU BAN). A device with its own profile matches that instead of this group. Walkplay's web app drives the scheme as CB1100AU, a chip with its own protocol; the Android app 2.3.1 names no scheme above 21. Nothing here is confirmed on a device."
+	}
+}
