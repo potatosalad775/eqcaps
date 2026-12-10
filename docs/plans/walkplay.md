@@ -180,6 +180,11 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
   on the handler bridge 0.6.2 has. Scheme 25 has a third product, `0x3302:0x6417` under the brand
   欧凡, named only TBD; its group follows the web app (CB, 10 bands of the five types, no
   pre-gain).
+  - **The products' details, the same day:** 10 bands for every product of schemes 24, 25, 29 and
+    30, so scheme 29's group has 10 and not the web app's default of 8. The four TANGZU names
+    (AMBER LION under both its product ids, LZD PRO, NE ZHA2, SUN LU BAN) have draft profiles of
+    their own on the CB1100AU base, matched by product id alone: the names the devices report
+    over USB are not known.
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -204,20 +209,17 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
 3. **Controls**: add `noiseReduction` (toggle, 0x1B). An app that changes a control may need to
    save it (`[1,1,0]`).
 4. A snapshot checker for `walkplay-peq`.
-5. **Scheme 24** (CB1100AU, 7 catalog products on 2026-12-10): its group follows the web app;
-   next, profiles for the TANGZU products (D37), whose band counts are the products' own details
-   (10 is the app's default for the chip). Open until a device answers: whether it takes the
-   reports at all, whether the angle π·f/48000 puts a band where the app shows it, and whether
-   the gain in the block acts as a pre-gain. **Schemes 26, 28, 2801 and 32** (1, 4, 1 and 2
-   products): a group profile each, or none, once a handler for their chip family exists.
-   **Scheme 25**: its group follows the web app; check the band count of `0x3302:0x6417`, added
-   after the scheme's products were sampled for theirs.
-   **Scheme 29**: check its band count against the product's details or a device; 8 is the web
-   app's default.
+5. **Scheme 24** (CB1100AU, 7 catalog products on 2026-12-10): its group and the four TANGZU
+   profiles follow the web app. Open until a device answers: whether it takes the reports at
+   all, whether the angle π·f/48000 puts a band where the app shows it, whether the gain in the
+   block acts as a pre-gain, and the name each TANGZU device reports over USB.
+   **Schemes 26, 28, 2801 and 32** (1, 4, 1 and 2 products): a group profile each, or none, once
+   a handler for their chip family exists.
+   **Schemes 25 and 29**: their groups follow the web app, with the 10 bands of their products'
+   details; nothing is tried on a device.
    **Scheme 30** (KT0230H): its group follows the web app. Open until a device answers: whether
    the bands and register 0x79 answer a read (the app reads neither back), what `0x53` does on
-   this chip, whether 0x3C is an EQ switch, and the band count in the product's details (10 is
-   the web app's default).
+   this chip, and whether 0x3C is an EQ switch.
 6. **Device profiles for named catalog products** (D37), starting with the schemes the bridge
    already drives. Check each against its vendor's app first: the catalog also lists devices
    eqcaps drives with other handlers.

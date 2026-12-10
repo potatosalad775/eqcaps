@@ -42,8 +42,6 @@ const add = (handler: string, options: object = {}, from: Pick<Variant, 'eq' | '
 	variants.set(`${handler} ${JSON.stringify(options)}`, { handler, options, ...from });
 for (const p of Object.values(PROTOCOLS)) add(p.handler, p.options);
 for (const v of KNOWN_HID_VENDORS) add(guessProtocol(v)!.handler, guessProtocol(v)!.options);
-// Walkplay's CB1100AU: no profile names it yet.
-add('walkplay-cb1100au-hid');
 // Airoha: the BLE layout, which the handler takes from the transport.
 add('airoha', { ble: true }, { kind: 'ble' });
 // Qudelix: the speaker EQ, which an operation selects (SPEC §9.2), not a profile's options.

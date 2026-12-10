@@ -1,0 +1,23 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "walkplay-cb1100au",
+	"id": "tangzu-sun-lu-ban",
+	"device": { "brand": "TANGZU", "model": "SUN LU BAN" },
+	"match": { "usb": [{ "vendorId": "0x3302", "productId": "0x8907" }] },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog (data/catalogs/walkplay.json) lists 0x3302:0x8907 \"SUN LU BAN\" under scheme 24, and its product details give 10 bands",
+				"date": "2026-12-10"
+			},
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay web app (https://peq.szwalkplay.com/): the chip family it picks for scheme 24 (CB1100AU), what a save sends to it, and the EQ editor it shows for the scheme: filter types, limits and the pre-gain slider",
+				"date": "2026-12-08"
+			}
+		],
+		"notes": "Walkplay's product catalog lists 0x3302:0x8907 under scheme 24, which Walkplay's web app drives as CB1100AU (see walkplay-cb1100au for the protocol and what is open). The match is the catalog's vendor and product id alone: the name the device reports over USB is not known, and the model is spelled as the catalog spells it. Walkplay's app gives the product 10 bands in its details (read 2026-12-10), the count of the base. Nothing here is confirmed on a device."
+	}
+}
