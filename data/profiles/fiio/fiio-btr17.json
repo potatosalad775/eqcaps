@@ -1,6 +1,6 @@
 {
 	"$schema": "../../../schema/v1/source.schema.json",
-	"extends": "fiio-peq-10-band-12db-wide-shelves",
+	"extends": "fiio-peq-10-band-12db-wide-all-filters",
 	"id": "fiio-btr17",
 	"schemaVersion": "1.1",
 	"device": { "brand": "FiiO", "model": "BTR17" },
@@ -37,7 +37,13 @@
 				"ref": "https://github.com/jeromeof/devicePEQ/blob/0617f382e76629792a5933e6933e4b396a756a93/devicePEQ/usbDeviceConfig.js",
 				"date": "2026-10-02"
 			},
-			{ "kind": "vendor-app", "ref": "https://fiiocontrol.fiio.com/", "date": "2026-11-03" }
-		]
+			{ "kind": "vendor-app", "ref": "https://fiiocontrol.fiio.com/", "date": "2026-11-03" },
+			{
+				"kind": "vendor-app",
+				"ref": "FiiO Control web app 4.5.4 of 2026-12-09 (https://fiiocontrol.fiio.com): its changelog, and the filter types it gives this model",
+				"date": "2026-12-11"
+			}
+		],
+		"notes": "FiiO Control 4.5.4 opened this model's editor to all seven filter types; until then the app, like devicePEQ, offered peaking and shelves only. Firmware older than that app version may not take the other four."
 	}
 }

@@ -58,10 +58,19 @@ Mini and ROO profiles are the app's default layout, as for the profiles of 2026-
 - **Snowsky Kora** (4.5.4, beta, USB HID): the app drives it as it drives the JadeAudio ROO:
   peaking and shelves, ±12 dB, the ROO's presets with Close EQ (240), EQ always on, renamable
   custom presets. `snowsky-kora` follows; its 10 bands are the app's default layout.
-- **BTR17**: 4.5.4 opened its editor to all seven filter types; `fiio-btr17` still allows peaking
-  and shelves only (Next 9).
+- **BTR17**: 4.5.4 opened its editor to all seven filter types, and `fiio-btr17` allows them.
+  Until then the app offered peaking and shelves only, so older firmware may not take the rest.
+- **KA15**: 4.5.3 moved its custom presets from 7–9 to 160–162, as a fix; Close EQ stays 10. The
+  profile follows. devicePEQ's capture of 2026-05-03 shows a KA15 on preset 9, so firmware that
+  numbers them the old way exists (Next 9).
+- **JK13**: 4.4.9 renamed it FIIO JK13, and the app also takes firmware that reports "JK13" or
+  "JadeAudio JK13". `jadeaudio-jk13` matches all three and keeps its id and brand. 4.4.7 made
+  the app follow the global gain that the JK13 and the TS13 report on their own.
+- **KG13**: 4.4.7–4.5.4 rebuilt its game mode (a library of game presets, slots that take a
+  personal curve, a MODE page that follows the device's mode). The presets, filter types and gain
+  range the app gives it are unchanged; its game slots stay read-only here (Next 6).
 
-Only the Kora and the BTR17 were compared with this version.
+Every other model agrees with its profile as it did for 4.4.6, with the same exceptions.
 
 ## Next
 
@@ -92,5 +101,5 @@ on what a HID profile means for a device the app drives over serial.
    no split yet.
 8. **USB ids**: the app also accepts `0x3302:0x3bc0–2`, `0x0a12:0x4007`, `0x0666:0x0888` and
    `0x31b2:0xfff8`, without saying which models use them. Add them when a device shows up there.
-9. **BTR17 filter types and the rest of 4.4.7–4.5.4**: give the BTR17 the seven types the app now
-   offers, and compare the other models with 4.5.4 (4.5.3 fixed the KA15's custom preset slots).
+9. **KA15 custom presets**: which numbers a device takes, 160–162 as the app has it since 4.5.3 or
+   7–9 as the capture of 2026-05-03 shows, and whether that depends on the firmware.
