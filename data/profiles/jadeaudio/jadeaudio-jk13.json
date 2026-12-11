@@ -4,7 +4,11 @@
 	"id": "jadeaudio-jk13",
 	"schemaVersion": "1.1",
 	"device": { "brand": "JadeAudio", "model": "JK13" },
-	"match": { "usb": [{ "vendorId": ["0x0a12", "0x2972"], "productName": "JadeAudio JK13" }] },
+	"match": {
+		"usb": [
+			{ "vendorId": ["0x0a12", "0x2972"], "productName": ["FIIO JK13", "JadeAudio JK13", "JK13"] }
+		]
+	},
 	"protocol": {
 		"presets": [
 			{ "id": 240, "name": "Close EQ", "bypass": true },
@@ -35,11 +39,16 @@
 		"sources": [
 			{
 				"kind": "vendor-app",
+				"ref": "FiiO Control web app 4.5.4 of 2026-12-09 (https://fiiocontrol.fiio.com): its model list and changelog, and the product names it takes for this model",
+				"date": "2026-12-11"
+			},
+			{
+				"kind": "vendor-app",
 				"ref": "FiiO Control web app 4.4.6 of 2026-11-21 (https://fiiocontrol.fiio.com): its model list, and the filter types, gain range and presets it gives this model",
 				"date": "2026-11-26"
 			},
 			{ "kind": "vendor-app", "ref": "https://fiiocontrol.fiio.com/", "date": "2026-11-03" }
 		],
-		"notes": "FiiO Control 4.4.6 added the Close EQ preset (240). FiiO Control asks the device for its band count; 10 is the app's default layout, not a confirmed count for this model."
+		"notes": "FiiO Control 4.4.9 renamed this model FIIO JK13 and takes firmware that reports \"JK13\" or \"JadeAudio JK13\" as well; the profile keeps its JadeAudio id and brand. FiiO Control 4.4.6 added the Close EQ preset (240). FiiO Control asks the device for its band count; 10 is the app's default layout, not a confirmed count for this model."
 	}
 }
