@@ -173,6 +173,7 @@
 					"0xc257",
 					"0xc25a",
 					"0xc25b",
+					"0xc25f",
 					"0xc261",
 					"0xd2a0",
 					"0xd2a1",
@@ -355,7 +356,7 @@
 			{
 				"kind": "vendor-app",
 				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
-				"date": "2026-12-10"
+				"date": "2026-12-11"
 			},
 			{
 				"kind": "handler-code",

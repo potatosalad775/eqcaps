@@ -3,8 +3,9 @@
 The FiiO, Snowsky and JadeAudio profiles came from devicePEQ and were out of date: a user reported
 that the Snowsky Tiny A has 10 bands, not 5. FiiO's web app, fiiocontrol.fiio.com, is the
 reference (D50), read for facts only (D25) and cited as a `vendor-app` source: version 4.3.4 of
-2026-10-13, read on 2026-11-03, and version 4.4.6 of 2026-11-21, read on 2026-11-26. Nothing here
-has run on a device: every profile stays `draft`.
+2026-10-13, read on 2026-11-03, version 4.4.6 of 2026-11-21, read on 2026-11-26, and version
+4.5.4 of 2026-12-09, read on 2026-12-11. Nothing here has run on a device: every profile stays
+`draft`.
 
 ## FiiO Control 4.3.4 (2026-11-03)
 
@@ -52,6 +53,16 @@ report id and HID or serial, except what Next lists: the K17 R2R (on serial, no 
 and the QX11's, BT11's and Air Link's modes and variants. The 10 bands of the TS13, Game Engine
 Mini and ROO profiles are the app's default layout, as for the profiles of 2026-11-03.
 
+## FiiO Control 4.5.4 (2026-12-11)
+
+- **Snowsky Kora** (4.5.4, beta, USB HID): the app drives it as it drives the JadeAudio ROO:
+  peaking and shelves, ±12 dB, the ROO's presets with Close EQ (240), EQ always on, renamable
+  custom presets. `snowsky-kora` follows; its 10 bands are the app's default layout.
+- **BTR17**: 4.5.4 opened its editor to all seven filter types; `fiio-btr17` still allows peaking
+  and shelves only (Next 9).
+
+Only the Kora and the BTR17 were compared with this version.
+
 ## Next
 
 Under D50, 1 and 2 don't need a recording to change; they were left because each needs a decision
@@ -81,3 +92,5 @@ on what a HID profile means for a device the app drives over serial.
    no split yet.
 8. **USB ids**: the app also accepts `0x3302:0x3bc0–2`, `0x0a12:0x4007`, `0x0666:0x0888` and
    `0x31b2:0xfff8`, without saying which models use them. Add them when a device shows up there.
+9. **BTR17 filter types and the rest of 4.4.7–4.5.4**: give the BTR17 the seven types the app now
+   offers, and compare the other models with 4.5.4 (4.5.3 fixed the KA15's custom preset slots).
