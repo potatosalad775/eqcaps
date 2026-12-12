@@ -41,6 +41,11 @@ import {
 	walkplayCb1100auHid
 } from '../src/handlers/walkplay-cb1100au-hid.ts';
 import { encodeWalkplayControl, walkplayHidCodec } from '../src/handlers/walkplay-hid.ts';
+import {
+	crc16Arc,
+	walkplayMt2000Codec,
+	walkplayMt2000Hid
+} from '../src/handlers/walkplay-mt2000-hid.ts';
 import { outputReportSize, typeCodes } from '../src/io.ts';
 import { utf8Decode, utf8Encode } from '../src/platform.ts';
 import {
@@ -1904,6 +1909,145 @@ describe("Walkplay CB1100AU as Walkplay's web app drives it", () => {
 		});
 		expect(await walkplayCb1100auHid.currentSlot!(ctx)).toBe(42);
 		expect(sent).toEqual([[0x80, 0, 0, 0, 0xff]]);
+	});
+});
+
+describe("Walkplay MT2000 as Walkplay's web app drives it", () => {
+	const codec = walkplayMt2000Codec;
+	const withCrc = (bytes: number[]) => {
+		const crc = crc16Arc(bytes);
+		return [...bytes, crc & 0xff, crc >> 8];
+	};
+	/** The whole EQ as the device holds it, ten bytes a band. */
+	const held = (bands: [freq: number, q: number, gain: number, type: number, on: number][]) =>
+		bands.flatMap(([freq, q, gain, type, on]) => [
+			...[freq & 0xff, (freq >> 8) & 0xff, (freq >> 16) & 0xff, freq >>> 24],
+			...[q & 0xff, q >> 8],
+			...[gain & 0xff, (gain >> 8) & 0xff],
+			type,
+			on
+		]);
+	const isRead = (d: number[]) => d[3] === 3 && d[5] === 0x48;
+
+	test('the CRC is CRC-16/ARC', () => {
+		expect(crc16Arc([...'123456789'].map((c) => c.charCodeAt(0)))).toBe(0xbb3d);
+	});
+
+	test('a band is five frames on report 0x57, then the save on 0x4B', () => {
+		const frames = codec.encode(
+			{ filters: [pk(1000, 6, 0.75), { type: 'LSC', freq: 105.5, gain: -3.5, q: 0.707 }] },
+			{}
+		);
+		expect(frames.map((f) => f.reportId)).toEqual([...new Array(10).fill(0x57), 0x4b]);
+		expect(frames.slice(0, 10).map((f) => [...f.data])).toEqual(
+			[
+				// 1000 Hz × 10, Q × 1000, 6 dB × 10, PK, on.
+				[0x3f, 0x5a, 0xa5, 0x01, 8, 0x48, 0x80, 0, 0, 0x10, 0x27, 0, 0],
+				[0x3f, 0x5a, 0xa5, 0x41, 6, 0x48, 0x80, 4, 0, 0xee, 0x02],
+				[0x3f, 0x5a, 0xa5, 0x81, 6, 0x48, 0x80, 6, 0, 60, 0],
+				[0x3f, 0x5a, 0xa5, 0xc1, 5, 0x48, 0x80, 8, 0, 0],
+				[0x3f, 0x5a, 0xa5, 0x01, 5, 0x48, 0x80, 9, 0, 1],
+				// 105.5 Hz, Q 0.707, −3.5 dB as a signed 16-bit value, LS.
+				[0x3f, 0x5a, 0xa5, 0x41, 8, 0x48, 0x80, 10, 0, 0x1f, 0x04, 0, 0],
+				[0x3f, 0x5a, 0xa5, 0x81, 6, 0x48, 0x80, 14, 0, 0xc3, 0x02],
+				[0x3f, 0x5a, 0xa5, 0xc1, 6, 0x48, 0x80, 16, 0, 0xdd, 0xff],
+				[0x3f, 0x5a, 0xa5, 0x01, 5, 0x48, 0x80, 18, 0, 3],
+				[0x3f, 0x5a, 0xa5, 0x41, 5, 0x48, 0x80, 19, 0, 1]
+			].map(withCrc)
+		);
+		expect([...frames[10]!.data]).toEqual([5, 1, 1, 0, 0xff]);
+	});
+
+	test('the type codes are PK 0, LP 1, HP 2, LS 3, HS 4', () => {
+		const types = ['PK', 'LPQ', 'HPQ', 'LSC', 'HSC'] as const;
+		const frames = codec.encode({ filters: types.map((type) => ({ ...pk(1000, 0), type })) }, {});
+		expect(types.map((_, i) => frames[5 * i + 3]!.data[9])).toEqual([0, 1, 2, 3, 4]);
+		expect(codec.decode(frames, {}).filters.map((f) => f?.type)).toEqual([...types]);
+	});
+
+	test('what the frames cannot hold is refused', () => {
+		const refusal = (request: Parameters<typeof codec.encode>[0]) => {
+			try {
+				codec.encode(request, {});
+			} catch (e) {
+				return (e as BridgeError).code;
+			}
+			return undefined;
+		};
+		const flat = pk(1000, 0);
+		expect(refusal({ filters: Array.from({ length: 25 }, () => flat) })).toBeUndefined();
+		expect(refusal({ filters: Array.from({ length: 26 }, () => flat) })).toBe('invalid-request');
+		expect(refusal({ filters: [flat], preamp: -3 })).toBe('invalid-request');
+		expect(refusal({ filters: [flat], slot: 1 })).toBe('invalid-request');
+		expect(refusal({ filters: [pk(1000, 0, 66)] })).toBe('unrepresentable');
+		expect(refusal({ filters: [{ ...flat, type: 'NO' }] })).toBe('unsupported-type');
+		expect(refusal({ filters: [{ ...flat, type: 'x-wire-300' }] })).toBe('unrepresentable');
+	});
+
+	test('decode refuses a frame whose CRC is wrong', () => {
+		const frames = codec.encode({ filters: [pk(1000, 6)] }, {});
+		frames[0]!.data[9]! ^= 1;
+		expect(() => codec.decode(frames, {})).toThrowError(/CRC/);
+	});
+
+	test('a push sends the bands, waits 100 ms, then saves', async () => {
+		const { t, sent } = scriptedHid();
+		const sleeps: number[] = [];
+		await walkplayMt2000Hid.push(hidContext(t, {}, sleeps), { filters: [pk(1000, 2), pk(50, 1)] });
+		expect(sent).toHaveLength(11);
+		expect(sent[10]).toEqual([5, 1, 1, 0, 0xff]);
+		expect(sleeps).toEqual([100]);
+	});
+
+	test('a pull gathers the EQ from the reports that answer one request', async () => {
+		const eq = held([
+			[10000, 750, 60, 0, 1],
+			[1055, 707, -35, 3, 1],
+			[160000, 1000, 0, 4, 0],
+			...Array.from({ length: 12 }, (): [number, number, number, number, number] => [
+				200000, 10000, -100, 2, 1
+			])
+		]);
+		expect(eq).toHaveLength(150);
+		const { t, sent } = scriptedHid((d) =>
+			isRead(d)
+				? [
+						// Another answer first, then the EQ: its size in the first report, bytes after.
+						[0x5a, 0xa5, 3, 6, 0x44, 0x80, 0, 0, 1, 2],
+						zeroPadded([0x5a, 0xa5, 3, 150 + 4, 0x48, 0x80, 0, 0, ...eq.slice(0, 55)]),
+						eq.slice(55, 118),
+						zeroPadded(eq.slice(118))
+					]
+				: []
+		);
+		const pulled = await walkplayMt2000Hid.pull(hidContext(t, {}), {});
+		// The read goes out without a CRC.
+		expect(sent).toEqual([[0x3f, 0x5a, 0xa5, 3, 8, 0x48, 0x80, 0, 0]]);
+		expect(pulled.filters).toHaveLength(15);
+		expect(pulled.filters.slice(0, 4)).toEqual([
+			{ type: 'PK', freq: 1000, q: 0.75, gain: 6 },
+			{ type: 'LSC', freq: 105.5, q: 0.707, gain: -3.5 },
+			// Its enable byte is 0.
+			null,
+			{ type: 'HPQ', freq: 20000, q: 10, gain: -10 }
+		]);
+		expect(pulled.preamp).toBeUndefined();
+		expect((await walkplayMt2000Hid.pull(hidContext(t, {}), { bands: 2 })).filters).toHaveLength(2);
+	});
+
+	test('a pull fails when the EQ never comes whole', async () => {
+		vi.useFakeTimers();
+		try {
+			const { t } = scriptedHid((d) =>
+				isRead(d) ? [[0x5a, 0xa5, 3, 150 + 4, 0x48, 0x80, 0, 0, 1, 2, 3]] : []
+			);
+			const pull = walkplayMt2000Hid.pull(hidContext(t, {}), {});
+			const failed = expect(pull).rejects.toMatchObject({ code: 'timeout' });
+			await vi.advanceTimersByTimeAsync(2000);
+			await failed;
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
 
