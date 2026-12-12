@@ -7,8 +7,9 @@ others. The app names one USB id, `3302:20C1`; the owner's cable reports another
 names, and one for the EUC-01.
 
 The bridge drives both as the app saves an EQ, on the KT Micro handler with options it already
-had. The owner's EUC-01 was driven without the app on 2026-12-12 and by the bridge with its
-profile; both profiles stay `draft` until the app itself is seen on the device.
+had. The owner's EUC-01 was driven without the app, by the bridge with its profile, and by the app
+with the traffic recorded (2026-12-12): its profile is `maintainer-verified`. The profile for the
+app's own id stays `draft`; nobody here has such a device.
 
 ## The app
 
@@ -74,15 +75,35 @@ Driven over USB HID from a Mac, without the app. Firmware 1.0.1, built Apr 7 202
   curve with a peaking band, a low shelf and a high shelf, and read it back after the device
   returned; switched the EQ off and on; saved the bands as found again. No gain step was written.
 
+## The app on the EUC-01, 2026-12-12
+
+Recorded with the WebHID recorder
+(`packages/device-bridge/test/recordings/2026-12-12-null-audio-euc-01.json`); the recordings test
+finds no disagreement between the app, the handler and the profile.
+
+- The app accepts the device, though it names another id, and shows "EUC-01" and firmware 1.0.1.
+  For the manufacturer it shows the vendor id.
+- It read the five bands and the gain step as the bridge does. With step 13 it lit no Gain Switch
+  mode and showed "Other setting"; with 11 it lit Mid.
+- Apply, with band 1 a low shelf at 194 Hz, −5.9 dB: the ten band writes (the shelf as type byte
+  11) and the 1 to 0x24, each answered with flag 3.
+- Gain Switch Low: one write of 7 to 0x3B, then a read. After Flash and the device's return the
+  app read 7 and Low stayed lit; the shelf read back too. Mid afterwards: a write of 11.
+- Flash: the writes again, the gain step, the save, answered with flag 3. During the save the app
+  sent its next write before the answer to the one before had come.
+- The graph drew the shelf as a peak.
+- A second copy of the app was open in a background tab and connected again after the save; the
+  device's answers to it are in the recording too, and the test leaves them out.
+- The app cannot set step 13, so it could not put the device back as found; that was done over
+  USB HID without it (13 written to 0x3B, then the save), and the device took and kept it.
+
 ## Next
 
-1. **The app on the EUC-01**: whether it accepts the device at all, a recording of it reading,
-   previewing and saving, and its Gain Switch (which also settles what it makes of step 13). That
-   is what would make the profile `maintainer-verified`.
-2. **By ear or by measurement**: low-pass, high-pass and high shelf; what the DSP does past the
-   editor's limits; whether the Gain Switch acts before or after the EQ.
-3. **Register 0x02**: what it does. Trying it means writing something other than 0x65 there.
-4. **The other products**: which report `3302:20C1`, and under what USB product names.
-5. **The firmware version**, which the device gives and the bridge does not read.
-6. **The Android app**, should it drive the device differently.
-7. **The vendor watcher**: the page names one device, so it is not watched yet.
+1. **By ear or by measurement**: low-pass, high-pass and high shelf; what the DSP does past the
+   editor's limits; whether the Gain Switch acts before or after the EQ; what steps other than
+   the app's three do (step 13 is 0 dB by the app's own figures, unmeasured).
+2. **Register 0x02**: what it does. Trying it means writing something other than 0x65 there.
+3. **The other products**: which report `3302:20C1`, and under what USB product names.
+4. **The firmware version**, which the device gives and the bridge does not read.
+5. **The Android app**, should it drive the device differently.
+6. **The vendor watcher**: the page names one device, so it is not watched yet.

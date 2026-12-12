@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         eqcaps WebHID recorder
 // @namespace    https://github.com/potatosalad775/eqcaps
-// @version      4
+// @version      5
 // @description  Records a vendor web app's WebHID traffic, and what the app made of it, for eqcaps' protocol tests. It sends nothing to the device itself.
 // @match        https://cc.fosiaudio.com/*
 // @match        https://app.nicehck.cn/*
 // @match        https://peq.szwalkplay.com/*
 // @match        https://equalizer.kiwiears.com/*
 // @match        https://home.toppingaudio.com/*
+// @match        https://peq.null-audio.com/*
 // @run-at       document-start
 // @grant        none
 // @license      MIT
@@ -22,7 +23,7 @@
 (() => {
 	'use strict';
 
-	const RECORDER_VERSION = 4;
+	const RECORDER_VERSION = 5;
 	const start = performance.now();
 	const devices = [];
 	const events = [];
@@ -317,7 +318,60 @@
 		snapshot: () => ({ store: 'none', state: {} })
 	};
 
-	const adapter = [fosi, nicehck, walkplay, kiwiEars, topping].find((a) => a.matches());
+	/**
+	 * Null Audio's PEQ Studio (peq.null-audio.com): a plain page that keeps what it read from the
+	 * device on hidden elements and what it will write in its band editor. It reads the device when
+	 * it connects, and again after a save brings the device back: record, connect, use the app,
+	 * snapshot.
+	 */
+	const nullAudio = {
+		id: 'null-audio-peq',
+		matches: () => location.hostname === 'peq.null-audio.com',
+		snapshot() {
+			const text = (id) => document.getElementById(id)?.textContent?.trim() ?? null;
+			if (!text('iProduct') || text('iProduct') === '-') {
+				throw new Error('no device: connect it in the app first');
+			}
+			const number = (row, cls) => Number(row.querySelector(cls)?.value);
+			const read = [];
+			const editor = [];
+			for (let i = 0; ; i++) {
+				const a = document.getElementById(`a-${i}`);
+				const p = document.getElementById(`p-${i}`);
+				if (!a || !p) break;
+				// Until both of a band's answers have come, the app holds nothing for it.
+				read.push(
+					a._q === undefined || a._gain === undefined
+						? null
+						: { type: a._ftype, freq: a._freq, gain: a._gain, q: a._q }
+				);
+				editor.push({
+					type: number(p, '.t-inp'),
+					freq: number(p, '.f-inp'),
+					gain: number(p, '.g-inp'),
+					q: number(p, '.q-inp')
+				});
+			}
+			const first = document.querySelector('#p-0 .t-inp');
+			const modes = [...document.querySelectorAll('#gainSwitch .gain-mode')];
+			return {
+				store: 'page',
+				state: {
+					product: text('iProduct'),
+					firmware: text('iVersion'),
+					read,
+					editor,
+					types: first ? [...first.options].map((o) => Number(o.value)) : [],
+					gainStep: typeof window._gainReg === 'number' ? window._gainReg : null,
+					gainModes: modes.map((b) => b.dataset.gainMode),
+					gainMode:
+						modes.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.gainMode ?? null
+				}
+			};
+		}
+	};
+
+	const adapter = [fosi, nicehck, walkplay, kiwiEars, topping, nullAudio].find((a) => a.matches());
 
 	function takeSnapshot(label) {
 		if (!adapter) throw new Error('no adapter for this page');

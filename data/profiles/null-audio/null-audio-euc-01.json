@@ -5,8 +5,15 @@
 	"device": { "brand": "Null Audio", "model": "EUC-01" },
 	"match": { "usb": [{ "vendorId": "0x3302", "productId": "0x20dd", "productName": "EUC-01" }] },
 	"meta": {
-		"status": "draft",
+		"status": "maintainer-verified",
 		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Null Audio PEQ Studio web app (https://peq.null-audio.com), connected on the owner's device with a band made a low shelf and previewed, the Gain Switch set to Low and back to Mid, and a save, and the traffic recorded: packages/device-bridge/test/recordings/2026-12-12-null-audio-euc-01.json",
+				"firmware": "1.0.1",
+				"date": "2026-12-12",
+				"by": "potatosalad775"
+			},
 			{
 				"kind": "community",
 				"ref": "The owner's Null Audio cable (0x3302:0x20dd \"EUC-01\", firmware 1.0.1), driven over USB HID without the vendor's app: its registers read, bands written, the EQ switched off and on and saves, checked by read-back and by ear; then this bridge with this profile reading it, saving two curves and switching the EQ, each read back after the device returned",
@@ -15,6 +22,6 @@
 				"by": "potatosalad775"
 			}
 		],
-		"notes": "The owner's Null Audio cable, as its USB descriptor names it; this USB id is not the 0x20c1 the vendor's app names. Not yet tried with the vendor's app, so the status stays draft. On the owner's device (2026-12-12, firmware 1.0.1, built Apr 7 2026): every write and the save answer with flag 3; a save drops USB about 150 ms later and the device is back about a second after the save, the bands and register 0x24 kept. By the owner's ear, with nothing saved: a -12 dB low shelf at 200 Hz was heard at once, a 0 to register 0x24 took it away and a 1 brought it back, the shelf sounded the same with and without bit 3 in its type byte, and the same numbers as a peaking band sounded different (the sub-bass back). Low-pass, high-pass and high shelf were not listened to. As found the device held five peaking bands at 40, 150, 500, 2500 and 6000 Hz, 0 dB, Q 1, and Gain Switch step 13, which is none of the app's three (7, 11, 15) and which the app would show as another setting; the bridge reads it and offers only the app's three. The band registers hold whatever is written (type bytes 0 to 16, gain to -100 dB, Q 0 to 65.535, frequency 0 to 65535), so a read-back does not show what the DSP accepts. The HID interface also declares a second 10-byte report, 0x54, in both directions; nothing was sent on it and nothing arrived."
+		"notes": "The owner's Null Audio cable, as its USB descriptor names it; this USB id is not the 0x20c1 the vendor's app names. The vendor's app accepts it and shows firmware 1.0.1; recorded on the owner's device, the bridge reads what the app reads and sends the app's band, EQ switch, Gain Switch and save writes as the same bytes. In the app, Gain Switch Low took at once and was still Low after a save and the device's return. On the owner's device (2026-12-12, firmware 1.0.1, built Apr 7 2026): every write and the save answer with flag 3; a save drops USB about 150 ms later and the device is back about a second after the save, the bands and register 0x24 kept. By the owner's ear, with nothing saved: a -12 dB low shelf at 200 Hz was heard at once, a 0 to register 0x24 took it away and a 1 brought it back, the shelf sounded the same with and without bit 3 in its type byte, and the same numbers as a peaking band sounded different (the sub-bass back). Low-pass, high-pass and high shelf were not listened to. As found the device held five peaking bands at 40, 150, 500, 2500 and 6000 Hz, 0 dB, Q 1, and Gain Switch step 13, which is none of the app's three (7, 11, 15): the app lit no mode and showed \"Other setting\". The bridge reads the step and offers only the app's three, so, as in the app, a device moved off step 13 cannot be put back there. By the app's figures a step is 1.5 dB, which would make 13 0 dB; that was not measured. The band registers hold whatever is written (type bytes 0 to 16, gain to -100 dB, Q 0 to 65.535, frequency 0 to 65535), so a read-back does not show what the DSP accepts. The HID interface also declares a second 10-byte report, 0x54, in both directions; nothing was sent on it and nothing arrived."
 	}
 }

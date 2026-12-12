@@ -20,6 +20,7 @@ import * as fosi from './recording-fosi.ts';
 import { checkReads, checkWrites, type FosiState } from './recording-fosi.ts';
 import * as kiwi from './recording-kiwi.ts';
 import * as nicehck from './recording-nicehck.ts';
+import * as nullAudio from './recording-null-audio.ts';
 import * as topping from './recording-topping.ts';
 import type { NicehckState } from './recording-nicehck.ts';
 
@@ -43,6 +44,7 @@ const CHECKS: Record<string, Checks> = {
 	'fosi-cc': fosi,
 	'nicehck-app': nicehck,
 	'kiwi-ears-eq': kiwi,
+	'null-audio-peq': nullAudio,
 	'topping-home': topping
 };
 
