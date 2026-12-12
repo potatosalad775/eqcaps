@@ -1,0 +1,18 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "null-audio-kt02h20",
+	"id": "null-audio-kt02h20-usb-dac",
+	"device": { "brand": "Null Audio", "model": "KT02H20 USB DAC" },
+	"match": { "usb": [{ "vendorId": "0x3302", "productId": "0x20c1" }] },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Null Audio PEQ Studio web app (https://peq.null-audio.com), as served 2026-10-27: the one USB id it names as Null Audio's, 0x3302:0x20c1",
+				"date": "2026-12-08"
+			}
+		],
+		"notes": "Named for its chip, not for a product: the app gives this USB id and no model name, and Null Audio's one app serves several products (the DAC plug of the Ethos Ultra cable's modular connector, a standalone dongle and others), which may share the id. Which products report it, and under what USB product names, is not known: the owner's cable reports 0x3302:0x20dd as \"EUC-01\" and has its own profile, null-audio-euc-01. The app's chooser also lets through eleven other vendor ids without naming a device for any of them."
+	}
+}

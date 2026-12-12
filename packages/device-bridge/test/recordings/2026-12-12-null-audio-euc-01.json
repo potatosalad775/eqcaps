@@ -1,0 +1,1617 @@
+{
+	"recording": "eqcaps-webhid",
+	"version": 1,
+	"recordedAt": "2026-12-12T09:26:24.371Z",
+	"tool": {
+		"name": "eqcaps WebHID recorder",
+		"version": 5
+	},
+	"page": {
+		"origin": "https://peq.null-audio.com",
+		"path": "/"
+	},
+	"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+	"notes": "The owner's Null Audio cable, EUC-01, firmware 1.0.1 as the app shows it. The app connected to the device by itself on page load (already granted) and read it: five peaking bands at 40, 150, 500, 2500 and 6000 Hz, 0 dB, Q 1; Gain Switch Mid. Snapshot 1. Band 1 set in the editor to a low shelf, 194 Hz, -5.9 dB, Q 1; Apply pressed; snapshot 2. Gain Switch Low pressed; snapshot 3. Flash pressed; the device left USB and the app connected again and read it, Low still lit; snapshot 4. Gain Switch Mid pressed, not saved; snapshot 5. The app's graph drew the low shelf as a peak. Driven through browser automation, not by hand; nobody listened during this recording. Earlier the same day the device held Gain Switch step 13, which the app showed as \"Other setting\" with no mode lit. Added after the export: another copy of the app was open in a background tab and connected to the device again after the save, so from then on the recording also holds the device's answers to that copy's reads (about one a second), which this page never asked for.",
+	"devices": [
+		{
+			"vendorId": 13058,
+			"productId": 8413,
+			"productName": "EUC-01",
+			"collections": [
+				{
+					"usagePage": 12,
+					"usage": 1,
+					"inputReports": [84, 75, 1],
+					"outputReports": [84, 75],
+					"featureReports": [],
+					"children": []
+				}
+			]
+		},
+		{
+			"vendorId": 13058,
+			"productId": 8413,
+			"productName": "EUC-01",
+			"collections": [
+				{
+					"usagePage": 12,
+					"usage": 1,
+					"inputReports": [84, 75, 1],
+					"outputReports": [84, 75],
+					"featureReports": [],
+					"children": []
+				}
+			]
+		}
+	],
+	"snapshots": [
+		{
+			"t": 19781.2,
+			"label": "manual",
+			"adapter": "null-audio-peq",
+			"store": "page",
+			"state": {
+				"product": "EUC-01",
+				"firmware": "1.0.1",
+				"read": [
+					{
+						"type": 8,
+						"freq": 40,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"editor": [
+					{
+						"type": 8,
+						"freq": 40,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"types": [8, 9, 10, 11, 12],
+				"gainStep": 11,
+				"gainModes": ["Low", "Mid", "High"],
+				"gainMode": "Mid"
+			}
+		},
+		{
+			"t": 33197.5,
+			"label": "manual",
+			"adapter": "null-audio-peq",
+			"store": "page",
+			"state": {
+				"product": "EUC-01",
+				"firmware": "1.0.1",
+				"read": [
+					{
+						"type": 8,
+						"freq": 40,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"editor": [
+					{
+						"type": 11,
+						"freq": 194,
+						"gain": -5.9,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"types": [8, 9, 10, 11, 12],
+				"gainStep": 11,
+				"gainModes": ["Low", "Mid", "High"],
+				"gainMode": "Mid"
+			}
+		},
+		{
+			"t": 35826.6,
+			"label": "manual",
+			"adapter": "null-audio-peq",
+			"store": "page",
+			"state": {
+				"product": "EUC-01",
+				"firmware": "1.0.1",
+				"read": [
+					{
+						"type": 8,
+						"freq": 40,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"editor": [
+					{
+						"type": 11,
+						"freq": 194,
+						"gain": -5.9,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"types": [8, 9, 10, 11, 12],
+				"gainStep": 7,
+				"gainModes": ["Low", "Mid", "High"],
+				"gainMode": "Low"
+			}
+		},
+		{
+			"t": 47865.3,
+			"label": "manual",
+			"adapter": "null-audio-peq",
+			"store": "page",
+			"state": {
+				"product": "EUC-01",
+				"firmware": "1.0.1",
+				"read": [
+					{
+						"type": 11,
+						"freq": 194,
+						"gain": -5.9,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"editor": [
+					{
+						"type": 11,
+						"freq": 194,
+						"gain": -5.9,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"types": [8, 9, 10, 11, 12],
+				"gainStep": 7,
+				"gainModes": ["Low", "Mid", "High"],
+				"gainMode": "Low"
+			}
+		},
+		{
+			"t": 61474.6,
+			"label": "manual",
+			"adapter": "null-audio-peq",
+			"store": "page",
+			"state": {
+				"product": "EUC-01",
+				"firmware": "1.0.1",
+				"read": [
+					{
+						"type": 11,
+						"freq": 194,
+						"gain": -5.9,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"editor": [
+					{
+						"type": 11,
+						"freq": 194,
+						"gain": -5.9,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 150,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 2500,
+						"gain": 0,
+						"q": 1
+					},
+					{
+						"type": 8,
+						"freq": 6000,
+						"gain": 0,
+						"q": 1
+					}
+				],
+				"types": [8, 9, 10, 11, 12],
+				"gainStep": 11,
+				"gainModes": ["Low", "Mid", "High"],
+				"gainMode": "Mid"
+			}
+		}
+	],
+	"events": [
+		{
+			"t": 79.5,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "24000000570001000000"
+		},
+		{
+			"t": 82.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "24000000570003000000"
+		},
+		{
+			"t": 524.8,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "04000000520000000000"
+		},
+		{
+			"t": 527.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "040000005200312e302e"
+		},
+		{
+			"t": 637.5,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "05000000520000000000"
+		},
+		{
+			"t": 641.5,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "05000000520031000000"
+		},
+		{
+			"t": 784.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "08000000520000000000"
+		},
+		{
+			"t": 786.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "08000000520041707220"
+		},
+		{
+			"t": 811.8,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "09000000520000000000"
+		},
+		{
+			"t": 814.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "09000000520020372032"
+		},
+		{
+			"t": 839.3,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "0a000000520000000000"
+		},
+		{
+			"t": 842.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "0a000000520030323600"
+		},
+		{
+			"t": 954.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "0c000000520000000000"
+		},
+		{
+			"t": 956.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "0c000000520031313a31"
+		},
+		{
+			"t": 985.6,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "0d000000520000000000"
+		},
+		{
+			"t": 988.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "0d0000005200303a3033"
+		},
+		{
+			"t": 1096.4,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "10000000520000000000"
+		},
+		{
+			"t": 1099.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "10000000520031356634"
+		},
+		{
+			"t": 1124.2,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "11000000520000000000"
+		},
+		{
+			"t": 1126.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "11000000520032306500"
+		},
+		{
+			"t": 1236.2,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "02000000570065000000"
+		},
+		{
+			"t": 1238.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "02000000570003000000"
+		},
+		{
+			"t": 1270,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "26000000520000000000"
+		},
+		{
+			"t": 1272.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "26000000520000002800"
+		},
+		{
+			"t": 1290.6,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "27000000520000000000"
+		},
+		{
+			"t": 1293.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "270000005200e8030800"
+		},
+		{
+			"t": 1311.3,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "28000000520000000000"
+		},
+		{
+			"t": 1314.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "28000000520000009600"
+		},
+		{
+			"t": 1332.3,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "29000000520000000000"
+		},
+		{
+			"t": 1335.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "290000005200e8030800"
+		},
+		{
+			"t": 1353,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2a000000520000000000"
+		},
+		{
+			"t": 1356.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2a00000052000000f401"
+		},
+		{
+			"t": 1374,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2b000000520000000000"
+		},
+		{
+			"t": 1376.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2b0000005200e8030800"
+		},
+		{
+			"t": 1395.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2c000000520000000000"
+		},
+		{
+			"t": 1397.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2c00000052000000c409"
+		},
+		{
+			"t": 1415.9,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2d000000520000000000"
+		},
+		{
+			"t": 1418.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2d0000005200e8030800"
+		},
+		{
+			"t": 1436.5,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2e000000520000000000"
+		},
+		{
+			"t": 1439.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2e000000520000007017"
+		},
+		{
+			"t": 1457.7,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2f000000520000000000"
+		},
+		{
+			"t": 1461.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2f0000005200e8030800"
+		},
+		{
+			"t": 1478.2,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "24000000570001000000"
+		},
+		{
+			"t": 1481.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "24000000570003000000"
+		},
+		{
+			"t": 1585.4,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "3b000000520000000000"
+		},
+		{
+			"t": 1587.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "3b00000052000b000000"
+		},
+		{
+			"t": 30866.3,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "02000000570065000000"
+		},
+		{
+			"t": 30869.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "02000000570003000000"
+		},
+		{
+			"t": 30889.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "260000005700c5ffc200"
+		},
+		{
+			"t": 30891.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "26000000570003000000"
+		},
+		{
+			"t": 30906.4,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "270000005700e8030b00"
+		},
+		{
+			"t": 30908.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "27000000570003000000"
+		},
+		{
+			"t": 30923.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "28000000570000009600"
+		},
+		{
+			"t": 30925.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "28000000570003000000"
+		},
+		{
+			"t": 30940.8,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "290000005700e8030800"
+		},
+		{
+			"t": 30943.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "29000000570003000000"
+		},
+		{
+			"t": 30958,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2a00000057000000f401"
+		},
+		{
+			"t": 30960.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2a000000570003000000"
+		},
+		{
+			"t": 30975.4,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2b0000005700e8030800"
+		},
+		{
+			"t": 30978.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2b000000570003000000"
+		},
+		{
+			"t": 30992.4,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2c00000057000000c409"
+		},
+		{
+			"t": 30994.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2c000000570003000000"
+		},
+		{
+			"t": 31008.6,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2d0000005700e8030800"
+		},
+		{
+			"t": 31011.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2d000000570003000000"
+		},
+		{
+			"t": 31026.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2e000000570000007017"
+		},
+		{
+			"t": 31028.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2e000000570003000000"
+		},
+		{
+			"t": 31042.6,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2f0000005700e8030800"
+		},
+		{
+			"t": 31045.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2f000000570003000000"
+		},
+		{
+			"t": 31060.3,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "24000000570001000000"
+		},
+		{
+			"t": 31062.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "24000000570003000000"
+		},
+		{
+			"t": 33507.8,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "3b000000570007000000"
+		},
+		{
+			"t": 33513.7,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "3b000000570003000000"
+		},
+		{
+			"t": 33525.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "3b000000520000000000"
+		},
+		{
+			"t": 33527.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "3b000000520007000000"
+		},
+		{
+			"t": 41525.2,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "02000000570065000000"
+		},
+		{
+			"t": 41531,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "260000005700c5ffc200"
+		},
+		{
+			"t": 41531.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "02000000570003000000"
+		},
+		{
+			"t": 41533.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "26000000570003000000"
+		},
+		{
+			"t": 41543.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "270000005700e8030b00"
+		},
+		{
+			"t": 41545.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "27000000570003000000"
+		},
+		{
+			"t": 41554.7,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "28000000570000009600"
+		},
+		{
+			"t": 41557.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "28000000570003000000"
+		},
+		{
+			"t": 41567.5,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "290000005700e8030800"
+		},
+		{
+			"t": 41569.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "29000000570003000000"
+		},
+		{
+			"t": 41579.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2a00000057000000f401"
+		},
+		{
+			"t": 41581.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2a000000570003000000"
+		},
+		{
+			"t": 41590.7,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2b0000005700e8030800"
+		},
+		{
+			"t": 41593.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2b000000570003000000"
+		},
+		{
+			"t": 41603.3,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2c00000057000000c409"
+		},
+		{
+			"t": 41605.3,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2c000000570003000000"
+		},
+		{
+			"t": 41615,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2d0000005700e8030800"
+		},
+		{
+			"t": 41617.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2d000000570003000000"
+		},
+		{
+			"t": 41626.8,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2e000000570000007017"
+		},
+		{
+			"t": 41629.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2e000000570003000000"
+		},
+		{
+			"t": 41638.6,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "2f0000005700e8030800"
+		},
+		{
+			"t": 41641.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "2f000000570003000000"
+		},
+		{
+			"t": 41651.8,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "24000000570001000000"
+		},
+		{
+			"t": 41654.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "24000000570003000000"
+		},
+		{
+			"t": 41674.1,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "3b000000570007000000"
+		},
+		{
+			"t": 41676.1,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "3b000000570003000000"
+		},
+		{
+			"t": 41695.8,
+			"device": 0,
+			"op": "output",
+			"reportId": 75,
+			"data": "00000000530000000000"
+		},
+		{
+			"t": 41713.2,
+			"device": 0,
+			"op": "input",
+			"reportId": 75,
+			"data": "00000000530003000000"
+		},
+		{
+			"t": 42752.3,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "24000000570001000000"
+		},
+		{
+			"t": 42755.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "24000000570003000000"
+		},
+		{
+			"t": 42777.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "24000000570003000000"
+		},
+		{
+			"t": 42854.3,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "04000000520000000000"
+		},
+		{
+			"t": 42856.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "040000005200312e302e"
+		},
+		{
+			"t": 42880.5,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "05000000520000000000"
+		},
+		{
+			"t": 42882.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "05000000520031000000"
+		},
+		{
+			"t": 42988.1,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "08000000520000000000"
+		},
+		{
+			"t": 42990.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "08000000520041707220"
+		},
+		{
+			"t": 43014.9,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "09000000520000000000"
+		},
+		{
+			"t": 43017,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "09000000520020372032"
+		},
+		{
+			"t": 43041.1,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "0a000000520000000000"
+		},
+		{
+			"t": 43043,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "0a000000520030323600"
+		},
+		{
+			"t": 43150,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "0c000000520000000000"
+		},
+		{
+			"t": 43152.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "0c000000520031313a31"
+		},
+		{
+			"t": 43176.6,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "0d000000520000000000"
+		},
+		{
+			"t": 43178.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "0d0000005200303a3033"
+		},
+		{
+			"t": 43284.1,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "10000000520000000000"
+		},
+		{
+			"t": 43286.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "10000000520031356634"
+		},
+		{
+			"t": 43311.9,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "11000000520000000000"
+		},
+		{
+			"t": 43314.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "11000000520032306500"
+		},
+		{
+			"t": 43421.3,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "02000000570065000000"
+		},
+		{
+			"t": 43424.4,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "02000000570003000000"
+		},
+		{
+			"t": 43452.9,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "26000000520000000000"
+		},
+		{
+			"t": 43455.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "260000005200c5ffc200"
+		},
+		{
+			"t": 43470,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "27000000520000000000"
+		},
+		{
+			"t": 43472.4,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "270000005200e8030b00"
+		},
+		{
+			"t": 43486.8,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "28000000520000000000"
+		},
+		{
+			"t": 43489.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "28000000520000009600"
+		},
+		{
+			"t": 43491.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "040000005200312e302e"
+		},
+		{
+			"t": 43504,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "29000000520000000000"
+		},
+		{
+			"t": 43506.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "290000005200e8030800"
+		},
+		{
+			"t": 43520.4,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "2a000000520000000000"
+		},
+		{
+			"t": 43522.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "2a00000052000000f401"
+		},
+		{
+			"t": 43536.5,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "2b000000520000000000"
+		},
+		{
+			"t": 43538,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "2b0000005200e8030800"
+		},
+		{
+			"t": 43553.5,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "2c000000520000000000"
+		},
+		{
+			"t": 43555.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "2c00000052000000c409"
+		},
+		{
+			"t": 43569.6,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "2d000000520000000000"
+		},
+		{
+			"t": 43572.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "2d0000005200e8030800"
+		},
+		{
+			"t": 43587.2,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "2e000000520000000000"
+		},
+		{
+			"t": 43589.3,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "2e000000520000007017"
+		},
+		{
+			"t": 43603.9,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "2f000000520000000000"
+		},
+		{
+			"t": 43607.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "2f0000005200e8030800"
+		},
+		{
+			"t": 43622.3,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "24000000570001000000"
+		},
+		{
+			"t": 43624,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "24000000570003000000"
+		},
+		{
+			"t": 43726,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "3b000000520000000000"
+		},
+		{
+			"t": 43728.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "3b000000520007000000"
+		},
+		{
+			"t": 44578.3,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "05000000520031000000"
+		},
+		{
+			"t": 46581.5,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "08000000520041707220"
+		},
+		{
+			"t": 47595.3,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "09000000520020372032"
+		},
+		{
+			"t": 48574.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "0a000000520030323600"
+		},
+		{
+			"t": 50574.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "0c000000520031313a31"
+		},
+		{
+			"t": 51582.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "0d0000005200303a3033"
+		},
+		{
+			"t": 53580.3,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "10000000520031356634"
+		},
+		{
+			"t": 54584.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "11000000520032306500"
+		},
+		{
+			"t": 56574.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "02000000570003000000"
+		},
+		{
+			"t": 57583.3,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "260000005200c5ffc200"
+		},
+		{
+			"t": 58574.4,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "270000005200e8030b00"
+		},
+		{
+			"t": 59151,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "3b00000057000b000000"
+		},
+		{
+			"t": 59154,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "3b000000570003000000"
+		},
+		{
+			"t": 59164.7,
+			"device": 1,
+			"op": "output",
+			"reportId": 75,
+			"data": "3b000000520000000000"
+		},
+		{
+			"t": 59167.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "3b00000052000b000000"
+		},
+		{
+			"t": 59580.1,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "28000000520000009600"
+		},
+		{
+			"t": 60572.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "290000005200e8030800"
+		},
+		{
+			"t": 61574.2,
+			"device": 1,
+			"op": "input",
+			"reportId": 75,
+			"data": "2a00000052000000f401"
+		}
+	]
+}
