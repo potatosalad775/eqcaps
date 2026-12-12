@@ -13,6 +13,6 @@
 				"date": "2026-12-08"
 			}
 		],
-		"notes": "Named for its chip, not for a product: the app gives this USB id and no model name, and Null Audio's one app serves several products (the DAC plug of the Ethos Ultra cable's modular connector, a standalone dongle and others), which may share the id. Which products report it, and under what USB product names, is not known. The app's chooser also lets through eleven other vendor ids without naming a device for any of them."
+		"notes": "Named for its chip, not for a product: the app gives this USB id and no model name, and Null Audio's one app serves several products (the DAC plug of the Ethos Ultra cable's modular connector, a standalone dongle and others), which may share the id. Which products report it, and under what USB product names, is not known: the owner's cable reports 0x3302:0x20dd as \"EUC-01\" and has its own profile, null-audio-euc-01. The app's chooser also lets through eleven other vendor ids without naming a device for any of them."
 	}
 }

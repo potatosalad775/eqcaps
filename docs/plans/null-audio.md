@@ -1,11 +1,14 @@
 # Null Audio's PEQ Studio, against ktmicro-usb-hid
 
-Started 2026-12-08. Nobody here has a device. Null Audio's one app serves several products built
-on the KT02H20: the DAC plug of the **Ethos Ultra** cable's modular connector, which is shipping,
-a standalone dongle and others. They may share one USB id, so the profile is named for the chip.
+Started 2026-12-08. Null Audio's one app serves several products built on the KT02H20: the DAC
+plug of the **Ethos Ultra** cable's modular connector, which is shipping, a standalone dongle and
+others. The app names one USB id, `3302:20C1`; the owner's cable reports another, `3302:20DD`
+"EUC-01". So there are two profiles on one base: one named for the chip, for the id the app
+names, and one for the EUC-01.
 
-The bridge drives it as the app saves an EQ, on the KT Micro handler with options it already had.
-The profile is `draft`; nothing is confirmed on a device.
+The bridge drives both as the app saves an EQ, on the KT Micro handler with options it already
+had. The owner's EUC-01 was driven without the app on 2026-12-12 and by the bridge with its
+profile; both profiles stay `draft` until the app itself is seen on the device.
 
 ## The app
 
@@ -38,17 +41,48 @@ same page; its release notes say it accepts only KT02H20 series DACs. Its EQ was
 ## Differences from the app
 
 1. **Register 0x02.** The bridge does not write the 0x65. What the register does is unknown;
-   Walkplay's app keeps its own preset index there, and the bridge leaves that alone too. If a
-   push does not take, this is the first thing to try, and it would need a handler option.
+   Walkplay's app keeps its own preset index there, and the bridge leaves that alone too. The
+   EUC-01 held 0x65 there as found and worked without the write, so whether it matters is open.
 2. **Every push saves.** The handler ends a push with the save, so a push is the app's Save, not
    its Preview, and the device leaves USB each time.
-3. **EQ off.** The app has no switch; the bridge can write a 0 to 0x24, which turns the EQ off on
-   Kiwi Ears' KT firmware and is untried here.
+3. **EQ off.** The app has no switch; the bridge writes a 0 to 0x24, which turns the EQ off on
+   the EUC-01 as on Kiwi Ears' KT firmware.
+4. **Answers.** The app waits for none; the bridge waits for each write's and the save's, since
+   the EUC-01 gives one every time, and takes a flag other than 3 as a refusal.
+
+## The owner's EUC-01, 2026-12-12
+
+Driven over USB HID from a Mac, without the app. Firmware 1.0.1, built Apr 7 2026.
+
+- **Identity**: `3302:20DD`, manufacturer "Null Audio", product "EUC-01". One HID collection
+  (consumer control) with 10-byte reports 0x4B and 0x54 in both directions. Nothing was sent on
+  0x54 and nothing arrived on it.
+- **As found**: five peaking bands at 40, 150, 500, 2500 and 6000 Hz, 0 dB, Q 1 (not the app's
+  editor defaults); 0x24 = 1; 0x02 = 0x65; Gain Switch step 13, none of the app's three.
+- **Reads** answer without the write to 0x02.
+- **Writes** are each answered with flag 3 within a few milliseconds. The band registers hold
+  whatever is written: type bytes 0 to 16, gain to −100 dB, Q 0 to 65.535, frequency 0 to 65535.
+  A read-back therefore says nothing about what the DSP accepts.
+- **Save**: answered with flag 3 after 17 ms; the device left USB about 150 ms later and was back
+  about a second after the save, with the bands, 0x24, 0x02 and the gain step kept.
+- **By ear** (the owner, music playing, band 1 only, nothing saved): a −12 dB low shelf at 200 Hz
+  was heard at once, so an unsaved write plays; a 0 to 0x24 took it away and a 1 brought it back;
+  the shelf sounded the same with type byte 3 as with 11; the same numbers as a peaking band
+  sounded different, the sub-bass back. So the type is honoured, and bit 3 made no audible
+  difference on the low shelf.
+- **The bridge with the EUC-01 profile**: read the bands, the EQ switch and the gain step; saved a
+  curve with a peaking band, a low shelf and a high shelf, and read it back after the device
+  returned; switched the EQ off and on; saved the bands as found again. No gain step was written.
 
 ## Next
 
-1. **A device**: which products report `3302:20C1` and under what USB product names (a profile
-   each once they can be told apart), whether a push takes without the write to
-   0x02, whether a 0 to 0x24 turns the EQ off, and a recording of the app.
-2. **The Android app**, should it drive the device differently.
-3. **The vendor watcher**: the page names one device, so it is not watched yet.
+1. **The app on the EUC-01**: whether it accepts the device at all, a recording of it reading,
+   previewing and saving, and its Gain Switch (which also settles what it makes of step 13). That
+   is what would make the profile `maintainer-verified`.
+2. **By ear or by measurement**: low-pass, high-pass and high shelf; what the DSP does past the
+   editor's limits; whether the Gain Switch acts before or after the EQ.
+3. **Register 0x02**: what it does. Trying it means writing something other than 0x65 there.
+4. **The other products**: which report `3302:20C1`, and under what USB product names.
+5. **The firmware version**, which the device gives and the bridge does not read.
+6. **The Android app**, should it drive the device differently.
+7. **The vendor watcher**: the page names one device, so it is not watched yet.
