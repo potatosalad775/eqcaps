@@ -36,7 +36,8 @@ import {
 	readU16le,
 	readU32le,
 	U16,
-	U32
+	U32,
+	U8
 } from '../bytes.ts';
 import { BridgeError } from '../errors.ts';
 import type { Codec, HidFrame, HidHandler, WireGrid, WriteState } from '../handler.ts';
@@ -65,8 +66,8 @@ const MAX_BANDS = Math.floor(0x100 / BAND);
 const TYPES = typeCodes('walkplay-mt2000-hid', { PK: 0, LPQ: 1, HPQ: 2, LSC: 3, HSC: 4 });
 
 const WIRE: WireGrid = {
-	freq: grid(10, U32),
-	q: grid(1000, U16),
+	freq: { ...grid(10, U32), min: 0.1 },
+	q: { ...grid(1000, U16), min: 0.001 },
 	gain: grid(10, I16)
 };
 
@@ -118,7 +119,7 @@ export const walkplayMt2000Codec: Codec<object, HidFrame> = {
 			write(at + FREQ, le32(field(f.freq, 10, U32, 'freq')));
 			write(at + Q, le16(field(f.q, 1000, U16, 'q')));
 			write(at + GAIN, le16(field(f.gain, 10, I16, 'gain') & 0xffff));
-			write(at + TYPE, [TYPES.encode(f.type)]);
+			write(at + TYPE, [field(TYPES.encode(f.type), 1, U8, 'type')]);
 			write(at + ENABLE, [1]);
 		});
 		frames.push(hidFrame(SAVE_REPORT_ID, SAVE));
@@ -149,11 +150,12 @@ function readEq(transport: HidTransport): Promise<Uint8Array> {
 	const wait = new Promise<Uint8Array>((resolve, reject) => {
 		let bytes: Uint8Array | undefined;
 		let got = 0;
+		let id: number | undefined;
 		const cancel = after(READ_TIMEOUT, () => {
 			unsubscribe();
 			reject(new BridgeError('timeout', `No whole answer to ${what} within ${READ_TIMEOUT} ms`));
 		});
-		const unsubscribe = transport.onInputReport((_reportId, d) => {
+		const unsubscribe = transport.onInputReport((reportId, d) => {
 			let chunk = d;
 			if (!bytes) {
 				const starts =
@@ -161,7 +163,8 @@ function readEq(transport: HidTransport): Promise<Uint8Array> {
 				if (!starts) return;
 				bytes = new Uint8Array(Math.max(0, d[3]! - 4));
 				chunk = d.subarray(8);
-			}
+				id = reportId;
+			} else if (reportId !== id) return;
 			chunk = chunk.subarray(0, bytes.length - got);
 			bytes.set(chunk, got);
 			got += chunk.length;

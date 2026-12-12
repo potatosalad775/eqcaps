@@ -1981,6 +1981,7 @@ describe("Walkplay MT2000 as Walkplay's web app drives it", () => {
 		expect(refusal({ filters: [flat], slot: 1 })).toBe('invalid-request');
 		expect(refusal({ filters: [pk(1000, 0, 66)] })).toBe('unrepresentable');
 		expect(refusal({ filters: [{ ...flat, type: 'NO' }] })).toBe('unsupported-type');
+		expect(refusal({ filters: [{ ...flat, type: 'x-wire-300' }] })).toBe('unrepresentable');
 	});
 
 	test('decode refuses a frame whose CRC is wrong', () => {
