@@ -1,6 +1,6 @@
 {
 	"source": "Walkplay's product catalog, as its Android app 2.3.1 (com.ttgk.musicbox) lists it",
-	"fetched": "2026-12-11",
+	"fetched": "2026-12-12",
 	"extra": [
 		{ "scheme": "10", "vendorId": ["0x0a12", "0x2972"], "productId": ["0x0104"], "note": "devicePEQ 0617f38" },
 		{ "scheme": "10", "vendorId": ["0x011b", "0x0d8c", "0x60c1", "0x60e1", "0xb445"], "productId": ["0x0881", "0x0888"], "note": "devicePEQ 0617f38: vendor ids the catalog never lists, under the scheme's product ids" },
@@ -221,7 +221,7 @@
 		{ "vendorId": "0x3302", "productId": "0x2a01", "scheme": "28", "brand": "Walk Play", "model": "USB DSP Audio Pro", "title": "USB DSP Audio Pro", "updated": "2026-11-27" },
 		{ "vendorId": "0x3302", "productId": "0x2a02", "scheme": "2801", "brand": "宾果Bingle", "model": "levithan3 GT", "title": "levithan3 GT", "updated": "2026-12-01" },
 		{ "vendorId": "0x3302", "productId": "0x2a03", "scheme": "28", "brand": "JKY Technology", "model": "MT2000", "title": "MT2000", "updated": "2026-10-17" },
-		{ "vendorId": "0x3302", "productId": "0x2a04", "scheme": "28", "brand": "Walk Play", "model": "MT2000", "title": "MT2000", "updated": "2026-11-19" },
+		{ "vendorId": "0x3302", "productId": "0x2a04", "scheme": "2801", "brand": "Walk Play", "model": "MT2000", "title": "MT2000", "updated": "2026-12-11" },
 		{ "vendorId": "0x3302", "productId": "0x2dc1", "scheme": "17", "brand": "Walk Play", "model": "KT02H20P USB Audio", "title": "KT02H20P USB Audio", "updated": "2026-04-02" },
 		{ "vendorId": "0x3302", "productId": "0x39a0", "scheme": "18", "brand": "Litz", "model": "ES9039Q2M+SGM8262*2", "title": "USB-C HiFi Audio", "updated": "2026-06-17" },
 		{ "vendorId": "0x3302", "productId": "0x39a2", "scheme": "18", "brand": "SONICSAND", "model": "S1", "title": "USB-C ES9039Q2M HiFi Audio", "updated": "2026-10-30" },
@@ -467,6 +467,7 @@
 		{ "vendorId": "0x3302", "productId": "0xc25b", "scheme": "11", "brand": "TTGK Technology", "model": "Strauss & Wagner", "title": "Strauss & Wagner", "updated": "2026-11-20" },
 		{ "vendorId": "0x3302", "productId": "0xc25f", "scheme": "11", "brand": "临时升级", "model": "临时升级", "title": "临时升级", "updated": "2026-12-10" },
 		{ "vendorId": "0x3302", "productId": "0xc261", "scheme": "11", "brand": "TTGK Technology", "model": "USB Audio", "title": "USB Audio", "updated": "2026-11-27" },
+		{ "vendorId": "0x3302", "productId": "0xc266", "scheme": "11", "brand": "DUNU Technology", "model": "DUNU-MIC1", "title": "DUNU-MIC1", "updated": "2026-12-11" },
 		{ "vendorId": "0x3302", "productId": "0xd2a0", "scheme": "11", "brand": "Walk Play", "model": "USB Audio ios EQ Verify", "title": "USB Audio ios EQ Verify", "updated": "2026-11-27" },
 		{ "vendorId": "0x3302", "productId": "0xd2a1", "scheme": "11", "brand": "LLR", "model": "X5-1/2", "title": "External 7.1 Channel Sound Card Mobile Converter", "updated": "2026-12-03" },
 		{ "vendorId": "0x3302", "productId": "0xd2a2", "scheme": "11", "brand": "iCON ProAudio", "model": "Tune Fit", "title": "Tune Fit", "updated": "2026-12-03" },
