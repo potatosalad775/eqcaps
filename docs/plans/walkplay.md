@@ -32,7 +32,8 @@ write checks, not yet its snapshots (Next 4).
   speaks. The app's list of schemes has S25 and S29 without a family of their own, so it drives
   them as CB. For those two it shows none of its panel buttons, only the EQ editor it opens by
   default. The KT, CX and MT families are other chips (some 10-byte frames, some with a CRC),
-  not covered here apart from KT0230H (below); CB1200_32S is not read yet.
+  not covered here apart from KT0230H (below). MT2000 is described below but not driven, and
+  CB1200_32S is not read yet.
 - **CB1100AU (S24)** takes the whole EQ as one block: the ASCII header `EQ1#`, its length, the band
   count, a gain, then five 32-bit coefficients per band, closed by a CRC-16 (polynomial 0x1021,
   start 0xFFFF). The app sends it as nine 32-byte reports on report id 0xCB, each starting with
@@ -65,6 +66,20 @@ write checks, not yet its snapshots (Next 4).
   - **Reads:** the tag (register 0x70, byte 6) and the firmware (registers 6 and 7, ASCII in bytes
     6 to 9). The app reads no band back.
   - The app also has a mic EQ, mic gain and in-ear monitoring for it, not covered here.
+- **MT2000 (S28 and S2801)** is a protocol of its own (web app, 2026-12-12), and the app treats
+  the two schemes alike.
+  - **Frames:** on report id 0x57, each starting `3F 5A A5`, then a sequence number, the length,
+    a command (0x48 for the EQ, 0x42 for the mic EQ) and 0x80, closed by a CRC-16/ARC
+    (polynomial 0x8005, reflected, start 0), low byte first.
+  - **Bands:** five frames each, at address band × 10 plus 0 for the frequency (× 10, 32-bit),
+    4 for Q (× 1000), 6 for the gain (s16 dB × 10), 8 for the type (PK 0, LP 1, HP 2, LS 3, HS 4)
+    and 9 for an enable byte, always 1.
+  - **Saving:** `[5,1,1,0,FF]` on report 0x4B, 100 ms after the bands. The preset tag is
+    `[6,1,3,0,tag,FF]` on the same report.
+  - **Editor:** 15 bands by default, of the five types, and no pre-gain slider.
+  - **Effects:** volume, surround and reverb, virtual and dynamic bass, a compressor, a limiter,
+    noise reduction and mic gain.
+  - No handler here speaks it, so neither scheme has a base or a group.
 - **Writing the EQ** (CB): the band frames, then `[1,0x0A,4,0,0,FF,FF]`, which applies it; saving
   adds `[1,0x01,0]`, which writes it to flash, a second later. NICEHCK's app writes the same apply
   and save frames (nicehck.md). A band frame carries the pre-gain in byte 34 and the preset tag in
@@ -185,6 +200,9 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
     (AMBER LION under both its product ids, LZD PRO, NE ZHA2, SUN LU BAN) have draft profiles of
     their own on the CB1100AU base, matched by product id alone: the names the devices report
     over USB are not known.
+- **2026-12-12:** Walk Play's MT2000 `0x3302:0x2a04` moved from scheme 28 to 2801, beside Bingle's
+  levithan3 GT (`0x2a02`), leaving scheme 28 with 3 products and 2801 with 2. Both schemes are
+  the app's MT2000 (above), so the product stays without a group.
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -213,8 +231,9 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
    profiles follow the web app. Open until a device answers: whether it takes the reports at
    all, whether the angle π·f/48000 puts a band where the app shows it, whether the gain in the
    block acts as a pre-gain, and the name each TANGZU device reports over USB.
-   **Schemes 26, 28, 2801 and 32** (1, 4, 1 and 2 products): a group profile each, or none, once
-   a handler for their chip family exists.
+   **Schemes 26, 28, 2801 and 32** (1, 3, 2 and 2 products on 2026-12-12): a group profile each,
+   or none, once a handler for their chip family exists. 28 and 2801 would share one, for the
+   app's MT2000 (above).
    **Schemes 25 and 29**: their groups follow the web app, with the 10 bands of their products'
    details; nothing is tried on a device.
    **Scheme 30** (KT0230H): its group follows the web app. Open until a device answers: whether
