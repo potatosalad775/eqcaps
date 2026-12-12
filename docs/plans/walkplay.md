@@ -90,9 +90,9 @@ write checks, not yet its snapshots (Next 4).
     noise reduction and mic gain. Their frames take the CRC from the command byte on, not from
     the start of the frame as the EQ's do.
   - `walkplay-mt2000-hid` speaks it since 2026-12-12: a pull reads the whole EQ, a push writes
-    the bands and saves, as the app's save does. It leaves the tag and the effects alone. No
-    base or group names it yet: they follow the bridge release that carries it. Nothing is
-    tried on a device.
+    the bands and saves, as the app's save does. It leaves the tag and the effects alone. One
+    base holds the editor for the three schemes, with a group each, since 2026-12-12. Nothing
+    is tried on a device.
 - **Writing the EQ** (CB): the band frames, then `[1,0x0A,4,0,0,FF,FF]`, which applies it; saving
   adds `[1,0x01,0]`, which writes it to flash, a second later. NICEHCK's app writes the same apply
   and save frames (nicehck.md). A band frame carries the pre-gain in byte 34 and the preset tag in
@@ -215,8 +215,7 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
     over USB are not known.
 - **2026-12-12:** Walk Play's MT2000 `0x3302:0x2a04` moved from scheme 28 to 2801, beside Bingle's
   levithan3 GT (`0x2a02`), leaving scheme 28 with 3 products and 2801 with 2. Both schemes are
-  the app's MT2000 (above), so the product stays without a group until the bridge that drives
-  the chip is released.
+  the app's MT2000 (above); each has its group, as scheme 26 has.
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -227,8 +226,8 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
     absent or unnamed.
   - It lists products eqcaps drives with other handlers (several Moondrop `0x35d8` devices, Kiwi
     Ears AD1), so a scheme number alone doesn't prove the `walkplay-hid` protocol.
-  - Schemes 26, 28, 2801 and 32 have no group profile here: they are other chip families (the
-    first bullet of "What the app does"). 26, 28 and 2801 wait only for a bridge release.
+  - Scheme 32 has no group profile here: it is another chip family (the first bullet of "What
+    the app does"), not read yet.
 
 ## Next
 
@@ -245,9 +244,10 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
    profiles follow the web app. Open until a device answers: whether it takes the reports at
    all, whether the angle π·f/48000 puts a band where the app shows it, whether the gain in the
    block acts as a pre-gain, and the name each TANGZU device reports over USB.
-   **Schemes 26, 28 and 2801** (1, 3 and 2 products on 2026-12-12): after the bridge release
-   with `walkplay-mt2000-hid`, one base for the three (15 bands of the five types, the editor's
-   limits, no pre-gain) and a group each. Open until a device answers: whether it takes the
+   **Schemes 26, 28 and 2801** (1, 3 and 2 products on 2026-12-12): their groups follow the web
+   app, on one base (15 bands of the five types, the editor's limits, no pre-gain). The band
+   count is the app's default; the products' own details weren't read. Open until a device
+   answers: whether it takes the
    frames at all, which span the CRC must cover (the app's EQ and effect frames disagree),
    whether the answer to the read comes as the app expects, whether a band whose enable byte is
    0 is silent, and whether a push should set the preset tag, which it leaves alone now.

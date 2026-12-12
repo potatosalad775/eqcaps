@@ -1,0 +1,23 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "walkplay-mt2000",
+	"id": "walkplay-schemeno2801-devices",
+	"device": { "brand": "Walkplay", "model": "SchemeNo2801 devices", "group": true },
+	"match": { "usb": [{ "vendorId": "0x3302", "productId": ["0x2a02", "0x2a04"] }] },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
+				"date": "2026-12-12"
+			},
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay web app (https://peq.szwalkplay.com/): the chip family it picks for scheme 2801 (MT2000), and the EQ editor it shows for the scheme",
+				"date": "2026-12-12"
+			}
+		],
+		"notes": "The vendor and product id pairs Walkplay's product catalog lists under SchemeNo2801 (data/catalogs/walkplay.json; this match is generated from it, D51). On 2026-12-12 that is 2 products: 0x3302:0x2a02 宾果Bingle levithan3 GT, 0x3302:0x2a04 Walk Play MT2000. A device with its own profile matches that instead of this group. Walkplay's web app drives the scheme as MT2000, a chip with its own protocol; the Android app 2.3.1 names no scheme above 21. The web app treats schemes 28 and 2801 alike; 0x3302:0x2a04 moved here from scheme 28 on 2026-12-12. Nothing here is confirmed on a device."
+	}
+}

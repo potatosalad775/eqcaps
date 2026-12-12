@@ -1,0 +1,23 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "walkplay-mt2000",
+	"id": "walkplay-schemeno28-devices",
+	"device": { "brand": "Walkplay", "model": "SchemeNo28 devices", "group": true },
+	"match": { "usb": [{ "vendorId": "0x3302", "productId": ["0x11d3", "0x2a01", "0x2a03"] }] },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
+				"date": "2026-12-12"
+			},
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay web app (https://peq.szwalkplay.com/): the chip family it picks for scheme 28 (MT2000), and the EQ editor it shows for the scheme",
+				"date": "2026-12-12"
+			}
+		],
+		"notes": "The vendor and product id pairs Walkplay's product catalog lists under SchemeNo28 (data/catalogs/walkplay.json; this match is generated from it, D51). On 2026-12-12 that is 3 products: 0x3302:0x11d3 Walk Play MT2000, 0x3302:0x2a01 Walk Play USB DSP Audio Pro, 0x3302:0x2a03 JKY Technology MT2000. A device with its own profile matches that instead of this group. Walkplay's web app drives the scheme as MT2000, a chip with its own protocol; the Android app 2.3.1 names no scheme above 21. The web app treats schemes 28 and 2801 alike. Nothing here is confirmed on a device."
+	}
+}

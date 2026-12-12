@@ -1,0 +1,27 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"abstract": true,
+	"id": "walkplay-mt2000",
+	"schemaVersion": "1.0",
+	"kind": "hardware",
+	"bandCount": 15,
+	"band": {
+		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ"],
+		"freq": { "min": 20, "max": 20000, "step": 0.1 },
+		"q": { "min": 0.1, "max": 10, "step": 0.001 },
+		"gain": { "min": -10, "max": 10, "step": 0.1 }
+	},
+	"preamp": { "mode": "none" },
+	"protocol": { "handler": "walkplay-mt2000-hid" },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay web app (https://peq.szwalkplay.com/): the chip families it picks for schemes 26, 28 and 2801 (KT1213 and MT2000), what an edit and a save send to them, how it reads the EQ back, and the EQ editor it shows for them: band count, filter types, limits and the pre-gain slider",
+				"date": "2026-12-12"
+			}
+		],
+		"notes": "Walkplay's web app drives schemes 28 and 2801 as MT2000 and scheme 26 as KT1213, with one protocol for both chips, not the Walkplay protocol of walkplay-hid: each band is ten bytes the app writes as five frames on report id 0x57 (the frequency in tenths of a Hz, Q in thousandths, the gain in tenths of a dB, the type, and an enable byte it always sets to 1), each closed by a CRC-16, and a save to flash on report id 0x4B follows 100 ms after the last band. The bridge writes what the app's save writes. The app reads the whole EQ back when it connects, and so does a pull; a band whose enable byte is 0 is read as off. The editor offers 15 bands of peaking, low shelf, high shelf, low pass and high pass, 20 to 20000 Hz, gain +/-10 dB and Q 0.1 to 10; the steps are the wire's (0.1 Hz, Q 0.001, 0.1 dB). 15 bands is the app's default for these chips, used unless a product's details give another count; those weren't read for these products. The app has no pre-gain slider for them, so there is no pre-gain. These are the app's editor limits, and nothing here is confirmed on a device: open until one answers are whether it takes the frames at all, which bytes the CRC must cover (the app's EQ frames and its effect frames disagree), whether the answer to the read comes as the app expects, and whether a band whose enable byte is 0 is silent. The bridge does not write the app's preset tag; we have no meaningful tag to put there, so the app may show a stale selection after a push. Out of scope: the app's effects (volume, surround and reverb, virtual and dynamic bass, a compressor, a limiter, noise reduction), its microphone EQ and gain, and a factory reset command."
+	}
+}
