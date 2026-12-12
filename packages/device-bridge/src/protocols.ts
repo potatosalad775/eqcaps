@@ -135,6 +135,7 @@ const OPTIONS: {
 		ledCommand: byte
 	},
 	'walkplay-cb1100au-hid': {},
+	'walkplay-mt2000-hid': {},
 	'moondrop-old-fashioned-hid': {},
 	'conexant-usb-hid': {},
 	'ktmicro-usb-hid': {
