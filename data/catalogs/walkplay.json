@@ -1,6 +1,6 @@
 {
 	"source": "Walkplay's product catalog, as its Android app 2.3.1 (com.ttgk.musicbox) lists it",
-	"fetched": "2026-12-12",
+	"fetched": "2026-12-15",
 	"extra": [
 		{ "scheme": "10", "vendorId": ["0x0a12", "0x2972"], "productId": ["0x0104"], "note": "devicePEQ 0617f38" },
 		{ "scheme": "10", "vendorId": ["0x011b", "0x0d8c", "0x60c1", "0x60e1", "0xb445"], "productId": ["0x0881", "0x0888"], "note": "devicePEQ 0617f38: vendor ids the catalog never lists, under the scheme's product ids" },
@@ -186,6 +186,8 @@
 		{ "vendorId": "0x3302", "productId": "0x2061", "scheme": "17", "brand": "Walk Play", "model": "USB Audio", "title": "USB Audio", "updated": "2026-11-11" },
 		{ "vendorId": "0x3302", "productId": "0x2062", "scheme": "17", "brand": "Walk Play", "model": "THREE STARS Earphones", "title": "THREE STARS Earphones", "updated": "2026-11-16" },
 		{ "vendorId": "0x3302", "productId": "0x2066", "scheme": "17", "brand": "LETECIEL", "model": "LETECIEL ANSTAR", "title": "LETECIEL ANSTAR", "updated": "2026-12-07" },
+		{ "vendorId": "0x3302", "productId": "0x2067", "scheme": "17", "brand": "Monster Smart", "model": "JVC Audio Link", "title": "JVC Audio Link", "updated": "2026-12-14" },
+		{ "vendorId": "0x3302", "productId": "0x2068", "scheme": "17", "brand": "梵雅精灵VAYAELF", "model": "VAYAELF-Type C-Audio", "title": "VAYAELF-Type C-Audio", "updated": "2026-12-14" },
 		{ "vendorId": "0x3302", "productId": "0x20e1", "scheme": "17", "brand": "SIMGOT", "model": "SIMGOT DEW0S", "title": "游戏解码声卡", "updated": "2025-07-21" },
 		{ "vendorId": "0x3302", "productId": "0x20e2", "scheme": "17", "brand": "WalkPlay", "model": "OG10", "title": "OG10", "updated": "2025-10-23" },
 		{ "vendorId": "0x3302", "productId": "0x20e3", "scheme": "17", "brand": "Kiwi Ears", "model": "AD1", "title": "AD1", "updated": "2025-10-31" },
@@ -214,6 +216,7 @@
 		{ "vendorId": "0x3302", "productId": "0x2342", "scheme": "19", "brand": "EPOMAKER", "model": "EPOMAKER Strike", "title": "EPOMAKER Strike", "updated": "2026-10-26" },
 		{ "vendorId": "0x3302", "productId": "0x234a", "scheme": "19", "brand": "九龙瀚海", "model": "KT0231HP", "title": "KT0231HP", "updated": "2026-11-09" },
 		{ "vendorId": "0x3302", "productId": "0x234b", "scheme": "19", "brand": "Walk Play", "model": "USB Audio", "title": "USB Audio", "updated": "2026-11-16" },
+		{ "vendorId": "0x3302", "productId": "0x2353", "scheme": "19", "brand": "Whizzer Co.", "model": "Whizzer Da0 Pro", "title": "Whizzer Da0 Pro", "updated": "2026-12-14" },
 		{ "vendorId": "0x3302", "productId": "0x23c0", "scheme": "13", "brand": "Walk Play", "model": "DAE4131HM-TT", "title": "USB AI ENC Audio", "updated": "2024-12-18" },
 		{ "vendorId": "0x3302", "productId": "0x23c1", "scheme": "13", "brand": "Walk Play", "model": "USB AI ENC Audio", "title": "USB AI ENC Audio", "updated": "2025-02-14" },
 		{ "vendorId": "0x3302", "productId": "0x23e2", "scheme": "19", "brand": "TBD", "model": "TBD", "title": "TBD", "updated": "2025-11-07" },
