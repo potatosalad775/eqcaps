@@ -1,0 +1,23 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "fosi-audio-peq-8-band",
+	"id": "fosi-audio-c1",
+	"device": { "brand": "Fosi Audio", "model": "C1" },
+	"match": {
+		"usb": [
+			{ "vendorId": "0x152a", "productId": ["0x26c1", "0x27c1"] },
+			{ "vendorId": "0x152b", "productId": ["0x26c1", "0x27c1"] }
+		]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Fosi Audio control center (https://cc.fosiaudio.com): device table, 0x152A:0x26C1, 0x152A:0x27C1, 0x152B:0x26C1, 0x152B:0x27C1 \"Fosi Audio C1\"",
+				"date": "2026-12-15"
+			}
+		],
+		"notes": "Drafted from Fosi's web control center, which sends the C1 the DS3's EQ commands; nothing was read from or written to a C1. The pre-gain range is what the app accepts; the range of its own control for it was not read. The app's game mode has an EQ of its own for the C1, with 10 bands and its own presets, which this profile does not list. The C1's other settings are not listed either."
+	}
+}

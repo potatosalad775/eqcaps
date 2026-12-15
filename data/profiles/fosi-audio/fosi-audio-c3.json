@@ -1,0 +1,53 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "fosi-audio-peq-8-band",
+	"id": "fosi-audio-c3",
+	"schemaVersion": "1.2",
+	"device": { "brand": "Fosi Audio", "model": "C3" },
+	"match": {
+		"usb": [
+			{ "vendorId": "0x152a", "productId": ["0x20c1", "0x21c1", "0x889c", "0x8977", "0x8d77"] },
+			{ "vendorId": "0x152b", "productId": ["0x20c1", "0x21c1", "0x26c3", "0x27c3", "0x889c"] }
+		]
+	},
+	"protocol": {
+		"controls": [
+			{
+				"id": "uacMode",
+				"name": "UAC",
+				"kind": "choice",
+				"role": "usb-mode",
+				"values": [
+					{ "value": 0, "name": "UAC 2.0" },
+					{ "value": 1, "name": "UAC 1.0" }
+				],
+				"reconnect": true
+			},
+			{
+				"id": "gameMode",
+				"name": "Mode",
+				"kind": "choice",
+				"role": "sound-mode",
+				"values": [
+					{ "value": 0, "name": "Off" },
+					{ "value": 1, "name": "StepSense FPS" },
+					{ "value": 2, "name": "Spatial Audio" }
+				],
+				"when": { "control": "uacMode", "values": [1] },
+				"disablesEq": [1, 2],
+				"reconnect": true
+			}
+		]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Fosi Audio control center (https://cc.fosiaudio.com): device table, 0x152A:0x20C1, 0x152A:0x21C1, 0x152A:0x889C, 0x152A:0x8977, 0x152A:0x8D77, 0x152B:0x20C1, 0x152B:0x21C1, 0x152B:0x26C3, 0x152B:0x27C3, 0x152B:0x889C \"Fosi Audio C3\"",
+				"date": "2026-12-15"
+			}
+		],
+		"notes": "Drafted from Fosi's web control center, which sends the C3 the DS3's EQ commands; nothing was read from or written to a C3. The pre-gain range is what the app accepts; the range of its own control for it was not read. The app offers StepSense FPS and Spatial Audio (virtual 7.1) in UAC 1.0 mode only, as one mode with three values. It turns this EQ off before turning either on and sets the mode to off when the EQ is turned on, and its Spatial Audio note says PEQ is disabled while it is on, so both values are listed as stopping the EQ. Switching the UAC mode reconnects the device, and the app warns of a reconnect when Spatial Audio is switched. The C3's input source, microphone and volume settings are not listed. The app's game mode has an EQ of its own for the C3, with 10 bands and its own presets, which this profile does not list."
+	}
+}

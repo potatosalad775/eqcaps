@@ -1,0 +1,27 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"abstract": true,
+	"id": "fosi-audio-peq-8-band",
+	"schemaVersion": "1.0",
+	"kind": "hardware",
+	"bandCount": 8,
+	"band": {
+		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ", "BP", "NO", "AP"],
+		"freq": { "min": 20, "max": 20000 },
+		"q": { "min": 0.1, "max": 20 },
+		"gain": { "min": -30, "max": 30 }
+	},
+	"preamp": { "mode": "manual", "gain": { "min": -50, "max": 0, "step": 1 } },
+	"protocol": { "handler": "fosi-audio-usb-hid" },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Fosi Audio control center (https://cc.fosiaudio.com)",
+				"date": "2026-12-15"
+			}
+		],
+		"notes": "What Fosi's web control center does alike for the C1, C3, ZH1 and ZH3: 8 bands in every preset, built-in or user, edited within freq 20 to 20000 Hz, Q 0.1 to 20 and gain ±30 dB, with a pre-gain per preset in whole dB that it accepts from -50 to 0. These are the app's limits, not verified firmware limits. No presets are listed: the app asks each device how many it has and how many are built in, and writes only after the built-in ones, as the handler does for a write that names no preset."
+	}
+}

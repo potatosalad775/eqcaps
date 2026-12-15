@@ -1,0 +1,26 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "fosi-audio-peq-8-band",
+	"id": "fosi-audio-zh3",
+	"device": { "brand": "Fosi Audio", "model": "ZH3" },
+	"match": {
+		"usb": [
+			{
+				"vendorId": "0x152a",
+				"productId": "0x889b",
+				"productName": ["Fosi Audio ZH3", "Fosi ZH3", "ZH3"]
+			}
+		]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Fosi Audio control center (https://cc.fosiaudio.com): device table, 0x152A:0x889B \"Fosi Audio ZH3\"",
+				"date": "2026-12-15"
+			}
+		],
+		"notes": "Drafted from Fosi's web control center, which sends the ZH3 the DS3's EQ commands; nothing was read from or written to a ZH3. The app clamps the ZH3's pre-gain to -50 to 0 dB. The ZH3 shares 0x152a:0x889b with the DS3, so it is matched by product name: the app takes \"Fosi Audio ZH3\", \"Fosi ZH3\" or \"ZH3\" in any case, while a match here is exact, and the name a ZH3 reports was not read. The ZH3's other settings are not listed."
+	}
+}

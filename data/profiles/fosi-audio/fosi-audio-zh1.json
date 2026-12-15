@@ -1,0 +1,18 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "fosi-audio-peq-8-band",
+	"id": "fosi-audio-zh1",
+	"device": { "brand": "Fosi Audio", "model": "ZH1" },
+	"match": { "usb": [{ "vendorId": "0x152a", "productId": ["0x8988", "0x8989"] }] },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Fosi Audio control center (https://cc.fosiaudio.com): device table, 0x152A:0x8988, 0x152A:0x8989 \"Fosi Audio ZH1\"",
+				"date": "2026-12-15"
+			}
+		],
+		"notes": "Drafted from Fosi's web control center, which sends the ZH1 the DS3's EQ commands; nothing was read from or written to a ZH1. The app clamps the ZH1's pre-gain to -50 to 0 dB. The ZH1's other settings are not listed."
+	}
+}
