@@ -1124,6 +1124,35 @@ describe('Fosi Audio DS3', () => {
 		expect(back).toEqual({ filters: [pk(100, 3), pk(1000, -2)], slot: 7, preamp: -6 });
 	});
 
+	test('a request that names no preset goes to the first after the built-in ones', async () => {
+		const t = new FakeDs3();
+		const device = ds3(t);
+		await device.push({ filters: [pk(100, 3)] });
+		expect(t.bands.has('7:0')).toBe(true);
+		expect((await device.pull({ bands: 1 })).slot).toBe(7);
+		t.counts = [9, 4];
+		await device.push({ filters: [pk(200, 3)] });
+		expect([t.bands.has('4:0'), await device.currentSlot()]).toEqual([true, 4]);
+		expect(await device.pull({ bands: 1 })).toMatchObject({ slot: 4, filters: [pk(200, 3)] });
+	});
+
+	test('refuses a request that names no preset when the device tells no user preset', async () => {
+		const t = new FakeDs3();
+		const device = ds3(t);
+		t.counts = null;
+		await expect(device.push({ filters: [pk(100, 3)] })).rejects.toMatchObject({
+			code: 'bad-response'
+		});
+		await expect(device.pull({ bands: 1 })).rejects.toMatchObject({ code: 'bad-response' });
+		t.counts = [7, 7];
+		await expect(device.push({ filters: [pk(100, 3)] })).rejects.toMatchObject({
+			code: 'unsupported'
+		});
+		expect(t.bands.size).toBe(0);
+		await device.push({ filters: [pk(100, 3)], slot: 7 });
+		expect(t.bands.has('7:0')).toBe(true);
+	});
+
 	test('pull and push never touch the controls', async () => {
 		const t = new FakeDs3();
 		const device = ds3(t);

@@ -20,6 +20,7 @@ import {
 } from '../src/index.ts';
 import { profiles, PROTOCOLS } from './data.ts';
 import { FakeQudelix, FakeQudelixV2 } from './fake-qudelix.ts';
+import { FakeDs3 } from './fake-ds3.ts';
 import { FakeTopping } from './fake-topping.ts';
 import type { ToppingFamily } from '../src/handlers/topping-usb-hid.ts';
 import { noSleep } from './replay.ts';
@@ -127,6 +128,11 @@ function toppingFake(handler: string, options: unknown) {
 	return new FakeTopping((options as { family?: ToppingFamily }).family ?? 'dx1');
 }
 
+/** Fosi's devices say which presets are built in, which a write that names none waits for. */
+function fosiFake(handler: string) {
+	return handler === 'fosi-audio-usb-hid' ? new FakeDs3() : undefined;
+}
+
 describe.each(Object.entries(PROTOCOLS))('%s', (profileId, protocol) => {
 	test('plan → push writes every EQ without a codec error', async () => {
 		const profile = profiles.get(profileId) as Profile;
@@ -135,6 +141,7 @@ describe.each(Object.entries(PROTOCOLS))('%s', (profileId, protocol) => {
 		const transport =
 			qudelixFake(profile, protocol.handler) ??
 			toppingFake(protocol.handler, protocol.options ?? {}) ??
+			fosiFake(protocol.handler) ??
 			(kind === 'hid' ? hidSink(writeAck) : streamSink(kind));
 		const device = openDevice(transport, protocol, { sleep: noSleep });
 		const driven = [undefined, ...device.capabilities.eqs.map((e) => e.id)];
