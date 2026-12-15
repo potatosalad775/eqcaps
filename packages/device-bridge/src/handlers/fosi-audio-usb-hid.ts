@@ -13,6 +13,10 @@
 // when it connects. Built-in presets hold 8 bands; user presets hold 8, or 32 on firmware from
 // 1.4.15.
 //
+// A read or write that names no preset goes to the first one after the built-in presets, which
+// 0x91 counts: the vendor app writes only there, and the built-in count differs by model (7 on
+// the DS3).
+//
 // EQ on/off (0x9D, read with 0x9E, answered on the feature report) is separate, persistent state
 // that selecting or writing a preset doesn't change, and turning it off keeps the active preset;
 // so a push also switches it on. A pull selects the preset it reads, as the
@@ -49,7 +53,10 @@ export interface FosiAudioHidOptions {
 	reportId?: number;
 	/** Written to the band's bandwidth field. Default 0. */
 	bandwidth?: number;
-	/** Preset of a write that names none. Default 7 ("Custom 1"). */
+	/**
+	 * Preset of a read or write that names none. Default: the first after the built-in presets,
+	 * which the device is asked for. The codec alone, which can't ask, takes 7 (the DS3's).
+	 */
 	defaultSlot?: number;
 }
 
@@ -237,10 +244,37 @@ async function presetInfo(ctx: Ctx, slot: number) {
 	return { gain: readI32le(d, 3), name: d.slice(NAME_AT, NAME_AT + NAME_LENGTH) };
 }
 
-/** How many presets are built in (0x91 answers the total, then the built-in count). */
-async function builtInPresets(ctx: Ctx): Promise<number | null> {
+/** How many presets the device has and how many of them are built in (0x91). */
+async function presetCounts(ctx: Ctx): Promise<{ total: number; builtIn: number } | null> {
 	const d = await ask(ctx, GET_EQ_MODE_COUNT);
-	return d && d.length >= 4 ? d[3]! : null;
+	return d && d.length >= 4 && d[2]! > 0 ? { total: d[2]!, builtIn: d[3]! } : null;
+}
+
+/**
+ * The preset of a request: the one it names, else `defaultSlot`, else the first after the
+ * built-in presets. Without the device's counts there is no telling which presets are built in,
+ * so the request is refused rather than sent to a guess.
+ */
+function presetOf(
+	ctx: Ctx,
+	slot: number | undefined,
+	counts: { total: number; builtIn: number } | null
+): number {
+	const named = slot ?? ctx.options.defaultSlot;
+	if (named !== undefined) return preset(ctx.options, named);
+	if (!counts) {
+		throw new BridgeError(
+			'bad-response',
+			'Fosi Audio: no answer for the preset count, so no telling which presets are built in; name a slot'
+		);
+	}
+	if (counts.builtIn >= counts.total) {
+		throw new BridgeError(
+			'unsupported',
+			`Fosi Audio: all ${counts.total} presets are built in, so there is none to write to`
+		);
+	}
+	return counts.builtIn;
 }
 
 async function setEnabled(ctx: Ctx, enabled: boolean, slot?: number) {
@@ -317,10 +351,10 @@ export const fosiAudioUsbHid: HidHandler<FosiAudioHidOptions> = {
 
 	async pull(ctx, { slot, bands = 0 }) {
 		const id = reportId(ctx.options);
-		const p = preset(ctx.options, slot);
+		const counts = await presetCounts(ctx);
+		const p = presetOf(ctx, slot, counts);
 		// Built-in presets hold 8 bands even where user presets hold more.
-		const builtIn = await builtInPresets(ctx);
-		const count = builtIn !== null && p < builtIn ? Math.min(bands, BUILT_IN_BANDS) : bands;
+		const count = counts && p < counts.builtIn ? Math.min(bands, BUILT_IN_BANDS) : bands;
 		await ctx.transport.sendFeatureReport(id, command(SET_EQ_MODE, p));
 		const filters: (Filter | null)[] = [];
 		for (let i = 0; i < count; i++) {
@@ -337,7 +371,9 @@ export const fosiAudioUsbHid: HidHandler<FosiAudioHidOptions> = {
 	},
 
 	async push(ctx, request) {
-		const frames = fosiAudioCodec.encode(request, ctx.options);
+		const named = request.slot ?? ctx.options.defaultSlot;
+		const slot = presetOf(ctx, named, named === undefined ? await presetCounts(ctx) : null);
+		const frames = fosiAudioCodec.encode({ ...request, slot }, ctx.options);
 		const gainFrame = frames.find((f) => f.data[1] === SET_MODE_GAIN_AND_NAME);
 		if (gainFrame) {
 			const info = await presetInfo(ctx, gainFrame.data[2]!);
@@ -350,7 +386,7 @@ export const fosiAudioUsbHid: HidHandler<FosiAudioHidOptions> = {
 			const cmd = frame.data[1];
 			await ctx.sleep(cmd === SET_EQ_MODE || cmd === GET_EQ_MODE_COUNT ? 50 : 20);
 		}
-		await setEnabled(ctx, true, request.slot ?? ctx.options.defaultSlot ?? 7);
+		await setEnabled(ctx, true, slot);
 		return { reconnect: false };
 	},
 

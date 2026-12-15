@@ -19,6 +19,8 @@ export class FakeDs3 implements HidTransport {
 	stuck?: string;
 	/** The active preset (0x8A, 0x92), which 0x8B 0xFF answers for. */
 	active = 0;
+	/** What 0x91 answers: the presets in all, and the built-in ones. Null leaves it unanswered. */
+	counts: [total: number, builtIn: number] | null = [10, 7];
 	/** The EQ switch (0x9D, 0x9E), separate from the active preset. */
 	eqOn = true;
 	readonly presets = new Map([
@@ -43,6 +45,11 @@ export class FakeDs3 implements HidTransport {
 		0x96: ['led', 'set']
 	};
 
+	/** The commands received so far. */
+	get count() {
+		return this.sent.length;
+	}
+
 	private reply(...data: number[]) {
 		this.answer = new Uint8Array(63);
 		this.answer.set(data);
@@ -64,7 +71,7 @@ export class FakeDs3 implements HidTransport {
 			case 0xa6:
 				return this.reply(0x77, cmd, ...this.firmware);
 			case 0x91:
-				return this.reply(0x77, cmd, 10, 7);
+				return this.counts ? this.reply(0x77, cmd, ...this.counts) : this.reply();
 			case 0x8a:
 			case 0x92:
 				this.active = d[2]!;
