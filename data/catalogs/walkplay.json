@@ -1,6 +1,6 @@
 {
 	"source": "Walkplay's product catalog, as its Android app 2.3.1 (com.ttgk.musicbox) lists it",
-	"fetched": "2026-12-15",
+	"fetched": "2026-12-16",
 	"extra": [
 		{ "scheme": "10", "vendorId": ["0x0a12", "0x2972"], "productId": ["0x0104"], "note": "devicePEQ 0617f38" },
 		{ "scheme": "10", "vendorId": ["0x011b", "0x0d8c", "0x60c1", "0x60e1", "0xb445"], "productId": ["0x0881", "0x0888"], "note": "devicePEQ 0617f38: vendor ids the catalog never lists, under the scheme's product ids" },
@@ -320,6 +320,7 @@
 		{ "vendorId": "0x3302", "productId": "0x4363", "scheme": "16", "brand": "WalkPlay", "model": "CS43198*2+OPA*2", "title": "CS43198*2+OPA*2", "updated": "2025-06-03" },
 		{ "vendorId": "0x3302", "productId": "0x4364", "scheme": "16", "brand": "KAIBOER", "model": "DA7", "title": "DA7", "updated": "2025-06-05" },
 		{ "vendorId": "0x3302", "productId": "0x4366", "scheme": "16", "brand": "TINHIFI", "model": "TINHIFI Pulse Pro", "title": "Pulse Pro", "updated": "2025-06-05" },
+		{ "vendorId": "0x3302", "productId": "0x436b", "scheme": "16", "brand": "Philips", "model": "TAHA5101", "title": "HiFi 便携DAC平衡耳放", "updated": "2026-12-15" },
 		{ "vendorId": "0x3302", "productId": "0x4370", "scheme": "15", "brand": "TTGK", "model": "单CS43XXX 二代HID验证", "title": "单CS43XXX 二代HID验证", "updated": "2025-03-03" },
 		{ "vendorId": "0x3302", "productId": "0x4380", "scheme": "16", "brand": "Rouyin", "model": "Rouyin-shuimo", "title": "水墨双43198解码器", "updated": "2025-11-06" },
 		{ "vendorId": "0x3302", "productId": "0x4381", "scheme": "16", "brand": "TBD", "model": "TBD", "title": "TBD", "updated": "2026-04-03" },
