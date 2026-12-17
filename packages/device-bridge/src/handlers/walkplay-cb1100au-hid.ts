@@ -27,6 +27,7 @@
 // scheme), so the write carries no preamp: whether the device takes it as one is not known.
 
 import type { Filter, FilterType } from '@potatosalad775/eqcaps-core';
+import { rbjBiquad } from '../biquad.ts';
 import { field, grid, I32, le16, le32, readI32le, readU16le } from '../bytes.ts';
 import { BridgeError } from '../errors.ts';
 import type { Codec, HidFrame, HidHandler, WireGrid, WriteState } from '../handler.ts';
@@ -64,38 +65,9 @@ const angle = (freq: number) => (2 * Math.PI * freq) / DESIGN_RATE;
 
 /** [b0, b2, −a1, b1, −a2] over a0, in the block's order. */
 function coefficients({ type, freq, q, gain }: Filter): number[] {
-	const A = Math.pow(10, gain / 40);
 	const w = angle(freq);
-	const sin = Math.sin(w);
-	const cos = Math.cos(w);
-	const alpha = sin / (2 * q);
-	let b0: number, b1: number, b2: number, a0: number, a1: number, a2: number;
-	if (type === 'LSC' || type === 'HSC') {
-		const s = 2 * Math.sqrt(A) * alpha;
-		const k = type === 'LSC' ? 1 : -1;
-		b0 = A * (A + 1 - k * (A - 1) * cos + s);
-		b1 = k * 2 * A * (A - 1 - k * (A + 1) * cos);
-		b2 = A * (A + 1 - k * (A - 1) * cos - s);
-		a0 = A + 1 + k * (A - 1) * cos + s;
-		a1 = -k * 2 * (A - 1 + k * (A + 1) * cos);
-		a2 = A + 1 + k * (A - 1) * cos - s;
-	} else if (type === 'LPQ' || type === 'HPQ') {
-		const k = type === 'LPQ' ? 1 : -1;
-		b0 = (1 - k * cos) / 2;
-		b1 = k * (1 - k * cos);
-		b2 = b0;
-		a0 = 1 + alpha;
-		a1 = -2 * cos;
-		a2 = 1 - alpha;
-	} else {
-		b0 = 1 + alpha * A;
-		b1 = -2 * cos;
-		b2 = 1 - alpha * A;
-		a0 = 1 + alpha / A;
-		a1 = -2 * cos;
-		a2 = 1 - alpha / A;
-	}
-	return [b0 / a0, b2 / a0, -a1 / a0, b1 / a0, -a2 / a0];
+	const [b0, b1, b2, a1, a2] = rbjBiquad(type, w, Math.sin(w) / (2 * q), gain);
+	return [b0, b2, -a1, b1, -a2];
 }
 
 /** A band's five coefficient words, each rounded onto Q4.27. */
