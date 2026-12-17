@@ -121,8 +121,12 @@ write checks, not yet its snapshots (Next 4).
     the 61-byte report 1 and the sample-rate indices 4 to 7. Here the header sits two bytes
     earlier, with another fixed word. There is no frame of frequency, Q and gain, only one
     coefficient frame at 48 kHz where that handler sends four, and another fixed-point form. The
-    push ends with operation 3, not the mode frame `[90, 0]`. No base speaks it, so scheme 27 has
-    no group (Next 5).
+    push ends with operation 3, not the mode frame `[90, 0]`.
+  - **The bridge** writes what the app's save writes, the same choice of rounding included, with
+    three differences. A low-pass or high-pass goes out at 0 dB whatever its gain, since a pass
+    filter has none (SPEC §5.3). A band with no stable form is refused, not left out. The save
+    waits a second after the last band, not the first. The group waits for a bridge release
+    (Next 5). Nothing is tried on a device.
 - **Writing the EQ** (CB): the band frames, then `[1,0x0A,4,0,0,FF,FF]`, which applies it; saving
   adds `[1,0x01,0]`, which writes it to flash, a second later. NICEHCK's app writes the same apply
   and save frames (nicehck.md). A band frame carries the pre-gain in byte 34 and the preset tag in
@@ -247,8 +251,8 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
   levithan3 GT (`0x2a02`), leaving scheme 28 with 3 products and 2801 with 2. Both schemes are
   the app's MT2000 (above); each has its group, as scheme 26 has.
 - **2026-12-17:** scheme 27 has its first two products, `0x3302:0x9301` and `0x3302:0x9302`, both
-  Walk Play CX31993. They are left without a group: no handler speaks the app's CX31993 frames
-  (above), and the Conexant base eqcaps has is on another protocol.
+  Walk Play CX31993, with 9 bands in the details of each. They are left without a group until a
+  bridge release has the handler for the app's CX31993 frames (above).
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -285,10 +289,11 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
    whether the answer to the read comes as the app expects, whether a band whose enable byte is
    0 is silent, and whether a push should set the preset tag, which it leaves alone now.
    **Scheme 32** (CB1200_32S, 2 products): not read yet.
-   **Scheme 27** (CX31993, 2 products on 2026-12-17): the app's frames are known (above). It needs
-   a handler, or an option on `conexant-usb-hid`, and a bridge release. Then a base (9 bands of
-   the five types, the editor's limits, no pre-gain) and a group. Read the band count in the
-   products' details first.
+   **Scheme 27** (CX31993, 2 products on 2026-12-17): the bridge has a handler, not
+   released yet. After the release: a base (9 bands of the five types, the editor's limits, no
+   pre-gain) and a group. Open until a device answers: whether it takes the frames at all, whether
+   a band sounds where the app shows it at sample rates other than 48 kHz, the only one the app
+   writes coefficients for, and whether the save is needed for the EQ to be heard.
    **Schemes 25 and 29**: their groups follow the web app, with the 10 bands of their products'
    details; nothing is tried on a device.
    **Scheme 30** (KT0230H): its group follows the web app. Open until a device answers: whether

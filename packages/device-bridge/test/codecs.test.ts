@@ -49,6 +49,8 @@ add('qudelix-usb-hid');
 add('qudelix-usb-hid', { group: 'spk' }, { eq: 'spk' });
 add('qudelix-v2-usb-hid');
 add('qudelix-v2-usb-hid', { group: 'spk' }, { eq: 'spk' });
+// No profile names it yet: its data waits for a bridge release.
+add('walkplay-cx31993-hid');
 
 function transportFor(kind: Transport['kind']): Transport {
 	if (kind !== 'hid')
@@ -103,7 +105,10 @@ const freqs = (wire: WireGrid) =>
  * one response (a shelf and a peak at 0 dB, a pass filter at any gain) are one write, so what
  * `decode` owes is a request that writes the same frames.
  */
-const RESPONSE_ONLY: ReadonlySet<string> = new Set(['walkplay-cb1100au-hid']);
+const RESPONSE_ONLY: ReadonlySet<string> = new Set([
+	'walkplay-cb1100au-hid',
+	'walkplay-cx31993-hid'
+]);
 
 const close = (a: number | undefined, b: number | undefined) =>
 	a !== undefined && b !== undefined && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
@@ -256,7 +261,9 @@ describe.each(
 		expect(() =>
 			codec.encode({ filters: Array.from({ length: max }, base) }, options)
 		).not.toThrow();
-		// Every bound of every domain is a value the wire writes and reads back as itself.
+		// Every bound of every domain is a value the wire writes and reads back as itself. Where the
+		// wire holds a response, only a band that isn't flat has a frequency and Q to read back.
+		const gain = RESPONSE_ONLY.has(id) ? 6 : 0;
 		for (const field of ['freq', 'q', 'gain'] as const) {
 			const d = analysis[field];
 			if (!d) continue;
@@ -264,7 +271,7 @@ describe.each(
 				'values' in d ? [d.values[0]!, d.values.at(-1)!] : 'min' in d ? [d.min, d.max] : [];
 			for (const v of ends) {
 				const filters = Array.from({ length: min }, (_, i) =>
-					i === 0 ? { ...base(), [field]: v } : base()
+					i === 0 ? { ...base(), gain, [field]: v } : base()
 				);
 				const back = codec.decode(codec.encode({ filters }, options), options).filters[0]!;
 				expect(close(back[field], v), `${field} ${v} reads back as ${back[field]}`).toBe(true);

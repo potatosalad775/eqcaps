@@ -40,6 +40,7 @@ import {
 	walkplayCb1100auCodec,
 	walkplayCb1100auHid
 } from '../src/handlers/walkplay-cb1100au-hid.ts';
+import { walkplayCx31993Codec, walkplayCx31993Hid } from '../src/handlers/walkplay-cx31993-hid.ts';
 import { encodeWalkplayControl, walkplayHidCodec } from '../src/handlers/walkplay-hid.ts';
 import {
 	crc16Arc,
@@ -1938,6 +1939,119 @@ describe("Walkplay CB1100AU as Walkplay's web app drives it", () => {
 		});
 		expect(await walkplayCb1100auHid.currentSlot!(ctx)).toBe(42);
 		expect(sent).toEqual([[0x80, 0, 0, 0, 0xff]]);
+	});
+});
+
+describe("Walkplay CX31993 as Walkplay's web app drives it", () => {
+	const codec = walkplayCx31993Codec;
+	const band = (type: Filter['type'], freq: number, gain: number, q = 0.75): Filter => ({
+		type,
+		freq,
+		gain,
+		q
+	});
+	const HEAD = [0x40, 0, 0x00, 0x68, 0x4a, 0x8e];
+	const encode = (...filters: Filter[]) => codec.encode({ filters }, {});
+	/** A frame's 32-bit words, after the nine bytes of its header. */
+	const wordsOf = ({ data }: { data: Uint8Array }) => {
+		const view = new DataView(data.buffer, data.byteOffset);
+		return Array.from({ length: 9 }, (_, i) => view.getInt32(9 + 4 * i, true));
+	};
+	/** The gain in dB at `freq` of the band a frame carries, at 48 kHz. */
+	const gainAt = (frame: { data: Uint8Array }, freq: number) => {
+		const [, , , shift, ...c] = wordsOf(frame);
+		const [b0, b1, b2, na1, na2] = c.map((v) => v / 2 ** (25 - shift!));
+		const w = (2 * Math.PI * freq) / 48000;
+		const mag = (c0: number, c1: number, c2: number) =>
+			Math.hypot(
+				c0 + c1 * Math.cos(w) + c2 * Math.cos(2 * w),
+				c1 * Math.sin(w) + c2 * Math.sin(2 * w)
+			);
+		return 20 * Math.log10(mag(b0!, b1!, b2!) / mag(1, -na1!, -na2!));
+	};
+
+	test('a band is one frame of coefficients, and the save ends the write', () => {
+		const frames = encode(band('PK', 1000, 6, 1), band('PK', 1000, 0));
+		expect(frames).toHaveLength(3);
+		expect(frames.every((f) => f.reportId === 1 && !f.feature && f.data.length === 61)).toBe(true);
+		expect([...frames[0]!.data.slice(0, 9)]).toEqual([0, 9, 0, ...HEAD]);
+		// Operation 2, 48 kHz, band 1, the shift + 2, then b0, b1, b2, −a1, −a2 in 2^-22.
+		expect(wordsOf(frames[0]!)).toEqual([
+			...[2, 5, 1, 3],
+			...[4379200, -7948471, 3637858, 7948470, -3822753]
+		]);
+		expect(frames[0]!.data.slice(45).every((v) => v === 0)).toBe(true);
+		// 0 dB goes out flat: b0 alone, at 1.
+		expect(wordsOf(frames[1]!)).toEqual([2, 5, 2, 3, 2 ** 22, 0, 0, 0, 0]);
+		expect([...frames[2]!.data]).toEqual([0, 1, 0, ...HEAD, 3, ...new Array(51).fill(0)]);
+	});
+
+	test('a band sounds where it says, at 48 kHz', () => {
+		const [peak, low, high, lpq, hpq] = encode(
+			band('PK', 1000, 6),
+			band('LSC', 200, -4),
+			band('HSC', 8000, 5),
+			band('LPQ', 5000, 0),
+			band('HPQ', 80, 0)
+		);
+		expect(gainAt(peak!, 1000)).toBeCloseTo(6, 3);
+		expect(gainAt(low!, 1)).toBeCloseTo(-4, 1);
+		expect(gainAt(low!, 200)).toBeCloseTo(-2, 2);
+		expect(gainAt(high!, 23999)).toBeCloseTo(5, 3);
+		expect(gainAt(high!, 8000)).toBeCloseTo(2.5, 3);
+		expect(gainAt(lpq!, 5000)).toBeCloseTo(20 * Math.log10(0.75), 3);
+		expect(gainAt(hpq!, 80)).toBeCloseTo(20 * Math.log10(0.75), 1);
+		expect(gainAt(hpq!, 10000)).toBeCloseTo(0, 3);
+	});
+
+	test('the shift grows with the largest coefficient, which keeps its 24 bits', () => {
+		// The high shelf's b1 is near −2·10^(18/20).
+		const [frame] = encode(band('HSC', 20, 18, 10));
+		const [, , , shift, , b1] = wordsOf(frame!);
+		expect(shift).toBe(6);
+		expect(Math.abs(b1!)).toBeGreaterThanOrEqual(2 ** 22);
+		expect(Math.abs(b1!)).toBeLessThan(2 ** 23);
+		expect(gainAt(frame!, 10000)).toBeCloseTo(18, 2);
+	});
+
+	test('a peak or shelf at 0 dB is one write, and a pass filter has no gain', () => {
+		const back = (f: Filter) => codec.decode(encode(f), {}).filters[0];
+		const flat = { type: 'PK', freq: 1000, q: 1, gain: 0 };
+		for (const type of ['PK', 'LSC', 'HSC'] as const)
+			expect(back(band(type, 300, 0))).toEqual(flat);
+		expect(encode(band('LPQ', 300, 25))).toEqual(encode(band('LPQ', 300, 0)));
+		expect(back(band('HPQ', 3000, -5))).toEqual(band('HPQ', 3000, 0));
+		expect(back(band('HSC', 3000, -5))).toEqual(band('HSC', 3000, -5));
+	});
+
+	test('what the write or the grid cannot hold is refused', () => {
+		const refusal = (request: Parameters<typeof codec.encode>[0]) => {
+			try {
+				codec.encode(request, {});
+			} catch (e) {
+				return (e as BridgeError).code;
+			}
+			return undefined;
+		};
+		const flat = band('PK', 1000, 0);
+		expect(refusal({ filters: new Array<Filter>(9).fill(flat) })).toBeUndefined();
+		expect(refusal({ filters: new Array<Filter>(10).fill(flat) })).toBe('invalid-request');
+		expect(refusal({ filters: [flat], preamp: 0 })).toBe('invalid-request');
+		expect(refusal({ filters: [flat], slot: 0 })).toBe('invalid-request');
+		expect(refusal({ filters: [band('PK', 19, 0)] })).toBe('unrepresentable');
+		expect(refusal({ filters: [band('PK', 1000, 18.1)] })).toBe('unrepresentable');
+		expect(refusal({ filters: [band('NO', 1000, 0)] })).toBe('unsupported-type');
+	});
+
+	test('a push saves a second after the bands; there is no read', async () => {
+		const { t, sent } = scriptedHid();
+		const sleeps: number[] = [];
+		const ctx = hidContext(t, {}, sleeps);
+		const filters = [pk(1000, 2), pk(2000, -2)];
+		await walkplayCx31993Hid.push(ctx, { filters });
+		expect(sent).toEqual(encode(...filters).map((f) => [...f.data]));
+		expect(sleeps).toEqual([1000]);
+		await expect(walkplayCx31993Hid.pull(ctx, {})).rejects.toMatchObject({ code: 'unsupported' });
 	});
 });
 
