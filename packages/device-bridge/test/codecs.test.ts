@@ -49,8 +49,6 @@ add('qudelix-usb-hid');
 add('qudelix-usb-hid', { group: 'spk' }, { eq: 'spk' });
 add('qudelix-v2-usb-hid');
 add('qudelix-v2-usb-hid', { group: 'spk' }, { eq: 'spk' });
-// No profile names it yet: its data waits for a bridge release.
-add('walkplay-cx31993-hid');
 
 function transportFor(kind: Transport['kind']): Transport {
 	if (kind !== 'hid')

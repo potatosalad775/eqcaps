@@ -1,0 +1,27 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"abstract": true,
+	"id": "walkplay-cx31993",
+	"schemaVersion": "1.0",
+	"kind": "hardware",
+	"bandCount": 9,
+	"band": {
+		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ"],
+		"freq": { "min": 20, "max": 20000, "step": 1 },
+		"q": { "min": 0.1015625, "max": 10, "step": 0.00390625 },
+		"gain": { "min": -10, "max": 10, "step": 0.00390625 }
+	},
+	"preamp": { "mode": "none" },
+	"protocol": { "handler": "walkplay-cx31993-hid" },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Walkplay web app (https://peq.szwalkplay.com/): the chip family it picks for scheme 27 (CX31993), what an edit and a save send to it, and the EQ editor it shows for the scheme: band count, filter types, limits and the pre-gain slider",
+				"date": "2026-12-17"
+			}
+		],
+		"notes": "Walkplay's web app drives scheme 27 as CX31993, a Conexant chip, not with the Walkplay protocol of walkplay-hid nor the one of conexant-usb-hid: each band is one 61-byte frame on report id 1 holding 24-bit biquad coefficients for 48 kHz, and a frame that saves to flash follows about a second later. The bridge writes what the app's save writes. The app never reads the EQ back, so a pull fails, and a band is on the wire as coefficients alone: a peak or shelf at 0 dB is written flat, whatever its frequency and Q. The bridge writes a low-pass or high-pass filter at 0 dB, where the app scales it by the band's gain. The editor offers 9 bands of peaking, low shelf, high shelf, low pass and high pass, 20 to 20000 Hz, gain +/-10 dB and Q 0.1 to 10; the steps are whole Hz, and 1/256 for Q and gain, onto which the app rounds both before it works out the coefficients (so Q 0.1 is 26/256). Walkplay's app gave 9 bands for both of the scheme's products on 2026-12-17. The app has no pre-gain slider for the scheme, so there is no pre-gain. These are the app's editor limits, and nothing here is confirmed on a device: open until one answers are whether it takes the frames at all, and whether a band sounds where the app shows it at sample rates other than 48 kHz, the only one the app writes coefficients for. Out of scope: the app's microphone EQ."
+	}
+}
