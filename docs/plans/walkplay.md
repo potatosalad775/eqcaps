@@ -32,8 +32,8 @@ write checks, not yet its snapshots (Next 4).
   speaks. The app's list of schemes has S25 and S29 without a family of their own, so it drives
   them as CB. For those two it shows none of its panel buttons, only the EQ editor it opens by
   default. The KT, CX and MT families are other chips (some 10-byte frames, some with a CRC),
-  not covered here apart from KT0230H and the protocol MT2000 and KT1213 share (both below).
-  CB1200_32S is not read yet.
+  not covered here apart from KT0230H, the protocol MT2000 and KT1213 share and CX31993's
+  frames (all below). CB1200_32S is not read yet.
 - **CB1100AU (S24)** takes the whole EQ as one block: the ASCII header `EQ1#`, its length, the band
   count, a gain, then five 32-bit coefficients per band, closed by a CRC-16 (polynomial 0x1021,
   start 0xFFFF). The app sends it as nine 32-byte reports on report id 0xCB, each starting with
@@ -93,6 +93,36 @@ write checks, not yet its snapshots (Next 4).
     the bands and saves, as the app's save does. It leaves the tag and the effects alone. One
     base holds the editor for the three schemes, with a group each, since 2026-12-12. Nothing
     is tried on a device.
+- **CX31993 (S27)** is a Conexant chip with frames of its own (web app, 2026-12-17), not the
+  ones `conexant-usb-hid` speaks.
+  - **Frames:** 61 bytes on report 1: a 0, the count of 32-bit words after the fixed word (u16),
+    the command (u16: 0x40 for the EQ, 0x41 for the mic EQ), the fixed word 0x8E4A6800, the
+    operation (2 sets coefficients, 3 saves), then the words, all little-endian.
+  - **Bands:** a frame per band, numbered from 1, holding coefficients only: the sample-rate index
+    (always 5, 48 kHz; 4, 6, 7 and 8 stand for 44.1, 96, 192 and 384 kHz), the band, then a shift
+    word and b0, b1, b2, −a1, −a2. The app writes every band on every edit, with nothing between
+    the frames and nothing after them.
+  - **The numbers:** 24-bit coefficients scaled by 2^(23 − shift), the shift taken from the
+    largest of them, and the shift word is the shift + 2. The app tries 32 roundings of the five
+    and keeps the stable one whose response is closest to the design at three frequencies. It
+    doesn't send a band that comes out unstable.
+  - **The filters:** RBJ biquads with the angle 2π·f/48000, a true 48 kHz design. The CB protocol
+    uses π·f/48000. Q and gain are rounded to 1/256 first. The peak takes the bandwidth form, Q
+    turned into octaves. The shelves use 2·√A·alpha with alpha = sin/2Q. Low-pass and high-pass
+    are true pass filters, scaled by the band's gain as a linear factor. A peak or shelf at 0 dB
+    is written flat.
+  - **Saving:** the same header with operation 3 and nothing after it (a count of 1), a second
+    after the bands start.
+  - **Editor:** 9 bands by default, of the five types (LS, PK, HS, LP, HP, none excluded), the CB
+    schemes' limits, and no pre-gain slider. The app shows no panel button for scheme 27 and
+    offers no read, tag, firmware, pre-gain or reset for the chip. The device's answers are only
+    logged.
+  - **Against `conexant-usb-hid`** (the Moondrop FreeDSP's protocol, from devicePEQ): it shares
+    the 61-byte report 1 and the sample-rate indices 4 to 7. Here the header sits two bytes
+    earlier, with another fixed word. There is no frame of frequency, Q and gain, only one
+    coefficient frame at 48 kHz where that handler sends four, and another fixed-point form. The
+    push ends with operation 3, not the mode frame `[90, 0]`. No base speaks it, so scheme 27 has
+    no group (Next 5).
 - **Writing the EQ** (CB): the band frames, then `[1,0x0A,4,0,0,FF,FF]`, which applies it; saving
   adds `[1,0x01,0]`, which writes it to flash, a second later. NICEHCK's app writes the same apply
   and save frames (nicehck.md). A band frame carries the pre-gain in byte 34 and the preset tag in
@@ -216,6 +246,9 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
 - **2026-12-12:** Walk Play's MT2000 `0x3302:0x2a04` moved from scheme 28 to 2801, beside Bingle's
   levithan3 GT (`0x2a02`), leaving scheme 28 with 3 products and 2801 with 2. Both schemes are
   the app's MT2000 (above); each has its group, as scheme 26 has.
+- **2026-12-17:** scheme 27 has its first two products, `0x3302:0x9301` and `0x3302:0x9302`, both
+  Walk Play CX31993. They are left without a group: no handler speaks the app's CX31993 frames
+  (above), and the Conexant base eqcaps has is on another protocol.
 - **Against devicePEQ's saved copy** (`walkplayPreprocessor/walkplay.json`, 367 products, newest
   2026-08-07): 75 new products, none removed, and one that moved scheme (`0x3302:0x39e0`, 16 to
   18). devicePEQ's `updateDeviceConfig.py` only merges that saved file into one vendor list and
@@ -252,6 +285,10 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
    whether the answer to the read comes as the app expects, whether a band whose enable byte is
    0 is silent, and whether a push should set the preset tag, which it leaves alone now.
    **Scheme 32** (CB1200_32S, 2 products): not read yet.
+   **Scheme 27** (CX31993, 2 products on 2026-12-17): the app's frames are known (above). It needs
+   a handler, or an option on `conexant-usb-hid`, and a bridge release. Then a base (9 bands of
+   the five types, the editor's limits, no pre-gain) and a group. Read the band count in the
+   products' details first.
    **Schemes 25 and 29**: their groups follow the web app, with the 10 bands of their products'
    details; nothing is tried on a device.
    **Scheme 30** (KT0230H): its group follows the web app. Open until a device answers: whether
