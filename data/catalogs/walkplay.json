@@ -1,6 +1,6 @@
 {
 	"source": "Walkplay's product catalog, as its Android app 2.3.1 (com.ttgk.musicbox) lists it",
-	"fetched": "2026-12-17",
+	"fetched": "2026-12-18",
 	"extra": [
 		{ "scheme": "10", "vendorId": ["0x0a12", "0x2972"], "productId": ["0x0104"], "note": "devicePEQ 0617f38" },
 		{ "scheme": "10", "vendorId": ["0x011b", "0x0d8c", "0x60c1", "0x60e1", "0xb445"], "productId": ["0x0881", "0x0888"], "note": "devicePEQ 0617f38: vendor ids the catalog never lists, under the scheme's product ids" },
@@ -34,6 +34,7 @@
 		{ "vendorId": "0x2fc6", "productId": "0xf807", "scheme": "11", "brand": "HDsir", "model": "AE3", "title": "DSD256音频解码耳放", "updated": "2025-03-03" },
 		{ "vendorId": "0x2fc6", "productId": "0xf808", "scheme": "16", "brand": "HDsir", "model": "AE6", "title": "PCM768kHz.DSD256音频解码耳放", "updated": "2025-04-17" },
 		{ "vendorId": "0x31b2", "productId": "0x2057", "scheme": "17", "brand": "Walk Play", "model": "USB Audio", "title": "USB Audio", "updated": "2026-11-11" },
+		{ "vendorId": "0x3226", "productId": "0x39a5", "scheme": "11", "brand": "Misiom", "model": "Misiom-Gemini 2", "title": "Misiom-Gemini 2", "updated": "2026-12-17" },
 		{ "vendorId": "0x3302", "productId": "0x00c0", "scheme": "11", "brand": "Walk Play", "model": "KT0210 OTA", "title": "KT0210 OTA", "updated": "2024-12-18" },
 		{ "vendorId": "0x3302", "productId": "0x0104", "scheme": "11", "brand": "Walk Play", "model": "CB5100_DualCS43131_TFT", "title": "CB5100_DualCS43131_TFT", "updated": "2024-12-18" },
 		{ "vendorId": "0x3302", "productId": "0x0301", "scheme": "30", "brand": "Walk Play", "model": "DAT4031HM-TT", "title": "USB Audio", "updated": "2026-12-08" },
@@ -476,6 +477,7 @@
 		{ "vendorId": "0x3302", "productId": "0xc261", "scheme": "11", "brand": "TTGK Technology", "model": "USB Audio", "title": "USB Audio", "updated": "2026-11-27" },
 		{ "vendorId": "0x3302", "productId": "0xc266", "scheme": "11", "brand": "DUNU Technology", "model": "DUNU-MIC1", "title": "DUNU-MIC1", "updated": "2026-12-11" },
 		{ "vendorId": "0x3302", "productId": "0xc267", "scheme": "11", "brand": "TANCHJIM", "model": "TANCHJIM-CORE DSP", "title": "TANCHJIM-CORE DSP", "updated": "2026-12-16" },
+		{ "vendorId": "0x3302", "productId": "0xc268", "scheme": "11", "brand": "Sonoria Technology", "model": "Sonoria Link", "title": "Sonoria Link", "updated": "2026-12-17" },
 		{ "vendorId": "0x3302", "productId": "0xd2a0", "scheme": "11", "brand": "Walk Play", "model": "USB Audio ios EQ Verify", "title": "USB Audio ios EQ Verify", "updated": "2026-11-27" },
 		{ "vendorId": "0x3302", "productId": "0xd2a1", "scheme": "11", "brand": "LLR", "model": "X5-1/2", "title": "External 7.1 Channel Sound Card Mobile Converter", "updated": "2026-12-03" },
 		{ "vendorId": "0x3302", "productId": "0xd2a2", "scheme": "11", "brand": "iCON ProAudio", "model": "Tune Fit", "title": "Tune Fit", "updated": "2026-12-03" },
