@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>eqcaps loopback spike</title>
+		<link rel="icon" href="data:," />
+		<script type="importmap">
+			{
+				"imports": {
+					"@potatosalad775/eqcaps-core": "/packages/core/src/index.ts",
+					"@potatosalad775/eqcaps-device-bridge": "/packages/device-bridge/src/index.ts",
+					"@potatosalad775/eqcaps-device-bridge/browser": "/packages/device-bridge/src/browser/index.ts"
+				}
+			}
+		</script>
+		<script type="module" src="./main.ts"></script>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--page: light-dark(#f9f9f9, #0b0b0b);
+				--surface: light-dark(#ffffff, #191919);
+				--ink: light-dark(#191919, #efefef);
+				--ink-2: light-dark(#666666, #9c9c9c);
+				--grid: light-dark(#e7e7e7, #303030);
+				--axis: light-dark(#c2c2c2, #474747);
+				--measured: light-dark(#257de0, #338ced);
+				--closest: light-dark(#f47230, #e76624);
+			}
+			body {
+				max-width: 52rem;
+				margin: 2rem auto;
+				padding: 0 1rem;
+				background: var(--page);
+				color: var(--ink);
+				font: 1rem/1.5 system-ui;
+			}
+			.card {
+				margin: 1rem 0;
+				padding: 1rem;
+				border: 1px solid var(--grid);
+				border-radius: 0.5rem;
+				background: var(--surface);
+			}
+			h2 {
+				margin: 0;
+				font-size: 1.1rem;
+			}
+			label {
+				display: block;
+				margin: 0.5rem 0;
+			}
+			select {
+				max-width: 100%;
+			}
+			.note,
+			.legend,
+			figcaption {
+				color: var(--ink-2);
+				font-size: 0.875rem;
+			}
+			pre {
+				max-height: 14rem;
+				overflow: auto;
+				white-space: pre-wrap;
+			}
+			svg {
+				display: block;
+				width: 100%;
+				touch-action: pan-y;
+			}
+			svg text {
+				fill: var(--ink-2);
+				font-size: 11px;
+			}
+			.swatch {
+				display: inline-block;
+				width: 1.25rem;
+				margin: 0 0.35rem 0.2rem 0;
+				border-top: 2px solid;
+			}
+			.swatch + span {
+				margin-right: 1rem;
+			}
+			td,
+			th {
+				padding-right: 1.5rem;
+				text-align: left;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Loopback spike: Protocol Micro</h1>
+		<p>
+			Plays sweeps through the Protocol Micro with different EQ writes and records its output. It
+			applies them without saving, then puts your EQ back.
+			<strong>Take your earphones out first.</strong>
+		</p>
+		<section class="card">
+			<h2>Set up</h2>
+			<p>
+				<button id="connect">1. Connect the Protocol Micro</button>
+				<button id="audio">2. Allow audio input</button>
+			</p>
+			<label
+				>Play to
+				<select id="output"></select
+			></label>
+			<label
+				>Record from
+				<select id="input"></select
+			></label>
+			<p>
+				<button id="run" disabled>3. Run</button>
+				<button id="save" disabled>Download results</button>
+				<button id="restore" hidden>Put back the EQ from an interrupted run</button>
+			</p>
+			<pre id="log" role="log"></pre>
+		</section>
+		<div id="results"></div>
+	</body>
+</html>
