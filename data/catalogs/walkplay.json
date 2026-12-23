@@ -1,6 +1,6 @@
 {
 	"source": "Walkplay's product catalog, as its Android app 2.3.1 (com.ttgk.musicbox) lists it",
-	"fetched": "2026-12-20",
+	"fetched": "2026-12-23",
 	"extra": [
 		{ "scheme": "10", "vendorId": ["0x0a12", "0x2972"], "productId": ["0x0104"], "note": "devicePEQ 0617f38" },
 		{ "scheme": "10", "vendorId": ["0x011b", "0x0d8c", "0x60c1", "0x60e1", "0xb445"], "productId": ["0x0881", "0x0888"], "note": "devicePEQ 0617f38: vendor ids the catalog never lists, under the scheme's product ids" },
@@ -472,6 +472,7 @@
 		{ "vendorId": "0x3302", "productId": "0xc254", "scheme": "11", "brand": "KURO GAMES", "model": "WW-SOLAR5-S1", "title": "WW-SOLAR5-S1", "updated": "2026-09-22" },
 		{ "vendorId": "0x3302", "productId": "0xc255", "scheme": "11", "brand": "DUYOU", "model": "DUYOU CB1200AU PRO MAX", "title": "quiet water", "updated": "2026-09-29" },
 		{ "vendorId": "0x3302", "productId": "0xc257", "scheme": "11", "brand": "丽弦", "model": "Ph5“水晶之恋”", "title": "高解析Hifi音乐耳机", "updated": "2026-09-29" },
+		{ "vendorId": "0x3302", "productId": "0xc258", "scheme": "11", "brand": "Walk Play", "model": "USB AUDIO", "title": "USB AUDIO", "updated": "2026-12-22" },
 		{ "vendorId": "0x3302", "productId": "0xc25a", "scheme": "11", "brand": "Ovidius", "model": "TITANX", "title": "TITANX", "updated": "2026-10-15" },
 		{ "vendorId": "0x3302", "productId": "0xc25b", "scheme": "11", "brand": "TTGK Technology", "model": "Strauss & Wagner", "title": "Strauss & Wagner", "updated": "2026-11-20" },
 		{ "vendorId": "0x3302", "productId": "0xc25f", "scheme": "11", "brand": "临时升级", "model": "临时升级", "title": "临时升级", "updated": "2026-12-10" },
