@@ -87,12 +87,13 @@ const reportId = (o: FiioUsbHidOptions) => o.reportId ?? 7;
 export const fiioUsbHidCodec: Codec<FiioUsbHidOptions, HidFrame> = {
 	types: FIIO_TYPES.types,
 	wire: () => FIIO_WIRE,
-	encode({ filters, preamp, slot }, o) {
+	encode({ filters, preamp, slot, save }, o) {
 		const frames: number[][] = [];
 		if (preamp !== undefined)
 			frames.push(set(PREAMP, be16(field(preamp, 10, I16, 'preamp') & 0xffff)));
 		filters.forEach((f, i) => frames.push(set(BAND, [i, ...encodeFiioBand(f)])));
-		if (slot !== undefined) frames.push(set(o.saveCommand ?? SAVE, [field(slot, 1, U8, 'slot')]));
+		if (slot !== undefined && save !== false)
+			frames.push(set(o.saveCommand ?? SAVE, [field(slot, 1, U8, 'slot')]));
 		return frames.map((d) => hidFrame(reportId(o), d));
 	},
 	decode(frames, o) {
@@ -142,6 +143,7 @@ export const fiioUsbHid: HidHandler<FiioUsbHidOptions> = {
 		readsPreamp: true,
 		readsSlot: false,
 		writesSlot: true,
+		writesUnsaved: true,
 		needsBandCount: false
 	}),
 

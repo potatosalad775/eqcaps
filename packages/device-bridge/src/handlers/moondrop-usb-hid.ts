@@ -378,12 +378,13 @@ export const moondropUsbHid: HidHandler<MoondropUsbHidOptions> = {
 	transport: 'hid',
 	codec: moondropUsbHidCodec,
 
-	capabilities: () => ({
+	capabilities: (_transport, o) => ({
 		canRead: true,
 		canWrite: true,
 		readsPreamp: true,
 		readsSlot: false,
 		writesSlot: false,
+		...(o.selectSlot === false ? {} : { writesTo: o.customSlot ?? DEFAULT_SLOT }),
 		needsBandCount: true
 	}),
 

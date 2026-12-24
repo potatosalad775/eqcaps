@@ -205,8 +205,8 @@
 	{#if !started}
 		<p class="text-sm">
 			Learn the limits of your device's vendor app: you change the EQ in the app, one step at a
-			time, and this page reads the device back after each step. The page never writes to the
-			device. What the app let you set becomes vendor-app evidence for a profile.
+			time, and this page reads the device back after each step. This writes nothing to the device.
+			What the app let you set becomes vendor-app evidence for a profile.
 		</p>
 		<p class="rounded bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950">
 			The steps ask for the app's extreme values, such as its largest gain. <strong>

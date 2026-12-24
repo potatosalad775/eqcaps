@@ -51,11 +51,14 @@ snapshot of its product catalog (D51), so don't edit it; add a device profile in
 
 No git needed: the [inspector](https://potatosalad775.github.io/eqcaps/) edits a profile as a form
 or as JSON, checks it as CI will, and opens the pull request on GitHub for you ("Edit this
-profile" on a profile's page, or "Edit" for a new one). With a supported device, **Connect** reads
-its EQ, checks it against its profile, and turns what it read into an evidence file you review
-before it leaves the page. Attach that file to the pull request; a maintainer commits it to
-`data/evidence/`. A read-back is cited as a `community` source: it shows values the device holds,
-not its limits, so it supports a fix but doesn't verify a profile.
+profile" on a profile's page, or "Edit" for a new one). With a supported device, **Connect** tests
+whether its profile and protocol are right: one button sends some EQs, reads each back, and puts
+your own EQ back. With a cable from the device's headphone output to a microphone or line input of
+your computer, it also checks that the device sounds the way it was told (D58). The result becomes
+an evidence file you review before it leaves the page. Attach that file to the pull request; a
+maintainer commits it to `data/evidence/`. A test that listened is cited as a `measurement`. A
+read-back is cited as a `community` source: it shows values the device holds, not its limits, so it
+supports a fix but doesn't verify a profile.
 
 Most profiles were seeded once from devicePEQ, modernGraphTool and AutoEQ
 ([DECISIONS D26](docs/DECISIONS.md)) and are `draft`. Their notes say what is known

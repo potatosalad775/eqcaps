@@ -81,6 +81,14 @@ describe("Qudelix 5K as Qudelix's app drives it", () => {
 		expect(fake.errors).toEqual([]);
 	});
 
+	test('a push that isn’t to be saved neither names nor saves the preset', async () => {
+		const fake = new FakeQudelix('5k');
+		await open(fake, first()).push({ filters: five, slot: 23, save: false });
+		// The name is command 0x070a, the save 0x0708.
+		expect(eqWrites(fake).map((d) => d[3])).toEqual([0x00, 0x01, ...five.map(() => 0x0f)]);
+		expect(fake.errors).toEqual([]);
+	});
+
 	test('push then pull gives back what was pushed, and the bands past it keep their values', async () => {
 		const fake = new FakeQudelix('5k');
 		const device = open(fake, first());
@@ -614,6 +622,15 @@ describe("Qudelix 5K Plus as Qudelix's app drives it", () => {
 		// The preset was set whole: what the push doesn't change comes back as it was.
 		expect(fake.eqs.get(0)).toMatchObject({ impedance: 320, headroom: -60 });
 		expect(fake.eqs.get(1)).toEqual(flatEq(2, 20));
+		expect(fake.errors).toEqual([]);
+	});
+
+	test('a push that isn’t to be saved neither names nor saves the preset', async () => {
+		const fake = new FakeQudelixV2();
+		await open(fake, second()).push({ filters: five, slot: 23, save: false });
+		expect(ids(fake)).toContainEqual([SET, 0x95]);
+		expect(ids(fake)).not.toContainEqual([SET, 0x94]);
+		expect(ids(fake)).not.toContainEqual([0x9006, 0x30]);
 		expect(fake.errors).toEqual([]);
 	});
 

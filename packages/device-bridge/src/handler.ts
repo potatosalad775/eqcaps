@@ -80,6 +80,18 @@ export interface PushRequest {
 	right?: { filters: readonly Filter[]; preamp?: number };
 	/** Preset slot to write to. Refused, like `preamp`, where the write names none (`writesSlot`). */
 	slot?: number;
+	/**
+	 * False: the device plays the EQ and nothing is saved, to a preset or to flash (`slot` then only
+	 * tags the bands, where the write names one). Refused where a write always saves
+	 * (`writesUnsaved`). Default true: saved where the vendor's app would.
+	 */
+	save?: boolean;
+	/**
+	 * The biquads to store beside the bands, in place of the ones the handler designs from
+	 * `filters`: a pull's own, to put an EQ back as another app wrote it. One per band. Refused
+	 * where the write carries none (`writesCoefficients`).
+	 */
+	coefficients?: NonNullable<PullResult['coefficients']>;
 }
 
 /** Another EQ of the device, as its profile lists it (SPEC §9.2). */
@@ -175,6 +187,12 @@ export interface HandlerCapabilities {
 	readsSlot: boolean;
 	/** Push writes to the preset `slot` when given. */
 	writesSlot: boolean;
+	/** The preset a push selects and writes, whichever the device was playing. */
+	writesTo?: number;
+	/** Push takes `save: false`. Default false: a write is always saved. */
+	writesUnsaved?: boolean;
+	/** Push takes `coefficients`. Default false. */
+	writesCoefficients?: boolean;
 	/** The band count, when the protocol fixes it. */
 	bands?: number;
 	/**

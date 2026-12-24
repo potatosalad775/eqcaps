@@ -50,6 +50,7 @@ export { chooserFilters } from './chooser.ts';
 export type { ChooserEntry, ChooserFilters } from './chooser.ts';
 export { identityOf, usbHex } from './identity.ts';
 export type { DeviceIdentity } from './identity.ts';
+export { rbjBiquad } from './biquad.ts';
 export { analyzeCodec, handlerCodeUrl, MAX_ANALYSED_BANDS, wireConstraints } from './analysis.ts';
 export type { CodecAnalysis, WireConstraints } from './analysis.ts';
 export { handlerTransports, openDevice, openReader, transportsOf } from './device.ts';

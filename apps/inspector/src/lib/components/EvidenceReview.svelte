@@ -37,9 +37,21 @@
 		const fw = firmware.trim();
 		return fw ? { ...r, device: { ...r.device, firmware: fw } } : r;
 	});
+	/** What came from the user, the device or the browser, by the name it goes by on the page. */
+	const LABELS: Record<string, string> = {
+		'/device/productName': 'Device name',
+		'/device/bluetoothName': 'Bluetooth name',
+		'/device/firmware': 'Firmware',
+		'/vendorApp/name': 'App',
+		'/vendorApp/version': 'App version',
+		'/listening/input': 'Sound input',
+		'/tool/userAgent': 'Browser'
+	};
 	const fields = $derived(
-		stringFields(report).sort((a, b) => Number(b.personal) - Number(a.personal))
+		stringFields(report).map((f) => ({ ...f, label: LABELS[f.pointer] ?? null }))
 	);
+	const named = $derived(fields.filter((f) => f.label || f.personal));
+	const others = $derived(fields.filter((f) => !f.label && !f.personal));
 	const text = $derived(evidenceText(reviewed));
 
 	function set(pointer: string, value: string) {
@@ -63,7 +75,7 @@
 	}
 
 	async function go(action: Handoff['action']) {
-		const fw = firmware.trim();
+		const fw = reviewed.device.firmware;
 		saveHandoff({
 			...handoff,
 			action,
@@ -77,46 +89,46 @@
 				: resolve('/edit/[[id]]?device=1', {});
 		await goto(target);
 	}
+
+	const input =
+		'min-w-0 rounded border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900';
 </script>
 
-<div class="space-y-3 rounded border border-zinc-200 p-3 dark:border-zinc-800">
-	<h3 class="font-medium">Evidence</h3>
-	<p class="text-xs text-zinc-500">
-		A file recording what was read, to submit with a profile change. Check every text in it first.
-		Names you gave the device and anything else personal should go: clear a field to remove it.
-		Serial numbers and Bluetooth addresses are never read. Nothing leaves this page until you submit
-		it on GitHub, and what you submit becomes public-domain data (CC0-1.0).
-	</p>
-	<label class="flex items-center gap-2 text-sm">
-		Firmware version
+{#snippet row(f: (typeof fields)[number])}
+	<label class="grid grid-cols-[minmax(0,8rem)_1fr] items-center gap-2">
+		<span class="truncate {f.label ? '' : 'font-mono text-xs text-zinc-500'}">
+			{f.label ?? f.pointer}
+		</span>
 		<input
-			bind:value={firmware}
-			placeholder="if you know it"
-			class="w-32 rounded border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900"
+			value={edits.get(f.pointer) ?? f.value}
+			oninput={(e) => set(f.pointer, e.currentTarget.value)}
+			class={input}
 		/>
 	</label>
-	<div class="max-h-64 space-y-1 overflow-y-auto">
-		{#each fields as f (f.pointer)}
-			<label class="grid grid-cols-[minmax(0,12rem)_1fr] items-center gap-2 text-xs">
-				<span
-					class="truncate font-mono {f.personal
-						? 'text-amber-700 dark:text-amber-400'
-						: 'text-zinc-500'}"
-				>
-					{f.pointer}
-				</span>
-				<input
-					value={edits.get(f.pointer) ?? f.value}
-					oninput={(e) => set(f.pointer, e.currentTarget.value)}
-					class="rounded border border-zinc-300 bg-white px-2 py-0.5 dark:border-zinc-700 dark:bg-zinc-900"
-				/>
+{/snippet}
+
+<div class="space-y-3 rounded border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+	<p>
+		This goes into a file for the profile, and becomes public-domain data (CC0-1.0) once you submit
+		it on GitHub. Nothing leaves this page before that. Clear what you don’t want to publish, like a
+		name you gave the device.
+	</p>
+	<div class="space-y-1">
+		{#each named as f (f.pointer)}{@render row(f)}{/each}
+		{#if !report.device.firmware}
+			<label class="grid grid-cols-[minmax(0,8rem)_1fr] items-center gap-2">
+				Firmware
+				<input bind:value={firmware} placeholder="if you know it" class={input} />
 			</label>
-		{/each}
+		{/if}
 	</div>
 	<details>
-		<summary class="cursor-pointer text-xs">The file as it will be saved</summary>
+		<summary class="cursor-pointer text-zinc-600 dark:text-zinc-400">The whole file</summary>
+		<div class="mt-2 max-h-64 space-y-1 overflow-y-auto">
+			{#each others as f (f.pointer)}{@render row(f)}{/each}
+		</div>
 		<pre
-			class="mt-1 max-h-64 overflow-auto rounded bg-zinc-100 p-2 font-mono text-xs dark:bg-zinc-900">{text}</pre>
+			class="mt-2 max-h-64 overflow-auto rounded bg-zinc-100 p-2 font-mono text-xs dark:bg-zinc-900">{text}</pre>
 	</details>
 	<div class="flex flex-wrap gap-2">
 		{#if groupBase}
@@ -133,7 +145,7 @@
 				class="rounded border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700"
 				onclick={() => go('fix')}
 			>
-				Propose a change to the group
+				{handoff.tested ? 'Add it to the group' : 'Propose a change to the group'}
 			</button>
 		{:else if handoff.profileId}
 			<button
@@ -141,7 +153,8 @@
 				class="rounded bg-teal-700 px-3 py-2 text-sm text-white"
 				onclick={() => go('fix')}
 			>
-				Propose a change to {handoff.profileId}
+				{handoff.tested ? 'Add it to' : 'Propose a change to'}
+				{handoff.profileId}
 			</button>
 		{:else}
 			<button
@@ -157,7 +170,7 @@
 			class="rounded border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700"
 			onclick={download}
 		>
-			Download the evidence file
+			Download the file
 		</button>
 	</div>
 </div>
