@@ -3,12 +3,15 @@
 // device: the page reads, and these modules plan the steps and interpret the reads.
 
 import type { Filter, FilterType } from '@potatosalad775/eqcaps-core';
+import type { PullResult } from '@potatosalad775/eqcaps-device-bridge';
 
 /** What a read returned: written values in band order (null for a band that is off), the preamp. */
 export interface Snapshot {
 	filters: (Filter | null)[];
 	preamp?: number;
 	slot?: number;
+	/** Kept for the evidence file; no step asks about them. */
+	coefficients?: NonNullable<PullResult['coefficients']>;
 }
 
 /** A numeric field a step can ask about. */

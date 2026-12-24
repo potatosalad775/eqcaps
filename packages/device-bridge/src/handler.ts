@@ -27,6 +27,9 @@ export interface PullRequest {
 	bands?: number;
 }
 
+/** A biquad's b0, b1, b2, a1 and a2, over a0. */
+export type Biquad = [b0: number, b1: number, b2: number, a1: number, a2: number];
+
 /** What the device holds, in canonical units: written values (D39). */
 export interface PullResult {
 	/**
@@ -43,6 +46,16 @@ export interface PullResult {
 	right?: { filters: (Filter | null)[]; preamp?: number };
 	/** The slot that was read, when known. */
 	slot?: number;
+	/**
+	 * The biquads the device stores beside its bands' fields, one per band in band order, where a
+	 * handler reads them. A device may filter by these and not by the fields (`filters`), and the
+	 * app that wrote both may not have made them agree, so they are given as stored, unchecked.
+	 */
+	coefficients?: {
+		/** The rate the protocol's apps design them for, in Hz; the device doesn't say it. */
+		sampleRate: number;
+		bands: Biquad[];
+	};
 }
 
 export interface PushRequest {

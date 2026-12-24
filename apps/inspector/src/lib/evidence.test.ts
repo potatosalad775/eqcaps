@@ -52,6 +52,22 @@ describe('readEvidence', () => {
 		expect(r.caveats.length).toBeGreaterThan(0);
 	});
 
+	it('keeps the coefficients a device stores, a band to a line', () => {
+		const coefficients = {
+			sampleRate: 96000,
+			bands: [
+				[1.5, -1.25, 0.5, -1.25, 0.75],
+				[1, 0, 0, 0, 0]
+			] as [number, number, number, number, number][]
+		};
+		const r = report({ pull: { filters: [null, null], coefficients } });
+		expect(r.experiments[0]!.readBack).toEqual({ filters: [null, null], coefficients });
+		const text = evidenceText(r);
+		expect(text).toContain('[1.5,-1.25,0.5,-1.25,0.75],\n');
+		expect(JSON.parse(text).experiments[0].readBack.coefficients).toEqual(coefficients);
+		expect(evidenceText(report())).not.toContain('coefficients');
+	});
+
 	it('lists every string, personal ones marked, for review', () => {
 		const fields = stringFields(report());
 		const personal = fields.filter((f) => f.personal).map((f) => f.pointer);

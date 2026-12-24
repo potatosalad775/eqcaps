@@ -24,7 +24,8 @@ const le16 = (db: number) => {
 /**
  * Every request is an output report 0x4B; every answer an input report 0x4B that repeats
  * [0x80, cmd]. Band answers carry the band at bytes 27–33, the pre-gain at 34 and the preset at 35,
- * as the app parses them. `stuck` ignores writes to that control.
+ * as the app parses them, and the coefficients last written to it at 7–26, or zeros. `stuck`
+ * ignores writes to that control.
  *
  * As the PureAural does, requests and answers share one buffer, and an answer overwrites only the
  * bytes it fills: the firmware leaves byte 2 and ends without a NUL, a 0x16 answer leaves byte 4.
@@ -67,6 +68,8 @@ export class FakeWalkplay implements HidTransport {
 		[0, [100, 0.75, 3.5, 2, 1]],
 		[1, [3000, 2, -1.25, 2, 1]]
 	]);
+	/** Band index → bytes 7–26 of its last write. */
+	readonly coefficients = new Map<number, Uint8Array>();
 	private readonly listeners = new Set<(reportId: number, data: Uint8Array) => void>();
 
 	private readonly buffer = new Uint8Array(63);
@@ -83,6 +86,7 @@ export class FakeWalkplay implements HidTransport {
 		const [freq, q, gain, type, preset] = this.bands.get(i) ?? [0, 0, 0, 2, 0];
 		const d = new Array(36).fill(0);
 		d.splice(0, 5, READ, 0x09, 0, 0, i);
+		d.splice(7, 20, ...(this.coefficients.get(i) ?? new Uint8Array(20)));
 		d.splice(
 			27,
 			9,
@@ -143,6 +147,7 @@ export class FakeWalkplay implements HidTransport {
 		switch (cmd) {
 			case 0x09:
 				if (this.stuck === 'band') return;
+				this.coefficients.set(d[4]!, d.slice(7, 27));
 				this.bands.set(d[4]!, [d[27]! | (d[28]! << 8), s16(d, 29), s16(d, 31), d[33]!, d[35]!]);
 				return;
 			case 0x03:
