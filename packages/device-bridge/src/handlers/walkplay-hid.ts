@@ -150,9 +150,11 @@ const Q30 = 2 ** 30;
 /** [b0, b1, b2, −a1, −a2] of `filter`, in Q2.30. */
 function coefficients({ type, q, gain }: Filter, freq: number): number[] {
 	const w = (2 * Math.PI * freq) / DESIGN_RATE;
-	const [b0, b1, b2, a1, a2] = rbjBiquad(type, w, Math.sin(w) / (2 * q), gain);
-	return [b0, b1, b2, -a1, -a2].map((c) => Math.round(c * Q30));
+	return q30(rbjBiquad(type, w, Math.sin(w) / (2 * q), gain));
 }
+
+const q30 = ([b0, b1, b2, a1, a2]: Biquad) =>
+	[b0, b1, b2, -a1, -a2].map((c) => Math.round(c * Q30));
 
 /** The coefficients of a read answer or write frame, as they are, an unset band's too. */
 export function decodeWalkplayCoefficients(d: ArrayLike<number>): Biquad {
@@ -163,13 +165,14 @@ export function decodeWalkplayCoefficients(d: ArrayLike<number>): Biquad {
 
 /**
  * The band write (cmd 0x09) of `filter` to band `index`, tagged with preset `slot` and the
- * pre-gain the device is to have.
+ * pre-gain the device is to have. `stored` are the coefficients to send in place of the filter's.
  */
 export function encodeWalkplayBand(
 	index: number,
 	filter: Filter,
 	slot: number,
-	preamp = 0
+	preamp = 0,
+	stored?: Biquad
 ): number[] {
 	const freq = field(filter.freq, 1, FREQ, 'freq');
 	const type = WALKPLAY_TYPES.encode(filter.type);
@@ -181,7 +184,7 @@ export function encodeWalkplayBand(
 		field(index, 1, U8, 'band index'),
 		0x00,
 		0x00,
-		...coefficientBytes(coefficients(filter, freq)),
+		...coefficientBytes(stored ? q30(stored) : coefficients(filter, freq)),
 		...le16(freq),
 		...le16(field(filter.q, 256, Q, 'q')),
 		...le16(field(filter.gain, 256, I16, 'gain') & 0xffff),
@@ -207,13 +210,21 @@ export function decodeWalkplayFirmware(d: ArrayLike<number>): string | null {
 
 /** The frames of a push. `held` is the pre-gain the device has, for a push that sets none. */
 function writeFrames(
-	{ filters, preamp, slot }: PushRequest,
+	{ filters, preamp, slot, save, coefficients: stored }: PushRequest,
 	o: WalkplayHidOptions,
 	held = 0
 ): HidFrame[] {
+	if (stored && (stored.sampleRate !== DESIGN_RATE || stored.bands.length !== filters.length)) {
+		throw new BridgeError(
+			'invalid-request',
+			`Walkplay: coefficients go out one per band, designed for ${DESIGN_RATE} Hz`
+		);
+	}
 	const slotByte = field(slot ?? o.defaultSlot ?? 101, 1, U8, 'slot');
 	const inBands = o.preampWithBands ? 0 : (preamp ?? held);
-	const bands = filters.map((f, i) => encodeWalkplayBand(i, f, slotByte, inBands));
+	const bands = filters.map((f, i) =>
+		encodeWalkplayBand(i, f, slotByte, inBands, stored?.bands[i])
+	);
 	const pre =
 		preamp === undefined
 			? []
@@ -223,7 +234,8 @@ function writeFrames(
 		: o.micGainDone
 			? [...bands, APPLY, SAVE, ...pre, ...(pre.length ? [[WRITE, DAC_DONE]] : [])]
 			: [...pre, ...bands, APPLY, SAVE];
-	return ordered.map((d) => hidFrame(REPORT_ID, d));
+	const kept = save === false ? ordered.filter((d) => d !== SAVE) : ordered;
+	return kept.map((d) => hidFrame(REPORT_ID, d));
 }
 
 export const walkplayHidCodec: Codec<WalkplayHidOptions, HidFrame> = {
@@ -408,6 +420,9 @@ export const walkplayHid: HidHandler<WalkplayHidOptions> = {
 		readsPreamp: true,
 		readsSlot: false,
 		writesSlot: true,
+		// A Protocol Micro plays a write once it is applied, without the save (2026-12-24).
+		writesUnsaved: true,
+		writesCoefficients: true,
 		needsBandCount: true
 		// Walkplay's app (peq.szwalkplay.com) and NICEHCK's have no EQ switch. devicePEQ's off,
 		// [1,1,0,…], is their Save, and left the EQ on on a NICEHCK PureAural and a CrinEar

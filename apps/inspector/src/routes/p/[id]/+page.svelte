@@ -83,9 +83,6 @@
 				</p>
 			{/if}
 			<div class="flex flex-wrap gap-3 pt-1 text-sm">
-				<a href="{resolve('/playground')}?profile={encodeURIComponent(p.id)}">
-					Try in the playground
-				</a>
 				<a href={resolve('/edit/[[id]]', { id: p.id })}>Edit this profile</a>
 				<a href="{resolve('/edit/[[id]]', {})}?copy={encodeURIComponent(p.id)}">
 					New profile from this one

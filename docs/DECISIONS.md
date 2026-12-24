@@ -223,11 +223,23 @@ Held by: judgment.
 A read-back is `community` evidence: it shows what a device holds, not its limits.
 Held by: `apps/inspector/src/lib/editor.test.ts`; the rest by judgment.
 
-### D40. The inspector never writes to a device
-Held by: `apps/inspector/src/lib/no-writes.test.ts`.
+### D40. The inspector writes to a device only in the device test (amended 2026-12-24)
+Until then it never wrote. Everything else opens devices for reading only.
+Held by: `apps/inspector/src/lib/writes.test.ts`.
 
 ### D41. Guided reads
 Held by: `apps/inspector/src/lib/guided/guided.test.ts`.
+
+### D58. The device test (2026-12-24)
+One button answers whether a profile and its handler are right for a device. The test keeps the
+user's EQ before the first write, sends EQs made from the profile, reads each back, and puts the
+user's EQ back whatever happened, reading it to be sure. It saves nothing where the protocol allows
+that, and doesn't start where it couldn't put the EQ back. With a cable from the device's output to
+an input it also plays a sweep and compares what it hears with what it sent. Its result is in plain
+words; numbers and curves are under "Details". The file is cited as `measurement` if it listened,
+else as `community`, and what it finds goes in `meta.notes`, never into a correction (D39).
+Held by: `apps/inspector/src/lib/device-test/device-test.test.ts`,
+`apps/inspector/src/lib/listen/listen.test.ts`; the wording by judgment.
 
 ## Archived
 

@@ -87,7 +87,8 @@ device, and whether an old handle went or was reused, for telling these cases ap
 `readsSlot`, `writesPreamp`, `writesSlot`, `needsBandCount`, the filter `types` it has wire codes
 for, the `wire` grid it can carry, preset `slots`, `disconnectOnSave`, `experimental`,
 `readsCurrentSlot`, `canEnable`, `readsFirmware`, `readsEnabled`, `listsSlots`, `editsSlots`,
-`perChannel` and the device `controls` it drives). They are the device's word: where one says no,
+`perChannel`, `writesTo`, `writesUnsaved`, `writesCoefficients` and the device `controls` it
+drives). They are the device's word: where one says no,
 the device answers for the handler without asking it (`currentSlot()` and `eqEnabled()` give
 null, `setEnabled()` and the preset edits are `unsupported`). A handler states one only where it
 depends on its options; otherwise `readsCurrentSlot`, `canEnable`, `readsEnabled` and
@@ -107,7 +108,18 @@ the preamp as `manual` over its wire grid or `unknown`), for an app that drives 
 a profile on a guessed protocol, or a profile being started. The caller fills the null fields
 with placeholders of its own.
 
-A program that must never write (the inspector, D40) opens a device with
+A push is saved where the vendor's app would save it. With `save: false` (where `writesUnsaved`
+says the protocol can: Walkplay, FiiO over USB and Qudelix) the device plays the EQ and keeps
+nothing: it is gone after a restart (seen on a CrinEar Protocol Micro; the others just leave out the
+save their vendor's app sends). `writesTo` names the preset a push selects and writes whichever
+one was playing (Moondrop's custom slot). Where a pull gives the `coefficients` stored beside the
+bands and `writesCoefficients` says so, a push takes them back, one biquad per band, in place of
+the ones the handler designs from `filters`: that puts an EQ back byte for byte, even one whose
+coefficients the vendor's app didn't make to match its fields. A push with either where the
+protocol can't is refused.
+
+A program that must never write, or a part of one (the inspector outside its device test, D40),
+opens a device with
 `openReader(transport, protocol, options)` in place of `openDevice`: the same device with `pull`,
 `currentSlot`, `eqEnabled`, `slots`, `bandCount`, `firmware`, `readControls`, `eq` and `close`
 only, on every view.
@@ -180,7 +192,7 @@ Editing is opt-in per handler (`editsSlots`, which can also depend on the option
 three calls are `unsupported`. A new preset is empty, and may become the active one at once, so ask
 `currentSlot()` after a create or a delete. A push to a preset the device doesn't hold is still
 refused (`invalid-request`): create it first. Like controls, these are never called by `pull` or
-`push`, and the inspector doesn't call them (D40).
+`push`, and the inspector doesn't call them.
 
 ## Other EQs
 

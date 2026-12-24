@@ -68,6 +68,7 @@ import {
 import { protocolFor } from './data.ts';
 import { FakeDs3 } from './fake-ds3.ts';
 import { FakeTopping, NO_CONFIG, toppingConfig } from './fake-topping.ts';
+import type { Biquad } from '../src/handler.ts';
 import { FakeWalkplay } from './fake-walkplay.ts';
 import { noSleep } from './replay.ts';
 
@@ -201,6 +202,11 @@ describe('device session', () => {
 		expect(result.reconnect).toBe(true);
 		// Band, save: no preamp write when none was given, and FiiO Control never writes the count.
 		expect(sent.map((d) => d[4])).toEqual([0x15, 0x19]);
+		// Without the save the device stays.
+		sent.length = 0;
+		const unsaved = await device.push({ filters: [pk(100, 1)], slot: 3, save: false });
+		expect(unsaved.reconnect).toBe(false);
+		expect(sent.map((d) => d[4])).toEqual([0x15]);
 	});
 
 	test('FiiO filter types, as FiiO Control codes them', async () => {
@@ -315,6 +321,28 @@ describe('device session', () => {
 			code: 'invalid-request'
 		});
 		await expect(device.push({ filters: [pk(100, 1)], slot: 1 })).rejects.toMatchObject({
+			code: 'invalid-request'
+		});
+		expect(sent).toEqual([]);
+	});
+
+	test('a write that can only be saved, or carries no coefficients, says so', async () => {
+		const sent: number[][] = [];
+		const t: HidTransport = {
+			...silentHid(),
+			vendorId: 0x35d8,
+			productName: 'Moondrop ECHO-B',
+			sendReport: async (_id, d) => void sent.push([...d])
+		};
+		const device = open(t, 'moondrop-echo-b');
+		expect(device.capabilities.writesUnsaved).toBeFalsy();
+		expect(device.capabilities.writesCoefficients).toBeFalsy();
+		const filters = [pk(100, 1)];
+		const coefficients = { sampleRate: 96000, bands: [[1, 0, 0, 0, 0] as Biquad] };
+		await expect(device.push({ filters, save: false })).rejects.toMatchObject({
+			code: 'invalid-request'
+		});
+		await expect(device.push({ filters, coefficients })).rejects.toMatchObject({
 			code: 'invalid-request'
 		});
 		expect(sent).toEqual([]);
@@ -952,6 +980,12 @@ describe('FiiO USB serial', () => {
 			[0xaa, 0x0a, 0, 0, 0x19, 1, 160, 0, 0xee]
 		]);
 	});
+
+	test('a push that isn’t to be saved leaves the save out', async () => {
+		const t = new ScriptedStream((d) => [[...fiioSerialFrame(false, d[4]!, [0])]]);
+		await open(t, 'fiio-audio-dsp').push({ filters: [pk(100, 1)], slot: 160, save: false });
+		expect(t.sent.map((d) => d[4])).toEqual([0x15]);
+	});
 });
 
 describe('FiiO F1 10 (EH11, EH13)', () => {
@@ -1347,6 +1381,49 @@ describe("Walkplay writes as the vendors' apps send them", () => {
 		]);
 	});
 
+	test('plays an EQ without saving it', async () => {
+		const t = new FakeWalkplay();
+		await open(t, 'crinear-protocol-micro', 8).push({ filters: [pk(200, 1)], save: false });
+		expect(t.bands.get(0)!.slice(0, 3)).toEqual([200, 1, 1]);
+		expect(t.sent).toContainEqual([0x01, 0x0a]);
+		expect(t.sent).not.toContainEqual([0x01, 0x01]);
+	});
+
+	test('puts back the coefficients of a pull byte for byte, whatever the fields say', async () => {
+		const t = new FakeWalkplay();
+		// A low shelf's fields over the coefficients of another, as Walkplay's app writes them.
+		const stored = Uint8Array.from({ length: 20 }, (_, i) => (i % 4 === 3 ? 0x3f : 17 * i));
+		t.bands.set(0, [200, 4, 6, 1, 0]);
+		t.coefficients.set(0, stored);
+		const device = open(t, 'crinear-protocol-micro', 2);
+		const held = await device.pull();
+		await device.push({ filters: [pk(1000, -3), pk(2000, 3)], preamp: -6 });
+		expect(t.coefficients.get(0)).not.toEqual(stored);
+		const { filters, preamp, coefficients } = held;
+		await device.push({
+			filters: filters.map((f) => f!),
+			preamp: preamp!,
+			coefficients: coefficients!
+		});
+		expect(t.coefficients.get(0)).toEqual(stored);
+		expect(await device.pull()).toEqual(held);
+	});
+
+	test('refuses coefficients for another rate or band count', async () => {
+		const t = new FakeWalkplay();
+		const device = open(t, 'crinear-protocol-micro', 8);
+		const flat: Biquad = [1, 0, 0, 0, 0];
+		for (const coefficients of [
+			{ sampleRate: 48000, bands: [flat] },
+			{ sampleRate: 96000, bands: [flat, flat] }
+		]) {
+			await expect(device.push({ filters: [pk(200, 1)], coefficients })).rejects.toMatchObject({
+				code: 'invalid-request'
+			});
+		}
+		expect(t.sent.filter(([op]) => op === 0x01)).toEqual([]);
+	});
+
 	test('waits a second before the save, as the app does, and not between the bands', async () => {
 		const sleeps: number[] = [];
 		const ctx = hidContext(new FakeWalkplay(), {}, sleeps);
@@ -1493,6 +1570,14 @@ describe("Moondrop USB HID as Moondrop's web app drives it", () => {
 	};
 	const lpq: Filter = { type: 'LPQ', freq: 8000, gain: 0, q: 0.7 };
 	const two = { filters: [pk(100, -3, 0.7), lpq] };
+
+	test('says which slot a push selects', () => {
+		const writesTo = (options: MoondropUsbHidOptions) =>
+			moondropUsbHid.capabilities(scriptedHid().t, options, undefined).writesTo;
+		expect(writesTo({})).toBe(7);
+		expect(writesTo({ customSlot: 4 })).toBe(4);
+		expect(writesTo({ selectSlot: false })).toBeUndefined();
+	});
 
 	test('a push selects the slot, writes the bands, applies once, sets the pre-gain and saves', async () => {
 		const { sent, sleeps } = await run({}, { ...two, preamp: -2 });

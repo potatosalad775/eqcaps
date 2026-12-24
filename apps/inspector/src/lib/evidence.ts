@@ -6,6 +6,8 @@ import type { Filter, Source } from '@potatosalad775/eqcaps-core';
 import type { DeviceIdentity, PullResult } from '@potatosalad775/eqcaps-device-bridge';
 import type { GuidedConstraints } from './guided/constraints.ts';
 import type { Change, Conclusion, StepAsk, StepField } from './guided/types.ts';
+import type { Match, Outcome } from './listen/judge.ts';
+import type { Level } from './listen/session.ts';
 
 /** A read-back: the EQ the device holds, as its protocol reports it. No push. */
 export interface ReadExperiment {
@@ -46,6 +48,25 @@ export interface GuidedExperiment {
 	done?: true;
 }
 
+/** An EQ a device test sent (D58), what the device held then, and what was heard of it. */
+export interface TestExperiment {
+	id: string;
+	/** What was written; left out for the probe, whose coefficients were another EQ's. */
+	sent?: { filters: Filter[]; preamp?: number };
+	readBack: ReadExperiment['readBack'];
+	/** What came back other than it was sent. */
+	differences?: string[];
+	/** The flat EQ the others are heard against: its level, and how far above the noise, dB. */
+	level?: Level;
+	snr?: number[];
+	/** What was heard against the flat EQ, dB; null where the noise covers it. */
+	curve?: (number | null)[];
+	outcome?: Outcome;
+	verdict?: string;
+	/** What the device holds as explanations, best first. */
+	matches?: Omit<Match, 'curve'>[];
+}
+
 export interface EvidenceReport {
 	evidenceVersion: 1;
 	tool: { name: 'eqcaps inspector'; commit: string; userAgent?: string };
@@ -65,7 +86,9 @@ export interface EvidenceReport {
 	date: string;
 	/** Guided reads: the vendor app the user set values in, as they described it. */
 	vendorApp?: { name: string; version?: string; platform: 'web' | 'phone' | 'desktop' };
-	experiments: (ReadExperiment | GuidedExperiment)[];
+	experiments: (ReadExperiment | GuidedExperiment | TestExperiment)[];
+	/** Device tests that listened: the audio path, and the frequencies of every curve. */
+	listening?: { input: string; sampleRate: number; grid: number[] };
 	/** Guided reads: the constraints the steps established (no `meta`: the profile cites this file). */
 	constraints?: GuidedConstraints;
 	/** Guided reads: what the steps didn't settle or disagreed on, and what was never checked. */
@@ -136,15 +159,16 @@ export interface StringField {
 }
 
 /** Fields whose text comes from the device or the browser rather than from the app. */
-const PERSONAL = /^\/(device\/(productName|bluetoothName|firmware)|tool\/userAgent)$/;
+const PERSONAL =
+	/^\/(device\/(productName|bluetoothName|firmware)|tool\/userAgent|listening\/input)$/;
 
 /**
  * Parts of the file the app wrote itself, from codes and numbers: read-backs, a guided read's
- * instructions, changes, conclusions and derived constraints. Their strings aren't listed for
- * review.
+ * instructions, changes, conclusions and derived constraints, a device test's EQs and verdicts.
+ * Their strings aren't listed for review.
  */
 const GENERATED =
-	/^\/(experiments\/\d+\/(readBack|instruction|field|ask|changed|conclusion|problem)|constraints|notes|notChecked|caveats)(\/|$)/;
+	/^\/(experiments\/\d+\/(readBack|sent|differences|instruction|field|ask|changed|conclusion|problem|outcome|verdict|matches)|constraints|notes|notChecked|caveats)(\/|$)/;
 
 /** Every string in `value`, so the export screen can show each one and let the user redact it. */
 export function stringFields(value: unknown, pointer = ''): StringField[] {
@@ -239,6 +263,11 @@ export function readSource(ref: string, date: string, by?: string, firmware?: st
  */
 export function guidedSource(ref: string, date: string, by?: string, firmware?: string): Source {
 	return { ...readSource(ref, date, by, firmware), kind: 'vendor-app' };
+}
+
+/** The source a profile cites a device test that listened with: a `measurement` (SPEC §10, D58). */
+export function heardSource(ref: string, date: string, by?: string, firmware?: string): Source {
+	return { ...readSource(ref, date, by, firmware), kind: 'measurement' };
 }
 
 /** YYYY-MM-DD in the user's time zone. */

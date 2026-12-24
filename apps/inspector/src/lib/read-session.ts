@@ -3,7 +3,7 @@
 // read. The connect route shows `state` and calls the methods; nothing here touches the page or a
 // browser chooser, so a test drives it with a fake device and an index of its own.
 //
-// The inspector never writes to a device (D40): the session opens one for reading only.
+// The session opens a device for reading only; the device test alone writes (D40).
 
 import { eqProfile, type Filter, type IndexEntry, type Profile } from '@potatosalad775/eqcaps-core';
 import type { DeviceMatch, MatchResult } from '@potatosalad775/eqcaps-client';

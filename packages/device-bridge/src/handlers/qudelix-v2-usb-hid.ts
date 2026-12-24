@@ -215,8 +215,8 @@ export const qudelixV2UsbHidCodec: Codec<QudelixV2UsbHidCodecOptions, HidFrame> 
 			});
 			set(base + BAND, bytes);
 		}
-		const { slot } = request;
-		if (slot !== undefined) {
+		const { slot, save } = request;
+		if (slot !== undefined && save !== false) {
 			const n = customOf(group, slot);
 			set(base + NAME, [group.id, n, 0, 0]);
 			messages.push([ACTION, elementBytes(SAVE, [group.id, n, 0, 0])]);
@@ -432,6 +432,7 @@ export const qudelixV2UsbHid: HidHandler = {
 		readsPreamp: true,
 		readsSlot: false,
 		writesSlot: true,
+		writesUnsaved: true,
 		needsBandCount: false,
 		// The speaker EQ's left and right, as the app's channel selector writes them.
 		perChannel: eq === 'spk'

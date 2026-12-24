@@ -31,13 +31,13 @@ export function fiioSerialFrame(get: boolean, cmd: number, data: number[] = []):
 export const fiioUsbSerialCodec: Codec<FiioUsbSerialOptions, Uint8Array> = {
 	types: FIIO_TYPES.types,
 	wire: () => FIIO_WIRE,
-	encode({ filters, preamp, slot }, o) {
+	encode({ filters, preamp, slot, save }, o) {
 		const frames: Uint8Array[] = [];
 		if (preamp !== undefined) {
 			frames.push(fiioSerialFrame(false, PREAMP, be16(field(preamp, 10, I16, 'preamp') & 0xffff)));
 		}
 		filters.forEach((f, i) => frames.push(fiioSerialFrame(false, BAND, [i, ...encodeFiioBand(f)])));
-		if (slot !== undefined) {
+		if (slot !== undefined && save !== false) {
 			frames.push(fiioSerialFrame(false, o.saveCommand ?? SAVE, [field(slot, 1, U8, 'slot')]));
 		}
 		return frames;
@@ -100,6 +100,7 @@ export const fiioUsbSerial: StreamHandler<FiioUsbSerialOptions> = {
 		readsPreamp: true,
 		readsSlot: false,
 		writesSlot: true,
+		writesUnsaved: true,
 		needsBandCount: false
 	}),
 

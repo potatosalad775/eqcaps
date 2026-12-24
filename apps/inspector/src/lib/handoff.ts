@@ -10,7 +10,7 @@ import {
 	type Protocol
 } from '@potatosalad775/eqcaps-device-bridge';
 import { blankProfile } from './editor.ts';
-import { guidedSource, readSource } from './evidence.ts';
+import { guidedSource, heardSource, readSource } from './evidence.ts';
 import type { GuidedConstraints } from './guided/constraints.ts';
 
 export interface Handoff {
@@ -37,6 +37,11 @@ export interface Handoff {
 	 * notes.
 	 */
 	guided?: { constraints: GuidedConstraints; notes: string[]; vendorApp: string };
+	/**
+	 * A device test (D58): what it found goes in the notes. The file is cited as a `measurement`
+	 * where the test listened to the device, and as a read-back otherwise.
+	 */
+	tested?: { heard: boolean; notes: string[] };
 	/**
 	 * The protocol that drove the device, and the commit of the bridge's code: a new profile
 	 * starts from what the protocol's wire can carry (`handler-code`).
@@ -65,17 +70,22 @@ export function loadHandoff(): Handoff | null {
 
 /**
  * `data` citing the handoff's evidence, once: a read-back as `community`, a guided read as
- * `vendor-app` (SPEC §10, D41). A guided read's constraints replace the file's (they override
- * what it extends).
+ * `vendor-app` (SPEC §10, D41), a device test that listened as `measurement` (D58). A guided read's
+ * constraints replace the file's (they override what it extends).
  */
 export function citeEvidence(data: AuthoringProfile, handoff: Handoff, by?: string) {
 	const sources = data.meta?.sources ?? [];
 	if (sources.some((s) => s.ref === handoff.evidence.path)) return data;
-	const cite = handoff.guided ? guidedSource : readSource;
+	const cite = handoff.guided ? guidedSource : handoff.tested?.heard ? heardSource : readSource;
 	const source = cite(handoff.evidence.path, handoff.date, by, handoff.firmware);
 	const cited = { ...data, meta: { ...data.meta!, sources: [...sources, source] } };
-	return handoff.guided ? withGuided(cited, handoff.guided, handoff.date) : cited;
+	if (handoff.guided) return withGuided(cited, handoff.guided, handoff.date);
+	if (!handoff.tested) return cited;
+	const line = `Device test with the eqcaps inspector on ${handoff.date}: ${handoff.tested.notes.join(' ')}`;
+	return { ...cited, meta: { ...cited.meta, notes: noted(cited.meta.notes, line) } };
 }
+
+const noted = (notes: string | undefined, line: string) => (notes ? `${notes}\n${line}` : line);
 
 /** `data` with a guided read's constraints, and its notes appended to `meta.notes`. */
 export function withGuided(
@@ -88,8 +98,7 @@ export function withGuided(
 	if (bands) out.bands = bands;
 	else delete out.bands;
 	const line = `Guided read with the eqcaps inspector on ${date}: the values were set in ${guided.vendorApp} and read back from the device.${guided.notes.length ? ` ${guided.notes.join(' ')}` : ''}`;
-	const notes = data.meta?.notes ? `${data.meta.notes}\n${line}` : line;
-	return { ...out, meta: { ...out.meta!, notes } };
+	return { ...out, meta: { ...out.meta!, notes: noted(data.meta?.notes, line) } };
 }
 
 /**

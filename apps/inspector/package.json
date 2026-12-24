@@ -2,7 +2,7 @@
 	"name": "@potatosalad775/eqcaps-inspector",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Browse eqcaps profiles, try the engine on your own filters, and check a connected device against the database.",
+	"description": "Browse eqcaps profiles, edit them, and test a connected device against the database.",
 	"license": "MIT",
 	"type": "module",
 	"scripts": {

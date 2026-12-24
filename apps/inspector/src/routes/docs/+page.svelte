@@ -118,11 +118,11 @@ await device.push(write);                         // exactly what you give it: p
 	</section>
 
 	<section class="space-y-2">
-		<h2 class="text-lg font-semibold">Try it here</h2>
+		<h2 class="text-lg font-semibold">Try it</h2>
 		<p class="text-sm">
-			The <a href={resolve('/playground')}>playground</a> runs the engine on your own filters
-			against any profile. <a href={resolve('/connect')}>Connect</a> reads a device's EQ through the
-			bridge and checks it against its profile. Found something wrong? The
+			<a href="https://unipeq.com">uniPEQ</a> is an EQ app built on eqcaps: it fits your own filters
+			to a device and writes them. <a href={resolve('/connect')}>Connect</a> tests whether eqcaps
+			works with a device of yours. Found something wrong? The
 			<a href={resolve('/edit/[[id]]', {})}>editor</a> turns a fix into a pull request.
 		</p>
 	</section>

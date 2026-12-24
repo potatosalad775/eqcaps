@@ -85,9 +85,10 @@ Most profiles were seeded from existing open-source tools and are still marked `
 one against a real device is the most useful thing you can do:
 
 1. Open the [inspector](https://potatosalad775.github.io/eqcaps/), connect your device (Chrome or
-   Edge), and see how it compares with its profile.
-2. Run a **guided read**: you change the EQ in the vendor's own app, and the inspector records
-   what it allows. The inspector only reads; it never writes to your device.
+   Edge) and press **Test this device**. It sends some EQs, checks what the device made of them, and
+   puts your own EQ back.
+2. Find out what the vendor's app allows: you change the EQ in the app, step by step, and the
+   inspector reads the device after each step.
 3. Edit the profile and submit it. The inspector opens the pull request on GitHub for you.
 
 Or write the JSON by hand. [CONTRIBUTING.md](CONTRIBUTING.md) covers both, plus development

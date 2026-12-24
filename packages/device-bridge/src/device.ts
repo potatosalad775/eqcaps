@@ -336,8 +336,18 @@ export function openDevice(
 							`${handler.id}: the write drives both channels alike; it carries no right channel`
 						);
 					}
+					if (request.save === false && !capabilities.writesUnsaved) {
+						throw new BridgeError('invalid-request', `${handler.id}: a write is always saved`);
+					}
+					if (request.coefficients && !capabilities.writesCoefficients) {
+						throw new BridgeError(
+							'invalid-request',
+							`${handler.id}: the write carries no coefficients of the caller's`
+						);
+					}
 					const result = await handler.push(target, request);
-					return { reconnect: result.reconnect || capabilities.disconnectOnSave };
+					const saved = request.save !== false;
+					return { reconnect: result.reconnect || (saved && capabilities.disconnectOnSave) };
 				});
 			},
 
@@ -477,7 +487,7 @@ export function openDevice(
 }
 
 /**
- * The reading side of a connected device (D40): what `BridgeDevice` has that sends no write.
+ * The reading side of a connected device: what `BridgeDevice` has that sends no write.
  * `pull` and the other reads do send their requests; nothing here changes what the device holds.
  */
 export type DeviceReader = Pick<
@@ -500,8 +510,9 @@ export type DeviceReader = Pick<
 };
 
 /**
- * `openDevice` for a program that must never write (the inspector, D40): the object it gives has
- * no `push`, `setEnabled`, `writeControl` or preset editing, on any view.
+ * `openDevice` for a program, or a part of one, that must never write (the inspector outside its
+ * device test, D40): the object it gives has no `push`, `setEnabled`, `writeControl` or preset
+ * editing, on any view.
  */
 export function openReader(
 	transport: Transport,
