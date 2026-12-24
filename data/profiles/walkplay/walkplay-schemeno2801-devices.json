@@ -3,14 +3,14 @@
 	"extends": "walkplay-mt2000",
 	"id": "walkplay-schemeno2801-devices",
 	"device": { "brand": "Walkplay", "model": "SchemeNo2801 devices", "group": true },
-	"match": { "usb": [{ "vendorId": "0x3302", "productId": ["0x2a02", "0x2a04"] }] },
+	"match": { "usb": [{ "vendorId": "0x3302", "productId": ["0x2a04", "0x2a06"] }] },
 	"meta": {
 		"status": "draft",
 		"sources": [
 			{
 				"kind": "vendor-app",
 				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
-				"date": "2026-12-20"
+				"date": "2026-12-24"
 			},
 			{
 				"kind": "vendor-app",

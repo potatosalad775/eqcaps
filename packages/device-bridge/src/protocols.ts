@@ -516,7 +516,11 @@ const HID_VENDORS: readonly { vendorIds: readonly number[]; protocol: Protocol }
 			0x0104, 0x011b, 0x011d, 0x0661, 0x0663, 0x0666, 0x0762, 0x0909, 0x0d8c, 0x2fc6, 0x3302,
 			0x34be, 0x35d8, 0x36a7, 0x373b, 0x60c1, 0x60e1, 0xb445, 0xb44d
 		],
-		protocol: { handler: 'walkplay-hid', presets: presets([101, 'Custom']) }
+		protocol: {
+			handler: 'walkplay-hid',
+			options: { defaultSlot: 0 },
+			presets: presets([0, 'Custom'])
+		}
 	},
 	{
 		vendorIds: [0x31b2],

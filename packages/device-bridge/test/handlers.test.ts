@@ -41,7 +41,11 @@ import {
 	walkplayCb1100auHid
 } from '../src/handlers/walkplay-cb1100au-hid.ts';
 import { walkplayCx31993Codec, walkplayCx31993Hid } from '../src/handlers/walkplay-cx31993-hid.ts';
-import { encodeWalkplayControl, walkplayHidCodec } from '../src/handlers/walkplay-hid.ts';
+import {
+	encodeWalkplayControl,
+	walkplayHid,
+	walkplayHidCodec
+} from '../src/handlers/walkplay-hid.ts';
 import {
 	crc16Arc,
 	walkplayMt2000Codec,
@@ -1290,19 +1294,58 @@ describe('Walkplay controls and firmware (NICEHCK PureAural)', () => {
 
 describe("Walkplay writes as the vendors' apps send them", () => {
 	const hex = (d: ArrayLike<number>) => Buffer.from(Array.from(d)).toString('hex');
-	const tail = (options: Parameters<typeof walkplayHidCodec.encode>[1]) =>
+	/** The frames of a one-band push, the band's as "band <pre-gain> <slot>". */
+	const written = (options: Parameters<typeof walkplayHidCodec.encode>[1], preamp?: number) =>
 		walkplayHidCodec
-			.encode({ filters: [pk(100, 1)], preamp: -2 }, options)
-			.slice(1)
-			.map((f) => hex(f.data));
+			.encode({ filters: [pk(100, 1)], ...(preamp === undefined ? {} : { preamp }) }, options)
+			.map(({ data: d }) => (d[1] === 0x09 ? `band ${hex(d.subarray(34, 35))} ${d[35]}` : hex(d)));
+	const optionsOf = (id: string) =>
+		(protocol(id).options ?? {}) as Parameters<typeof walkplayHidCodec.encode>[1];
 
-	test("ends as NICEHCK's app does: apply, save, pre-gain, [1,0x04]", () => {
-		// test/recordings/2026-10-28-nicehck-pureaural.json, after the band frames.
-		expect(tail({})).toEqual(['010a040000ffff', '010100', '01030200fe', '0104']);
+	test("a Protocol Micro gets Walkplay's: pre-gain, bands with it, apply, save", () => {
+		const micro = optionsOf('crinear-protocol-micro');
+		expect(written(micro, -2)).toEqual(['01030200fe', 'band fe 0', '010a040000ffff', '010100']);
+		expect(written(micro)).toEqual(['band 00 0', '010a040000ffff', '010100']);
 	});
 
-	test("sends the pre-gain with the bands, as Tanchjim's app does", () => {
-		expect(tail({ preampWithBands: true })).toEqual(['01030200fe', '010a040000ffff', '010100']);
+	test("a PureAural gets NICEHCK's: bands, apply, save, pre-gain, [1,0x04]", () => {
+		// test/recordings/2026-10-28-nicehck-pureaural.json, but for the preset.
+		expect(written(optionsOf('nicehck-pureaural'), -2)).toEqual([
+			'band fe 101',
+			'010a040000ffff',
+			'010100',
+			'01030200fe',
+			'0104'
+		]);
+	});
+
+	test("a Space II gets Tanchjim's: bands without the pre-gain, pre-gain, apply, save", () => {
+		expect(written(optionsOf('tanchjim-space-ii'), -2)).toEqual([
+			'band 00 101',
+			'01030200fe',
+			'010a040000ffff',
+			'010100'
+		]);
+	});
+
+	test('waits a second before the save, as the app does, and not between the bands', async () => {
+		const sleeps: number[] = [];
+		const ctx = hidContext(new FakeWalkplay(), {}, sleeps);
+		await walkplayHid.push(ctx, { filters: [pk(200, 1), pk(300, 2)] });
+		expect(sleeps).toEqual([1000, 50]);
+	});
+
+	test('a push without a pre-gain puts the one the device has in the bands', async () => {
+		const t = new FakeWalkplay();
+		const bands: number[] = [];
+		const send = t.sendReport.bind(t);
+		t.sendReport = async (id, d) => {
+			if (d[0] === 0x01 && d[1] === 0x09) bands.push((d[34]! << 24) >> 24);
+			return send(id, d);
+		};
+		await open(t, 'crinear-protocol-micro', 8).push({ filters: [pk(200, 1)] });
+		expect(bands).toEqual([-2]);
+		expect(t.preamp).toBe(-2);
 	});
 
 	test("never sends devicePEQ's [1,5,…] or [1,0x17,…], Walkplay's factory reset", async () => {

@@ -63,7 +63,9 @@ first, then on 2026-11-01 its TTGK EQ and the Space family's DAC screen.
 - **The app computes peaking coefficients for every band**, whatever its type byte says. Either
   the firmware filters by the metadata (and the coefficients don't matter), or the app's shelves
   and passes are peaks. The handler sends each type's own coefficients, the one deliberate
-  difference from the app. Only a recording settles it (Next 2).
+  difference from the app. Only a measurement settles it (Next 2): on the same protocol the CrinEar
+  Protocol Micro filters by the coefficients and the Protocol Max by the metadata
+  ([walkplay.md](walkplay.md)).
 - **Write**: the bands, the pre-gain `[1,3,2,0,dB]` right after them with no `[1,4]`, then
   `[1,0x0A,4,0,0,FF,FF]` and `[1,1,0]`, 400 ms between commands: the same apply and save as
   Walkplay's and NICEHCK's apps. The pre-gain goes only in its own command (byte 34 of each band

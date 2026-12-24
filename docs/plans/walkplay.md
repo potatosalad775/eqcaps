@@ -126,11 +126,33 @@ write checks, not yet its snapshots (Next 4).
     three differences. A low-pass or high-pass goes out at 0 dB whatever its gain, since a pass
     filter has none (SPEC §5.3). A band with no stable form is refused, not left out. The save
     waits a second after the last band, not the first. Nothing is tried on a device.
-- **Writing the EQ** (CB): the band frames, then `[1,0x0A,4,0,0,FF,FF]`, which applies it; saving
-  adds `[1,0x01,0]`, which writes it to flash, a second later. NICEHCK's app writes the same apply
-  and save frames (nicehck.md). A band frame carries the pre-gain in byte 34 and the preset tag in
-  byte 35; the pre-gain command is `[1,3,2,0,dB]`. Coefficients: RBJ, Q2.30,
-  `[b0,b1,b2,−a1,−a2]` at 96 kHz, as the handler's.
+- **Writing the EQ** (CB; compared 2026-12-24 on schemes 11, 13, 15, 16, 18, 20, 21 and 25, the
+  same bytes on all of them): every band frame, then `[1,0x0A,4,0,0,FF,FF]`, which applies it, with
+  no pause between them. Choosing a preset adds `[1,0x01,0]`, which writes it to flash, a second
+  later; an edit is not saved. A band frame carries the pre-gain in byte 34 and the preset's number
+  in byte 35, 0 for a new custom EQ.
+  - **The pre-gain slider** sends `[1,3,2,0,dB]` alone. A preset's own pre-gain goes only in byte
+    34.
+  - **The bridge** sends the pre-gain, the bands, the apply and, a second later, the save, since
+    2026-12-24. It waits for each write to be sent, which the app doesn't: a Protocol Micro lost 2
+    of 120 bands sent all at once, and none of 240 sent one by one.
+  - **One handler for every scheme.** What differs is the brand's app: NICEHCK's and Tanchjim's
+    order and pauses are options (nicehck.md, tanchjim.md).
+  - **Scheme 32** says 0x25 in byte 2 of a band frame, where the others say 0x18, and has 32 bands.
+    The rest is the same. The bridge has no option for it yet.
+- **The coefficients** (CB): RBJ, Q2.30, `[b0,b1,b2,−a1,−a2]` at 96 kHz, compared with the
+  handler's on 2026-12-24 (web app).
+  - **Peaking, low-pass and high-pass** are true sections, and the handler's match bit for bit.
+    Until then it sent peaks for the passes, which is devicePEQ's form.
+  - **Low shelf: broken in the app.** Every one goes out with the slope 0.8. The Q the user sets is
+    stored and moves the app's graph, but not the coefficients. The handler uses the Q
+    (alpha = sin/2Q, the form that fits the graph). Until then it took Q for the slope, which is
+    devicePEQ's form and gave zeros for a steep shelf.
+  - **High shelf: broken in the app** (scheme 16). It takes 0.85 of the gain, and Q as the slope,
+    held to 0.5–5. It scales by 2^27, where every other type has 2^30, and clips at ±(2^27 − 1).
+    A cut is the boost of the same size with b0, b1 and b2 negated. That accounts for 27 of 27
+    bands. Q2.30 can't hold most boosted high shelves (+3 dB at Q 0.7 passes ±2 at 6 kHz and
+    below), so the handler's wrap there. The app doesn't offer the type on schemes 11, 13 and 20.
 - **`[1,0x05,n]` and `[1,0x17,0]` appear only in the factory reset** (`[1,5,1]`…`[1,5,4]` after
   writing default bands). There is **no EQ on/off command** in the app.
 - **Reads**: firmware `[0x80,0x0C]` (ASCII from byte 3); tag `[0x80,9,0]` (byte 35); pre-gain
@@ -180,6 +202,24 @@ write checks, not yet its snapshots (Next 4).
   - EarAcoustic Audio OSHUN DECO, 2026-10-04: Q 9.8984375 on band 1, which fits the base. Its
     gain, frequency, Q and pre-gain limits were skipped in that read, so they are the base's, not
     checked on the device.
+- **Which half of a band the firmware filters by differs by device:**
+  - **Protocol Micro** (scheme 11, firmware 0.2; loopback, 2026-12-24,
+    `data/evidence/crinear-protocol-micro/2026-12-24-loopback-*.json`): the coefficients alone. The
+    fields are only stored, and a read returns them as sent, so it can't show any of this.
+    - The filters run at 93.75 kHz whether the stream is 48 or 96 kHz (44.1 kHz is not tried), so a
+      band designed for 96 kHz lands 2.34% low.
+    - All-zero coefficients in one band mute the whole output.
+    - A low shelf set in the web app held the same coefficients at Q 0.5 and Q 8.
+    - Pushes by the bridge as it is since that day came out as designed, within 0.02 to 0.13 dB
+      RMS: a low shelf of +10 dB at Q 0.5, 2 and 8 (which peaks about 20 dB up), low-pass,
+      high-pass, and a +6 dB peak with a pre-gain of −5 dB (0.26 dB when repeated, from one stray
+      tone). The pushes left out the save.
+  - **Protocol Max** (scheme 16; devicePEQ's sweeps of 2026-07-25): the fields. devicePEQ's handler
+    sent peaking coefficients for every type until 2026-07-27, and the device still played true low
+    and high shelves, within 0.06 to 0.3 dB, at the frequency asked for. All were at Q 1, which
+    came out as the slope 1; what another Q does there is not measured. So the app's broken shelves
+    do no harm on this device.
+  - No other device is measured.
 - **Mic gain** (2026-10-31), on the Protocol Micro (CB, firmware 0.2;
   `test/recordings/2026-10-31-crinear-protocol-micro*.json`, then every whole and half dB from −15
   to +15 written and read back). The field is s16 ×256 dB, as NICEHCK's app writes it; the device
@@ -195,8 +235,6 @@ write checks, not yet its snapshots (Next 4).
 
 ## Differences and open disagreements
 
-- **Pre-gain in band frames.** The app writes the pre-gain into byte 34 of every band; the handler
-  writes 0 there, so a push without `preamp` may reset the pre-gain to 0. Unconfirmed (Next 2).
 - **Balance read length** is 2 in Walkplay's app and 4 in NICEHCK's. The handler sends 4, and
   matches the answer on the channel byte only.
 - **Q and pre-gain limits: Android app against web app** (2026-11-12). The Android app's editor
@@ -271,8 +309,10 @@ the maintainer (D51, D52), and the groups' `match.usb` is generated from it, wit
    control, snapshot. That shows the commit and the controls on the wire, and the scheme number.
    NICEHCK's recordings (nicehck.md) show the apply and save frames, but nothing scheme-specific:
    the chip family a scheme picks, noise reduction, the high-shelf exclusions.
-2. **Pre-gain in byte 34**: write the pre-gain there when given, and decide what a push without one
-   sends (read it first, or refuse).
+2. **What a replug keeps**: whether the save covers the pre-gain, and what a device does with a
+   preset's pre-gain, which the app sends only in byte 34. The Protocol Micro ignores that byte
+   (loopback, 2026-12-24): only `[1,3,…]` changed its level or what it reads back, at once and
+   without `[1,4]`.
 3. **Controls**: add `noiseReduction` (toggle, 0x1B). An app that changes a control may need to
    save it (`[1,1,0]`).
 4. A snapshot checker for `walkplay-peq`.

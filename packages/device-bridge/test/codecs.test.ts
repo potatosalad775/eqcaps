@@ -320,17 +320,75 @@ describe('Moondrop coefficients', () => {
 		expect(hpq).not.toEqual(coefficients('PK'));
 	});
 
-	test('shelves and peaking keep the forms Walkplay uses', () => {
+	test('shelves take Q as the slope, and wrap where Q2.30 ends', () => {
 		const at = (type: Filter['type']) => biquadQ30(type, 1000, 6, 0.7, 96000);
 		for (const type of ['PK', 'LSC', 'HSC'] as const) {
 			// As the frame carries them: a shelf's b1 can pass the Q2.30 range, and wraps.
 			expect(coefficients(type)).toEqual(at(type).map((c) => (c | 0) / 2 ** 30));
 		}
 	});
+});
 
-	test('Walkplay and Conexant keep peaking coefficients for LPQ and HPQ', () => {
-		for (const type of ['LPQ', 'HPQ'] as const) {
-			expect(biquadQ30(type, 1000, 6, 0.7, 96000)).toEqual(biquadQ30('PK', 1000, 6, 0.7, 96000));
+describe('Walkplay coefficients', () => {
+	/** Bytes 7–26 of the band frames Walkplay's web app wrote for a SchemeNo11 device, 2026-12-24. */
+	const APP: [Filter['type'], number, number, number, string][] = [
+		['PK', 1000, 8, 10, '7e3f5140f7259180019a633f09da6e7f81264bc0'],
+		['LSC', 200, 0.5, 6, '462e3b40257c1f81ee43a93ed87ee17ec9881cc1'],
+		['LPQ', 1000, 0.7, 0, 'c3c1100085832100c3c11000dc7c067a197cb6c5'],
+		['HPQ', 100, 0.7, 0, '5996b33f4ed398805996b33f47d3667fe47998c0'],
+		['PK', 4000, 0.1, 10, '97e0497a024070b89c1fcccffebf8f47cdffe9f5'],
+		['LSC', 105, 0.7, -6, '8ffbe03fc14bd48004444b3fe96e2b7f187bd3c0'],
+		['LPQ', 8000, 2, 6, 'c092cf037f259f07c092cf0373d188628ee338ce'],
+		['HPQ', 30, 5, -6, '92c4fc3fdc76068092c4fc3f0f81f97fc66e06c0'],
+		['PK', 8000, 0.1, 10, '7e85dd904ca2ecd1149856a4b45d132e6fe2cb0a'],
+		['LSC', 200, 0.1, 10, 'e9ae64401ad1038102749c3e6be0fd7e9a8e00c1'],
+		['LPQ', 20, 0.1, 0, 'c901000092030000c901000092e62a7f4a12d5c0'],
+		['HPQ', 20000, 10, 0, 'da256d264cb425b3da256d26d5409a1f6ca9e5c5'],
+		['PK', 16000, 0.1, 10, 'a25119a2214a5eed1c1a2a83dfb5a1124394bc1a'],
+		['LSC', 200, 10, -10, '84ee9b3ff6aec8810ff19c3e2ba2357e8f71c5c1'],
+		['LPQ', 20000, 10, 10, '7005a016e00a402d7005a016d5409a1f6ca9e5c5'],
+		['HPQ', 20, 0.1, -10, '1275953fdc15d5801275953f92e62a7f4a12d5c0'],
+		['PK', 20, 10, -10, '3eb2fe3f68d70380897dfd3f9828fc7f38d003c0'],
+		['LSC', 1000, 1, 3, '9fe19140a71b12865aa0ab399e84f9794c1ecec5'],
+		['LPQ', 500, 1.234, 2.55, '265404004da8080026540400f2f3417e74bbacc1'],
+		['HPQ', 333, 0.333, 0, '0ffbf63de30912840ffbf63d8a31ea7b50450ec4'],
+		['LSC', 60, 3, -3.3, '8250f63f56f16f8077f3993f5902907fb5af6fc0'],
+		['LPQ', 12345, 0.55, 0, '1db0f7053b60ef0b1db0f70565aa5e352595c2f2'],
+		['HPQ', 4321, 3.21, 1, '06a51d3cf5b5c48706a51d3ca58dcb758ff954c5'],
+		['PK', 20, 0.1, 10, '1ae9814056307880b9ed053faacf877f2d2978c0'],
+		['LSC', 19999, 8, 10, '4cd2ba68f10da9023fb5650b638ff325c9157cf4'],
+		['LPQ', 20000, 10, -10, '7005a016e00a402d7005a016d5409a1f6ca9e5c5'],
+		['HPQ', 20, 0.1, 10, '1275953fdc15d5801275953f92e62a7f4a12d5c0'],
+		['PK', 16000, 0.5, -10, '649d77250fb2cde67dfeec0cf14d32191f649b0d'],
+		['LSC', 20000, 0.7, 10, '1962bb682315ab022bca650b0372f225e35a7cf4'],
+		['LPQ', 1000, 1, 10, 'fafb1000f5f72100fafb1000216eae7bf6a10dc4'],
+		['HPQ', 1000, 1, 10, '0b33e83dea992f840b33e83d216eae7bf6a10dc4']
+	];
+	const written = (filter: Filter) => {
+		const [frame] = HANDLERS['walkplay-hid'].codec.encode({ filters: [filter] }, {});
+		return Buffer.from(frame!.data.subarray(7, 27)).toString('hex');
+	};
+
+	/** The Q that gives a shelf the slope 0.8, which the app sends whatever the band's Q. */
+	const slopeQ = (gain: number) => {
+		const A = 10 ** (gain / 40);
+		return 1 / Math.sqrt((A + 1 / A) * (1 / 0.8 - 1) + 2);
+	};
+
+	test.each(APP)('%s %d Hz, Q %d, %d dB are the app’s', (type, freq, q, gain, bytes) => {
+		expect(written({ type, freq, q: type === 'LSC' ? slopeQ(gain) : q, gain })).toBe(bytes);
+	});
+
+	test('a low shelf’s Q reaches its coefficients, unlike in the app', () => {
+		const shelf = (q: number) => written({ type: 'LSC', freq: 200, q, gain: 10 });
+		expect(shelf(8)).not.toBe(shelf(0.5));
+	});
+
+	test('no low shelf goes out as zeros, which mute a Protocol Micro', () => {
+		for (const gain of [-15, 15]) {
+			for (const q of [0.1015625, 3.6, 10]) {
+				expect(written({ type: 'LSC', freq: 200, q, gain })).not.toBe('00'.repeat(20));
+			}
 		}
 	});
 });
