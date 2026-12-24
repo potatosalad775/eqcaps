@@ -1,7 +1,7 @@
-// RBJ-cookbook biquads quantized to Q2.30, as Walkplay, Moondrop and Conexant firmware take them
-// alongside the band's own parameters. Walkplay and Conexant have coefficients for shelves and
-// peaking only; Moondrop's web app also computes true low-pass and high-pass sections, which
-// `passFilters` turns on for it alone.
+// RBJ-cookbook biquads. `biquadQ30` quantizes to Q2.30, as Moondrop and Conexant firmware take them
+// alongside the band's own parameters. Moondrop's web app computes true low-pass and high-pass
+// sections, which `passFilters` turns on; Conexant's handler has devicePEQ as its only source,
+// which sends peaking for both.
 
 import type { FilterType } from '@potatosalad775/eqcaps-core';
 
@@ -9,9 +9,9 @@ const Q30 = 1073741824;
 
 /**
  * [b0, b1, b2, −a1, −a2] normalized by a0 and scaled by 2^30: low and high shelves, and peaking
- * for every other type (these protocols have no other coefficient form). With `passFilters`,
- * LPQ and HPQ are the RBJ low-pass and high-pass (alpha = sin(w0) / 2Q, the gain ignored), as
- * Moondrop's web app computes them.
+ * for every other type. A shelf takes `q` as the shelf slope S. With `passFilters`, LPQ and HPQ are
+ * the RBJ low-pass and high-pass (alpha = sin(w0) / 2Q, the gain ignored), as Moondrop's web app
+ * computes them.
  */
 export function biquadQ30(
 	type: FilterType,

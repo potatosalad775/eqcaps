@@ -275,9 +275,8 @@ function coefficientBounds(filter: Filter) {
 /**
  * Writes: every band and control write the app sent, against the frame the handler sends for the
  * same values. Left out, as known differences: a band frame's length byte (2: the app says 0x21,
- * the handler 0x18, devicePEQ's) and the pre-gain the app also puts in it (34); its coefficients
- * are checked against the band they state (`coefficientBounds`). The commit frames differ too and
- * aren't compared (see the nicehck-walkplay base's notes).
+ * the handler 0x18, as Walkplay's), and its coefficients, which are checked against the band they
+ * state (`coefficientBounds`).
  */
 export async function checkWrites(recording: Recording): Promise<string[]> {
 	const out: string[] = [];
@@ -290,8 +289,8 @@ export async function checkWrites(recording: Recording): Promise<string[]> {
 			if (d[1] === 0x09) {
 				const filter = decodeWalkplayBand(d);
 				if (!filter) continue;
-				ours = encodeWalkplayBand(d[4]!, filter, d[35]!);
-				skip = new Set([2, 34, ...Array.from({ length: 20 }, (_, i) => 7 + i)]);
+				ours = encodeWalkplayBand(d[4]!, filter, d[35]!, (d[34]! << 24) >> 24);
+				skip = new Set([2, ...Array.from({ length: 20 }, (_, i) => 7 + i)]);
 				const app = coefficients(d);
 				const bounds = coefficientBounds(filter);
 				const off = app.findIndex((v, i) => v < bounds[i]![0] || v > bounds[i]![1]);

@@ -94,11 +94,13 @@ const round2 = (x: number) => Math.round(x * 100) / 100;
 /**
  * Walkplay's coefficients were computed from the app's two-decimal values, which the metadata
  * keeps to 1/256: round back to two decimals. Its shelf captures predate upstream's shelf fix and
- * carry peaking coefficients, so for shelves only the metadata is compared.
+ * carry peaking coefficients, so for shelves only the metadata is compared. They were written by
+ * devicePEQ, which leaves the pre-gain byte of a band (34) at 0 where Walkplay's app fills it.
  */
 function comparable(handler: string, frames: HidFrame[]): number[][] {
 	return frames.map(({ data }) => {
 		const d = [...data];
+		if (handler === 'walkplay-hid' && d[1] === 0x09) d[34] = 0;
 		const shelf = d[33] === 1 || d[33] === 3;
 		return handler === 'walkplay-hid' && shelf ? [...d.slice(0, 7), ...d.slice(27)] : d;
 	});

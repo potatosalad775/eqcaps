@@ -1,18 +1,32 @@
-// Walkplay-chipset USB DACs and dongles, every scheme group (devicePEQ walkplayHidHandler.js,
-// 0BSD, at 0617f38).
+// Walkplay's own protocol for USB DACs and dongles ("CB" chips), as its web app
+// (peq.szwalkplay.com) writes it. The app writes the same bytes for schemes 11, 13, 15, 16, 18, 20,
+// 21 and 25 (compared 2026-12-24), so one handler serves them all. What differs is the app of the
+// brand that sells the device, and those differences are options.
 //
 // Report 0x4B; requests [0x80 read | 0x01 write, <cmd>, …]. A band write (cmd 0x09) carries the
 // band twice: as Q2.30 biquad coefficients at 96 kHz (bytes 7–26), and as metadata from byte 27:
-// freq u16 LE, q u16 LE ×256, gain s16 LE ×256, type, 0, slot. Reads answer in the same layout.
-// Both forms carry the frequency as given, in Hz. Some firmware is reported to place a band off
-// that frequency (SchemeNo11 about 2.25% low); the codec doesn't correct for it (D39).
-// Preamp: cmd 0x03, s8 dB. A write is what the vendor apps send: the bands, then
-// [1,0x0A,4,0,0,FF,FF] (apply) and [1,0x01,0] (save to flash), then the pre-gain and [1,0x04]
-// (NICEHCK's app, recorded; Walkplay's and Tanchjim's send the same apply and save). Tanchjim's
-// app sends the pre-gain right after the bands instead, with nothing after it (`preampWithBands`),
-// and waits 400 ms between commands (`frameDelay`). devicePEQ's commit, [1,5,0] and [1,0x17,0]
-// before the apply, came from Walkplay's factory reset and reset a Tanchjim Space II's DAC
-// settings. A push then reads its bands back and sends a lost one again.
+// freq u16 LE, q u16 LE ×256, gain s16 LE ×256, type, pre-gain s8 dB, slot. Reads answer in the
+// same layout.
+//
+// Which half a device filters by differs. The CrinEar Protocol Micro (SchemeNo11, firmware 0.2)
+// uses the coefficients alone and runs them at 93.75 kHz, so a band lands 2.34% low (measured
+// 2026-12-24); the codec doesn't correct for it (D39). The Protocol Max (SchemeNo16) uses the
+// metadata: it played true shelves while it was sent peaking coefficients (docs/plans/walkplay.md).
+//
+// Peaking, low-pass and high-pass coefficients are Walkplay's web app's, bit for bit (2026-12-24).
+// Its shelves are broken, so they differ here (D50): the app sends every low shelf with the slope
+// 0.8, whatever the band's Q, and a high shelf clipped, with a cut as an inverted boost. Both
+// shelves here take the band's Q as the app's own graph does (alpha = sin(w0) / 2Q). Q2.30 can't
+// hold most boosted high shelves, and those wrap.
+//
+// Pre-gain: cmd 0x03, s8 dB; it acts at once and needs nothing after it. A write is the pre-gain,
+// the bands with the pre-gain in byte 34, [1,0x0A,4,0,0,FF,FF] (apply), and a second later
+// [1,0x01,0] (save to flash). The save comes last so that it covers the pre-gain. The Protocol
+// Micro ignores byte 34. NICEHCK's app sends the pre-gain after the save, then [1,0x04]
+// (`micGainDone`), 32 ms apart; Tanchjim's sends it between the bands and the apply and leaves byte
+// 34 at 0 (`preampWithBands`), 400 ms apart (`frameDelay`). [1,5,…] and [1,0x17,0] are Walkplay's
+// factory reset and reset a Tanchjim Space II's DAC settings: never send them. A push then reads
+// its bands back and sends a lost one again.
 //
 // Firmware (0x0C) and the device controls come from NICEHCK's web app (app.nicehck.cn), which
 // drives its Walkplay devices with the same requests: the version is ASCII from byte 3; a control
@@ -26,7 +40,7 @@
 // test/recordings/2026-10-28-nicehck-pureaural.json).
 
 import type { Filter } from '@potatosalad775/eqcaps-core';
-import { biquadQ30, coefficientBytes } from '../biquad.ts';
+import { coefficientBytes, rbjBiquad } from '../biquad.ts';
 import { field, grid, I16, I8, le16, readI16le, readI8, readU16le, U8 } from '../bytes.ts';
 import { BridgeError } from '../errors.ts';
 import type {
@@ -35,6 +49,7 @@ import type {
 	HandlerControl,
 	HidFrame,
 	HidHandler,
+	PushRequest,
 	WriteState
 } from '../handler.ts';
 import { hidFrame, hidRequest, sendFrame, typeCodes } from '../io.ts';
@@ -49,8 +64,9 @@ export interface WalkplayHidOptions {
 	 */
 	enableCommand?: boolean;
 	/**
-	 * Whether a mic gain write is followed by [1,0x04], as NICEHCK's app does. Default false, as
-	 * Walkplay's app (peq.szwalkplay.com) sends nothing after it.
+	 * Whether [1,0x04] follows a mic gain write and a push's pre-gain, which then goes after the
+	 * save, as in NICEHCK's app. Default false, as in Walkplay's app (peq.szwalkplay.com), which
+	 * sends nothing after either.
 	 */
 	micGainDone?: boolean;
 	/**
@@ -60,12 +76,15 @@ export interface WalkplayHidOptions {
 	 */
 	afterControl?: Readonly<Record<string, 'done' | 'save'>>;
 	/**
-	 * Whether a push sends the pre-gain right after the bands, before the apply and save, and
-	 * without [1,0x04], as Tanchjim's app does. Default false: after the save, then [1,0x04], as
-	 * NICEHCK's app does.
+	 * Whether a push sends the pre-gain right after the bands, before the apply and save, and 0 in
+	 * each band's pre-gain byte, as Tanchjim's app does. Default false: before the bands, and in
+	 * each of them.
 	 */
 	preampWithBands?: boolean;
-	/** Milliseconds between the frames of a push. Default 20 after a band, 50 after the rest. */
+	/**
+	 * Milliseconds after every frame of a push. Default none but the second Walkplay's app waits
+	 * before the save.
+	 */
 	frameDelay?: number;
 }
 
@@ -85,6 +104,8 @@ const RESEND_MS = 150;
 const CHANNEL_GAIN = 0x16;
 const APPLY = [WRITE, 0x0a, 0x04, 0x00, 0x00, 0xff, 0xff];
 const SAVE = [WRITE, 0x01, 0x00];
+/** How long Walkplay's app waits between the apply and the save. */
+const SAVE_DELAY_MS = 1000;
 /** What `afterControl` sends after a control write. */
 const AFTER_CONTROL: Record<'done' | 'save', number[][]> = {
 	done: [[WRITE, DAC_DONE]],
@@ -110,11 +131,25 @@ export function decodeWalkplayBand(d: ArrayLike<number>): Filter | null {
 const FREQ = [1, 0xfffe] as const;
 const Q = [1, 0xffff] as const;
 
-/** The band write (cmd 0x09) of `filter` to band `index`, tagged with preset `slot`. */
-export function encodeWalkplayBand(index: number, filter: Filter, slot: number): number[] {
+/** [b0, b1, b2, −a1, −a2] of `filter` at 96 kHz, in Q2.30. */
+function coefficients({ type, q, gain }: Filter, freq: number): number[] {
+	const w = (2 * Math.PI * freq) / 96000;
+	const [b0, b1, b2, a1, a2] = rbjBiquad(type, w, Math.sin(w) / (2 * q), gain);
+	return [b0, b1, b2, -a1, -a2].map((c) => Math.round(c * 2 ** 30));
+}
+
+/**
+ * The band write (cmd 0x09) of `filter` to band `index`, tagged with preset `slot` and the
+ * pre-gain the device is to have.
+ */
+export function encodeWalkplayBand(
+	index: number,
+	filter: Filter,
+	slot: number,
+	preamp = 0
+): number[] {
 	const freq = field(filter.freq, 1, FREQ, 'freq');
 	const type = WALKPLAY_TYPES.encode(filter.type);
-	const coeffs = biquadQ30(filter.type, freq, filter.gain, filter.q, 96000);
 	return [
 		WRITE,
 		BAND,
@@ -123,12 +158,12 @@ export function encodeWalkplayBand(index: number, filter: Filter, slot: number):
 		field(index, 1, U8, 'band index'),
 		0x00,
 		0x00,
-		...coefficientBytes(coeffs),
+		...coefficientBytes(coefficients(filter, freq)),
 		...le16(freq),
 		...le16(field(filter.q, 256, Q, 'q')),
 		...le16(field(filter.gain, 256, I16, 'gain') & 0xffff),
 		type,
-		0x00,
+		field(preamp, 1, I8, 'preamp') & 0xff,
 		field(slot, 1, U8, 'slot'),
 		0x00
 	];
@@ -147,6 +182,27 @@ export function decodeWalkplayFirmware(d: ArrayLike<number>): string | null {
 	return version || null;
 }
 
+/** The frames of a push. `held` is the pre-gain the device has, for a push that sets none. */
+function writeFrames(
+	{ filters, preamp, slot }: PushRequest,
+	o: WalkplayHidOptions,
+	held = 0
+): HidFrame[] {
+	const slotByte = field(slot ?? o.defaultSlot ?? 101, 1, U8, 'slot');
+	const inBands = o.preampWithBands ? 0 : (preamp ?? held);
+	const bands = filters.map((f, i) => encodeWalkplayBand(i, f, slotByte, inBands));
+	const pre =
+		preamp === undefined
+			? []
+			: [[WRITE, PREAMP, 0x02, 0x00, field(preamp, 1, I8, 'preamp') & 0xff]];
+	const ordered = o.preampWithBands
+		? [...bands, ...pre, APPLY, SAVE]
+		: o.micGainDone
+			? [...bands, APPLY, SAVE, ...pre, ...(pre.length ? [[WRITE, DAC_DONE]] : [])]
+			: [...pre, ...bands, APPLY, SAVE];
+	return ordered.map((d) => hidFrame(REPORT_ID, d));
+}
+
 export const walkplayHidCodec: Codec<WalkplayHidOptions, HidFrame> = {
 	types: WALKPLAY_TYPES.types,
 	wire: () => ({
@@ -155,18 +211,7 @@ export const walkplayHidCodec: Codec<WalkplayHidOptions, HidFrame> = {
 		gain: grid(256, I16),
 		preamp: grid(1, I8)
 	}),
-	encode({ filters, preamp, slot }, o) {
-		const slotByte = field(slot ?? o.defaultSlot ?? 101, 1, U8, 'slot');
-		const frames = filters.map((f, i) => encodeWalkplayBand(i, f, slotByte));
-		const pre =
-			preamp === undefined
-				? []
-				: [[WRITE, PREAMP, 0x02, 0x00, field(preamp, 1, I8, 'preamp') & 0xff]];
-		const ordered = o.preampWithBands
-			? [...frames, ...pre, APPLY, SAVE]
-			: [...frames, APPLY, SAVE, ...pre, ...(pre.length ? [[WRITE, DAC_DONE]] : [])];
-		return ordered.map((d) => hidFrame(REPORT_ID, d));
-	},
+	encode: (request, o) => writeFrames(request, o),
 	decode(frames) {
 		const state: WriteState = { filters: [] };
 		for (const { data: d } of frames) {
@@ -307,13 +352,25 @@ async function untaken(ctx: HandlerContext<HidTransport, WalkplayHidOptions>, fr
 	return out;
 }
 
-async function sendFrames(
-	ctx: HandlerContext<HidTransport, WalkplayHidOptions>,
-	frames: readonly HidFrame[]
-) {
+async function sendFrames(ctx: Ctx, frames: readonly HidFrame[]) {
+	const { frameDelay } = ctx.options;
 	for (const frame of frames) {
+		const save = frame.data[1] === SAVE[1];
+		if (save && frameDelay === undefined) await ctx.sleep(SAVE_DELAY_MS);
+		// One at a time: a Protocol Micro lost bands that were sent without waiting for the last.
 		await sendFrame(ctx.transport, frame);
-		await ctx.sleep(ctx.options.frameDelay ?? (frame.data[1] === BAND ? 20 : 50));
+		if (frameDelay) await ctx.sleep(frameDelay);
+		else if (save) await ctx.sleep(50);
+	}
+}
+
+/** The pre-gain the device has; undefined if it doesn't answer. */
+async function readPreamp(ctx: Ctx): Promise<number | undefined> {
+	try {
+		return readI8(await ask(ctx, PREAMP, [0x00]), 4);
+	} catch (error) {
+		ctx.log(`Walkplay: no preamp (${String(error)})`);
+		return undefined;
 	}
 }
 
@@ -348,26 +405,13 @@ export const walkplayHid: HidHandler<WalkplayHidOptions> = {
 			);
 			filters.push(decodeWalkplayBand(answer));
 		}
-		const result: { filters: (Filter | null)[]; preamp?: number } = { filters };
-		try {
-			const answer = await hidRequest(
-				ctx.transport,
-				REPORT_ID,
-				[READ, PREAMP, 0x00],
-				(d) => d[0] === READ && d[1] === PREAMP,
-				1000,
-				'Walkplay preamp',
-				RESEND_MS
-			);
-			result.preamp = readI8(answer, 4);
-		} catch (error) {
-			ctx.log(`Walkplay: no preamp (${String(error)})`);
-		}
-		return result;
+		const preamp = await readPreamp(ctx);
+		return { filters, ...(preamp === undefined ? {} : { preamp }) };
 	},
 
 	async push(ctx, request) {
-		const frames = walkplayHidCodec.encode(request, ctx.options);
+		const known = request.preamp !== undefined || ctx.options.preampWithBands;
+		const frames = writeFrames(request, ctx.options, known ? undefined : await readPreamp(ctx));
 		await sendFrames(ctx, frames);
 		// A band the device lost is sent again with the commit, once.
 		const commit = frames.filter((f) => f.data[1] !== BAND);

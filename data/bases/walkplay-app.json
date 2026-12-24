@@ -5,6 +5,7 @@
 	"id": "walkplay-app",
 	"band": { "q": { "min": 0.1015625, "max": 10, "step": 0.00390625 } },
 	"preamp": { "mode": "manual", "gain": { "min": -16, "max": 6, "step": 1 } },
+	"protocol": { "options": { "defaultSlot": 0 }, "presets": [{ "id": 0, "name": "Custom" }] },
 	"meta": {
 		"status": "draft",
 		"sources": [
@@ -19,6 +20,6 @@
 				"date": "2026-10-28"
 			}
 		],
-		"notes": "What Walkplay's own apps let a user set on the devices they drive with Walkplay's own protocol: frequency 20 to 20000 Hz and gain -10 to +10 dB in 0.1 dB steps (both apps), on walkplay-hid's finer wire grid. Q up to 10 and a pre-gain from -16 to +6 dB in whole dB are the limits of Walkplay's web app (https://peq.szwalkplay.com/) as read back from a scheme 11 device (data/evidence/crinear-protocol-micro/2026-10-03-3f3bd4.json). The Android app 2.3.1 offers less, Q 0.1 to 5 and a pre-gain slider (the app calls it the DAC offset) from -8 to +4 dB, and this base takes the wider of the two. Recorded captures of devices in schemes 11, 15 and 16 hold values inside the web app's limits and outside the Android app's (a pre-gain of +6, -9 and -10 dB, and a Q of 6). Whether the web app's limits differ by scheme is not known. These are the apps' editor limits and one device's read-back, not verified firmware limits: the wire grids of walkplay-hid are wider, and the walkplay-peq-* bases keep devicePEQ's view, which seven device profiles of other brands still extend (the catalog cannot place them). Nothing here is confirmed on a device beyond that read."
+		"notes": "What Walkplay's own apps let a user set on the devices they drive with Walkplay's own protocol: frequency 20 to 20000 Hz and gain -10 to +10 dB in 0.1 dB steps (both apps), on walkplay-hid's finer wire grid. Q up to 10 and a pre-gain from -16 to +6 dB in whole dB are the limits of Walkplay's web app (https://peq.szwalkplay.com/) as read back from a scheme 11 device (data/evidence/crinear-protocol-micro/2026-10-03-3f3bd4.json). The Android app 2.3.1 offers less, Q 0.1 to 5 and a pre-gain slider (the app calls it the DAC offset) from -8 to +4 dB, and this base takes the wider of the two. Recorded captures of devices in schemes 11, 15 and 16 hold values inside the web app's limits and outside the Android app's (a pre-gain of +6, -9 and -10 dB, and a Q of 6). Whether the web app's limits differ by scheme is not known. These are the apps' editor limits and one device's read-back, not verified firmware limits: the wire grids of walkplay-hid are wider, and the walkplay-peq-* bases keep devicePEQ's view, which seven device profiles of other brands still extend (the catalog cannot place them). Nothing here is confirmed on a device beyond that read. The web app (2026-12-24, scheme 11) sends every low shelf's coefficients with the slope 0.8 and its Q only as a stored value, so when the app writes to a device that filters by the coefficients, as the CrinEar Protocol Micro does, a low shelf's Q changes nothing. walkplay-hid sends coefficients that follow the Q. The preset number 0 is what the web app writes with a new custom EQ."
 	}
 }
