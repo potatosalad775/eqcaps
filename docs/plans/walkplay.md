@@ -212,7 +212,7 @@ write checks, not yet its snapshots (Next 4).
     - All-zero coefficients in one band mute the whole output.
     - A low shelf set in the web app held the same coefficients at Q 0.5 and Q 8.
     - Pushes by the bridge as it is since that day came out as designed, within 0.02 to 0.13 dB
-      RMS: a low shelf of +10 dB at Q 0.5, 2 and 8 (which peaks about 20 dB up), low-pass,
+      RMS: a low shelf of +10 dB at Q 0.5, 2 and 8 (Q 8 overshoots to 25 dB), low-pass,
       high-pass, and a +6 dB peak with a pre-gain of −5 dB (0.26 dB when repeated, from one stray
       tone). The pushes left out the save.
   - **Protocol Max** (scheme 16; devicePEQ's sweeps of 2026-07-25): the fields. devicePEQ's handler
