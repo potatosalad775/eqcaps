@@ -205,13 +205,14 @@ write checks, not yet its snapshots (Next 4).
 - **Which half of a band the firmware filters by differs by device:**
   - **Protocol Micro** (scheme 11, firmware 0.2; loopback, 2026-12-24,
     `data/evidence/crinear-protocol-micro/2026-12-24-loopback-*.json`): the coefficients alone. The
-    fields are only stored, and a read returns them as sent, so it can't show any of this.
+    fields are only stored. A read returns both as sent, so it shows whether an app made them agree
+    (`coefficients` of a pull, kept in evidence files), but not which one is heard.
     - The filters run at 93.75 kHz whether the stream is 48 or 96 kHz (44.1 kHz is not tried), so a
       band designed for 96 kHz lands 2.34% low.
     - All-zero coefficients in one band mute the whole output.
     - A low shelf set in the web app held the same coefficients at Q 0.5 and Q 8.
     - Pushes by the bridge as it is since that day came out as designed, within 0.02 to 0.13 dB
-      RMS: a low shelf of +10 dB at Q 0.5, 2 and 8 (which peaks about 20 dB up), low-pass,
+      RMS: a low shelf of +10 dB at Q 0.5, 2 and 8 (Q 8 overshoots to 25 dB), low-pass,
       high-pass, and a +6 dB peak with a pre-gain of −5 dB (0.26 dB when repeated, from one stray
       tone). The pushes left out the save.
   - **Protocol Max** (scheme 16; devicePEQ's sweeps of 2026-07-25): the fields. devicePEQ's handler

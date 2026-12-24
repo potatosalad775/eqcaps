@@ -41,9 +41,21 @@
 
 import type { Filter } from '@potatosalad775/eqcaps-core';
 import { coefficientBytes, rbjBiquad } from '../biquad.ts';
-import { field, grid, I16, I8, le16, readI16le, readI8, readU16le, U8 } from '../bytes.ts';
+import {
+	field,
+	grid,
+	I16,
+	I8,
+	le16,
+	readI16le,
+	readI32le,
+	readI8,
+	readU16le,
+	U8
+} from '../bytes.ts';
 import { BridgeError } from '../errors.ts';
 import type {
+	Biquad,
 	Codec,
 	HandlerContext,
 	HandlerControl,
@@ -131,11 +143,22 @@ export function decodeWalkplayBand(d: ArrayLike<number>): Filter | null {
 const FREQ = [1, 0xfffe] as const;
 const Q = [1, 0xffff] as const;
 
-/** [b0, b1, b2, −a1, −a2] of `filter` at 96 kHz, in Q2.30. */
+/** The rate the coefficients are designed for, in Hz, and their scale. */
+const DESIGN_RATE = 96000;
+const Q30 = 2 ** 30;
+
+/** [b0, b1, b2, −a1, −a2] of `filter`, in Q2.30. */
 function coefficients({ type, q, gain }: Filter, freq: number): number[] {
-	const w = (2 * Math.PI * freq) / 96000;
+	const w = (2 * Math.PI * freq) / DESIGN_RATE;
 	const [b0, b1, b2, a1, a2] = rbjBiquad(type, w, Math.sin(w) / (2 * q), gain);
-	return [b0, b1, b2, -a1, -a2].map((c) => Math.round(c * 2 ** 30));
+	return [b0, b1, b2, -a1, -a2].map((c) => Math.round(c * Q30));
+}
+
+/** The coefficients of a read answer or write frame, as they are, an unset band's too. */
+export function decodeWalkplayCoefficients(d: ArrayLike<number>): Biquad {
+	const at = (i: number) => readI32le(d, 7 + 4 * i) / Q30;
+	// 0 - x, not -x, which makes a stored 0 a -0.
+	return [at(0), at(1), at(2), 0 - at(3), 0 - at(4)];
 }
 
 /**
@@ -393,6 +416,7 @@ export const walkplayHid: HidHandler<WalkplayHidOptions> = {
 
 	async pull(ctx, { bands = 0 }) {
 		const filters: (Filter | null)[] = [];
+		const biquads: Biquad[] = [];
 		for (let i = 0; i < bands; i++) {
 			const answer = await hidRequest(
 				ctx.transport,
@@ -404,9 +428,14 @@ export const walkplayHid: HidHandler<WalkplayHidOptions> = {
 				RESEND_MS
 			);
 			filters.push(decodeWalkplayBand(answer));
+			biquads.push(decodeWalkplayCoefficients(answer));
 		}
 		const preamp = await readPreamp(ctx);
-		return { filters, ...(preamp === undefined ? {} : { preamp }) };
+		return {
+			filters,
+			...(preamp === undefined ? {} : { preamp }),
+			coefficients: { sampleRate: DESIGN_RATE, bands: biquads }
+		};
 	},
 
 	async push(ctx, request) {

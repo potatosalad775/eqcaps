@@ -15,6 +15,8 @@ export interface ReadExperiment {
 		filters: (Filter | null)[];
 		preamp?: number;
 		slot?: number;
+		/** The biquads stored beside the bands' fields, where the protocol reads them. */
+		coefficients?: NonNullable<PullResult['coefficients']>;
 	};
 	/** What the read-back says about the profile it was checked against (violation texts). */
 	findings: string[];
@@ -77,6 +79,17 @@ export const READ_CAVEATS = [
 	'Read-back shows the values the device was told, not how they sound.'
 ];
 
+/** A read as an evidence file keeps it: one channel, the left where the pull returned two. */
+export function readBackOf(read: ReadExperiment['readBack']): ReadExperiment['readBack'] {
+	const { filters, preamp, slot, coefficients } = read;
+	return {
+		filters: [...filters],
+		...(preamp !== undefined ? { preamp } : {}),
+		...(slot !== undefined ? { slot } : {}),
+		...(coefficients ? { coefficients } : {})
+	};
+}
+
 /** The evidence for one read. Serial numbers and Bluetooth addresses are never included. */
 export function readEvidence(input: {
 	transport: 'hid' | 'serial' | 'ble';
@@ -97,9 +110,6 @@ export function readEvidence(input: {
 	if (u?.productId !== undefined) device.productId = u.productId;
 	if (u?.productName !== undefined) device.productName = u.productName;
 	if (b?.name !== undefined) device.bluetoothName = b.name;
-	const readBack: ReadExperiment['readBack'] = { filters: [...input.pull.filters] };
-	if (input.pull.preamp !== undefined) readBack.preamp = input.pull.preamp;
-	if (input.pull.slot !== undefined) readBack.slot = input.pull.slot;
 	return {
 		evidenceVersion: 1,
 		tool: {
@@ -112,7 +122,7 @@ export function readEvidence(input: {
 		...(input.experimental ? { experimental: true as const } : {}),
 		...(input.profile ? { profile: input.profile } : {}),
 		date: input.date,
-		experiments: [{ id: 'read', readBack, findings: input.findings }],
+		experiments: [{ id: 'read', readBack: readBackOf(input.pull), findings: input.findings }],
 		caveats: [...READ_CAVEATS]
 	};
 }

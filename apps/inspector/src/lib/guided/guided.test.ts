@@ -518,6 +518,36 @@ describe('the evidence file', () => {
 		]);
 	});
 
+	it('keeps each step’s coefficients: a Q that moves no coefficient shows', () => {
+		const shelf = (q: number): Snapshot => ({
+			filters: [{ type: 'LSC', freq: 200, q, gain: 6 }],
+			coefficients: { sampleRate: 96000, bands: [[1.0036, -1.9825, 0.9791, -1.9825, 0.9826]] }
+		});
+		const c = ctx({ first: shelf(0.5), readsPreamp: false });
+		const entry = readEntry(c, [], { id: 'q-max-1', field: 'q', ask: 'max', band: 1 }, shelf(10));
+		const inference = infer(c, [entry]);
+		const report = guidedEvidence({
+			first: readEvidence({
+				transport: 'hid',
+				identity: { usb: { vendorId: '0x3302', productId: '0xc20f' } },
+				handler: 'walkplay-hid',
+				experimental: false,
+				pull: c.first,
+				findings: [],
+				commit: 'abc1234',
+				date: '2026-12-24'
+			}),
+			vendorApp: { name: 'Walkplay EQ web app', platform: 'web' },
+			entries: [entry],
+			inference,
+			derived: deriveConstraints(inference, c, base, [])
+		});
+		const [first, step] = report.experiments as GuidedExperiment[];
+		expect(step!.changed).toEqual([{ band: 1, field: 'q', from: 0.5, to: 10 }]);
+		expect(step!.readBack!.coefficients).toEqual(shelf(10).coefficients);
+		expect(step!.readBack!.coefficients).toEqual(first!.readBack!.coefficients);
+	});
+
 	it('is cited as vendor-app evidence', () => {
 		expect(guidedSource('evidence/x/2026-10-03-abcdef.json', '2026-10-03', 'someone')).toEqual({
 			kind: 'vendor-app',

@@ -1279,10 +1279,29 @@ describe('Walkplay controls and firmware (NICEHCK PureAural)', () => {
 		expect(t.sent.filter(([op, cmd]) => op === 0x80 && cmd === 0x85)).toHaveLength(2);
 	});
 
+	test('a pull gives the coefficients as stored, whatever the fields say', async () => {
+		const t = new FakeWalkplay();
+		const device = open(t, 'crinear-protocol-micro', 8);
+		// What Walkplay's app writes for a low shelf of 200 Hz and +6 dB, at any Q.
+		const shelf = Buffer.from('462e3b40257c1f81ee43a93ed87ee17ec9881cc1', 'hex');
+		for (const [i, q] of [0.5, 8].entries()) {
+			t.bands.set(i, [200, q, 6, 1, 0]);
+			t.coefficients.set(i, shelf);
+		}
+		const { filters, coefficients } = await device.pull({ bands: 3 });
+		expect(filters.map((f) => f?.q)).toEqual([0.5, 8, undefined]);
+		expect(coefficients!.sampleRate).toBe(96000);
+		const [first, second, unset] = coefficients!.bands;
+		const stored = [1.003612107, -1.982453312, 0.979081137, -1.982513152, 0.982633404];
+		first!.forEach((c, i) => expect(c).toBeCloseTo(stored[i]!, 8));
+		expect(second).toEqual(first);
+		expect(unset).toEqual([0, 0, 0, 0, 0]);
+	});
+
 	test('pull and push never touch the controls', async () => {
 		const t = new FakeWalkplay();
 		const device = pureAural(t);
-		const pulled = await device.pull({ bands: 2 });
+		const { coefficients: _, ...pulled } = await device.pull({ bands: 2 });
 		expect(pulled).toEqual({ filters: [pk(100, 3.5, 0.75), pk(3000, -1.25, 2)], preamp: -2 });
 		await device.push({ filters: [pk(200, 1, 1)], preamp: -3 });
 		expect(t.bands.get(0)).toEqual([200, 1, 1, 2, 101]);

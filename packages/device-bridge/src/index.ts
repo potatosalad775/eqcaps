@@ -15,6 +15,7 @@ export type {
 } from './transport.ts';
 export type {
 	AnyHandler,
+	Biquad,
 	Codec,
 	EqInfo,
 	Handler,

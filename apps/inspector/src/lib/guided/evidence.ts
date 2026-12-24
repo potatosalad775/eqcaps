@@ -1,7 +1,7 @@
 // A guided read's evidence file (D41): the first read's file, plus the vendor app, one experiment
 // per step with its full read-back, and the constraints found.
 
-import type { EvidenceReport, GuidedExperiment } from '../evidence.ts';
+import { readBackOf, type EvidenceReport, type GuidedExperiment } from '../evidence.ts';
 import type { Derived } from './constraints.ts';
 import { conclude, type Inference } from './infer.ts';
 import { instruction } from './plan.ts';
@@ -27,9 +27,6 @@ export function guidedEvidence(input: {
 		if (e.kind === 'skip') return { id: s.id, skipped: true };
 		if (e.kind === 'done') return { id: s.id, done: true };
 		const outcome = conclude(e);
-		const readBack: NonNullable<GuidedExperiment['readBack']> = { filters: [...e.read.filters] };
-		if (e.read.preamp !== undefined) readBack.preamp = e.read.preamp;
-		if (e.read.slot !== undefined) readBack.slot = e.read.slot;
 		return {
 			id: s.id,
 			instruction: instruction(s),
@@ -38,7 +35,7 @@ export function guidedEvidence(input: {
 			ask: s.ask,
 			...(e.typed !== undefined ? { typed: e.typed } : {}),
 			...(e.already ? { already: true as const } : {}),
-			readBack,
+			readBack: readBackOf(e.read),
 			changed: e.changed,
 			...(outcome.conclusion ? { conclusion: outcome.conclusion } : {}),
 			...(outcome.problem ? { problem: outcome.problem } : {})
