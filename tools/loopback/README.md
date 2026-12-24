@@ -14,7 +14,7 @@ not for correcting values (D39).
 PC ── Protocol Micro ── AUX cable ── microphone jack of a splitter ── Apple USB-C adapter ── PC
 ```
 
-- Take your earphones out of the Protocol Micro. One test may go silent, the others boost by 10 dB.
+- Take your earphones out of the Protocol Micro. The tests boost by up to 14 dB.
 - Use the 3.5 mm output. A balanced output must not go into this input.
 - The splitter has to be the headset kind (one 4-pole plug to a microphone and a headphone jack),
   not one that doubles a headphone output.
@@ -45,14 +45,15 @@ moves every band.
 | --- | --- |
 | Peak at 1 kHz, Q 8 | That a write is heard at all, and whether the band lands on its frequency |
 | Fields and coefficients that disagree, both ways round | Which of the two the firmware filters by, and at what rate |
-| Low shelf, Q 2 | Which of the two shelf formulas is heard |
-| Low shelf, +10 dB, Q 8 | What a band does whose coefficients `biquadQ30` can't compute and sends as zeros |
+| Low shelf, Q 2, as Walkplay's web app writes it | Whether the Q the app shows is heard, or the fixed slope of the coefficients it sends |
+| Low shelf, +3 dB, Q 4, as the bridge writes it | Whether a steep shelf comes out as designed, overshoot included |
 
 Everything is measured against a flat EQ, which is measured again at the end. "Unclear" means that
 no explanation is within 1 dB RMS, or that two are about as close.
 
 ## What it writes
 
-Band writes and the apply command, never the save. It reads your EQ first and writes it back at the
-end, also after a failure. If the page is closed during a run, it offers to put the EQ back next
-time. Replugging should bring the saved EQ back too, but nobody has checked that on this device.
+Band writes, the pre-gain and the apply command, never the save. It reads your EQ first and writes
+it back at the end, byte for byte, also after a failure. If the page is closed during a run, it
+offers to put the EQ back next time. Replugging should bring the saved EQ back too, but nobody has
+checked that on this device.

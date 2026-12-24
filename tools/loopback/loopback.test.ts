@@ -4,11 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Filter } from '@potatosalad775/eqcaps-core';
 import type { HidTransport } from '@potatosalad775/eqcaps-device-bridge';
-import { rbj, sweep, type Biquad } from './measure.ts';
+import { biquadDb, GRID, rbj, sweep, type Biquad } from './measure.ts';
 import { MICRO, openMicro, sentBiquad } from './micro.ts';
-import { run, type Rig } from './run.ts';
+import { MAX_LEVEL, plans, run, type Rig } from './run.ts';
 
-type Firmware = 'coefficients' | 'parameters' | 'deaf';
+type Firmware = 'coefficients' | 'parameters' | 'deaf' | 'mutes shelves';
 const RATE = 48000;
 
 class FakeMicro implements HidTransport {
@@ -23,6 +23,8 @@ class FakeMicro implements HidTransport {
 		// 1000 Hz, Q 1, 3 dB, PK, preset 1.
 		d.set([0x80, 9, 0, 0, i]);
 		d.set([0xe8, 3, 0, 1, 0, 3, 2, 0, 1], 27);
+		// Coefficients that aren't what the bridge would write for it, as another app's may be.
+		d.set([0x11 * (i + 1), 0x22, 0x33, 0x40], 7);
 		return d;
 	});
 	playing = [...this.bands];
@@ -56,7 +58,8 @@ class FakeMicro implements HidTransport {
 	filter(firmware: Firmware): Biquad {
 		const d = this.playing[0]!;
 		if (firmware === 'deaf') return [1, 0, 0, 0, 0];
-		if (firmware === 'coefficients') return sentBiquad([{ reportId: 0x4b, data: d }]);
+		if (firmware === 'mutes shelves' && d[33] === 1) return [0, 0, 0, 0, 0];
+		if (firmware !== 'parameters') return sentBiquad([{ reportId: 0x4b, data: d }]);
 		const u16 = (i: number) => d[i]! | (d[i + 1]! << 8);
 		return rbj(d[33] === 1 ? 'LSC' : 'PK', u16(27), u16(31) / 256, u16(29) / 256, RATE);
 	}
@@ -105,7 +108,7 @@ describe('the loopback spike', () => {
 		expect(best['conflict-low-high']).toBe('coefficients-48000');
 		expect(best['conflict-high-low']).toBe('coefficients-48000');
 		expect(best.shelf).toBe('coefficients-48000');
-		expect(report.experiments.at(-1)!.verdict).toMatch(/silent/);
+		expect(best['steep-shelf']).toBe('coefficients-48000');
 		expect(report.drift).toBeLessThan(0.1);
 	});
 
@@ -117,8 +120,24 @@ describe('the loopback spike', () => {
 			'conflict-low-high': 'parameters',
 			'conflict-high-low': 'parameters',
 			shelf: 'shelf-q',
-			'steep-shelf': 'shelf-q'
+			'steep-shelf': 'design'
 		});
+	});
+
+	it('says when a band silences the output', async () => {
+		const { report } = await simulate('mutes shelves');
+		expect(report.error).toBeUndefined();
+		expect(report.experiments.at(-1)!.verdict).toMatch(/silent/);
+	});
+
+	it('sends nothing that could clip at the loudest level it plays', () => {
+		for (const { id, frames, hypotheses } of plans()) {
+			const curves = [
+				GRID.map((f) => biquadDb(sentBiquad(frames), f, 96000)),
+				...hypotheses.map((h) => h.curve)
+			];
+			expect(Math.max(...curves.flat()), id).toBeLessThan(-MAX_LEVEL);
+		}
 	});
 
 	it('stops when an ordinary peak is not heard', async () => {

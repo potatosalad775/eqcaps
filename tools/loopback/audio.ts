@@ -1,15 +1,13 @@
 // The spike's audio path: Web Audio out to the DAC and in from the adapter.
 
 import { sweep } from './measure.ts';
-import type { Rig } from './run.ts';
+import { MAX_LEVEL, type Rig } from './run.ts';
 
 const SECONDS = 3;
 /** Silence before and after a signal, for the output's and the input's latency. */
 const LEAD = 0.3;
 const TAIL = 0.7;
-/** The loudest playback level: a boosted shelf overshoots its 10 dB, and must not clip. */
-const MAX_LEVEL = -18;
-/** The input peak to stay under with a flat EQ, for the same reason. */
+/** The input peak to stay under with a flat EQ: a boosted shelf overshoots its 10 dB. */
 const MAX_INPUT = -20;
 
 const db = (x: number) => 20 * Math.log10(x + 1e-9);

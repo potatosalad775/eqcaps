@@ -15,16 +15,18 @@ export const MICRO = { vendorId: 0x3302, productId: 0xc20f };
 export const BANDS = 8;
 
 const walkplay = HANDLERS['walkplay-hid'];
-const [WRITE, BAND, APPLY, PREAMP, PREAMP_DONE] = [0x01, 0x09, 0x0a, 0x03, 0x04];
+const [WRITE, BAND, APPLY, PREAMP] = [0x01, 0x09, 0x0a, 0x03];
 /** Commands this tool may send. The save (0x01) is not one of them. */
-const ALLOWED = [BAND, APPLY, PREAMP, PREAMP_DONE];
-/** The band's coefficients in a frame, and where its freq, Q, gain and type start. */
-const [COEFFICIENTS, PARAMETERS] = [7, 27];
+const ALLOWED = [BAND, APPLY, PREAMP];
+/** Where a band's coefficients start in a frame, its freq, Q, gain and type, and what follows. */
+const [COEFFICIENTS, PARAMETERS, END] = [7, 27, 36];
 
 export interface State {
 	filters: (Filter | null)[];
 	preamp?: number;
 	slot: number;
+	/** Each band as the device holds it, from its coefficients to its slot, in hex. */
+	bands: string[];
 }
 
 export const flatBands = (): Filter[] =>
@@ -36,16 +38,8 @@ export const flatBands = (): Filter[] =>
 	}));
 
 /** The frames that play `filters` without saving them. */
-export function applyFrames(
-	filters: readonly Filter[],
-	slot?: number,
-	preamp?: number
-): HidFrame[] {
-	const request = {
-		filters,
-		...(slot === undefined ? {} : { slot }),
-		...(preamp === undefined ? {} : { preamp })
-	};
+export function applyFrames(filters: readonly Filter[], slot = 0, preamp?: number): HidFrame[] {
+	const request = { filters, slot, ...(preamp === undefined ? {} : { preamp }) };
 	return walkplay.codec
 		.encode(request, {})
 		.filter((f) => f.data[0] === WRITE && ALLOWED.includes(f.data[1]!));
@@ -60,6 +54,24 @@ export function conflictFrames(parameters: Filter, coefficients: Filter): HidFra
 	return frames;
 }
 
+/**
+ * The frames that put `state` back, byte for byte: the app that wrote it may have made its
+ * coefficients otherwise than the bridge does. A band the device held as unset is left flat.
+ */
+export function restoreFrames({ filters, slot, preamp, bands }: State): HidFrame[] {
+	const flat = flatBands();
+	const frames = applyFrames(
+		filters.map((f, i) => f ?? flat[i]!),
+		slot,
+		preamp
+	);
+	for (const { data } of frames) {
+		const i = data[4]!;
+		if (data[1] === BAND && filters[i]) data.set(unhex(bands[i]!), COEFFICIENTS);
+	}
+	return frames;
+}
+
 /** The first band's coefficients as the frame carries them, Q2.30, feedback signs undone. */
 export function sentBiquad(frames: readonly HidFrame[]): Biquad {
 	const d = frames[0]!.data;
@@ -70,6 +82,7 @@ export function sentBiquad(frames: readonly HidFrame[]): Biquad {
 
 export const hex = (d: Uint8Array) =>
 	Array.from(d, (b) => b.toString(16).padStart(2, '0')).join(' ');
+const unhex = (s: string) => s.split(' ').map((b) => parseInt(b, 16));
 
 export interface Device {
 	firmware(): Promise<string | null>;
@@ -96,13 +109,30 @@ export function openMicro(
 		sleep,
 		log
 	};
-	const pull = () => walkplay.pull(ctx, { bands: BANDS });
+	/** What the bands hold, decoded and as the device answered. */
+	const pull = async () => {
+		const answers: Uint8Array[] = [];
+		const off = transport.onInputReport((_, d) => {
+			if (d[1] === BAND) answers[d[4]!] = Uint8Array.from(d);
+		});
+		try {
+			return { ...(await walkplay.pull(ctx, { bands: BANDS })), answers };
+		} finally {
+			off();
+		}
+	};
 	return {
 		firmware: () => walkplay.firmware!(ctx),
 		async read() {
 			const slot = await walkplay.currentSlot!(ctx);
 			if (slot === null) throw new Error('The device gave no preset slot');
-			return { ...(await pull()), slot };
+			const { filters, preamp, answers } = await pull();
+			return {
+				filters,
+				...(preamp === undefined ? {} : { preamp }),
+				slot,
+				bands: answers.map((d) => hex(d.subarray(COEFFICIENTS, END)))
+			};
 		},
 		async write(frames) {
 			const wanted = walkplay.codec.decode(frames, {}).filters;
@@ -112,16 +142,8 @@ export function openMicro(
 					await sleep(frame.data[1] === BAND ? 20 : 50);
 				}
 				await sleep(200);
-				const answers = new Map<number, string>();
-				const off = transport.onInputReport((_, d) => {
-					if (d[1] === BAND) answers.set(d[4]!, hex(d));
-				});
-				try {
-					const { filters } = await pull();
-					if (wanted.every((f, i) => same(f, filters[i]))) return [...answers.values()];
-				} finally {
-					off();
-				}
+				const { filters, answers } = await pull();
+				if (wanted.every((f, i) => same(f, filters[i]))) return answers.map(hex);
 				log('The device lost a band write; sending it again');
 			}
 			throw new Error('The device did not take the band writes');

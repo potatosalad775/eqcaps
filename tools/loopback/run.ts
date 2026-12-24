@@ -20,10 +20,14 @@ import {
 	conflictFrames,
 	flatBands,
 	hex,
+	restoreFrames,
 	sentBiquad,
 	type Device,
 	type State
 } from './micro.ts';
+
+/** The loudest playback level, dBFS: a boosted shelf overshoots its 10 dB, and must not clip. */
+export const MAX_LEVEL = -18;
 
 export interface Rig {
 	readonly sampleRate: number;
@@ -107,8 +111,10 @@ export function plans(): Plan[] {
 	const narrow = applyFrames([pk(1000, 10, 8), ...rest]);
 	const [low, high] = [pk(300, 8, 2), pk(3000, 8, 2)];
 	const shelf: Filter = { type: 'LSC', freq: 200, gain: 10, q: 2 };
-	const steep: Filter = { ...shelf, q: 8 };
-	const shelfFrames = applyFrames([shelf, ...rest]);
+	// Walkplay's web app gives every low shelf the slope 0.8, which at 10 dB is this Q.
+	const shelfFrames = conflictFrames(shelf, { ...shelf, q: 0.622 });
+	// Overshoots to 7 dB. The same shelf at 10 dB and Q 8 reaches 25 dB, and would clip.
+	const steepFrames = applyFrames([{ type: 'LSC', freq: 200, gain: 3, q: 4 }, ...rest]);
 	const conflict = (id: string, said: Filter, carried: Filter): Plan => {
 		const frames = conflictFrames(said, carried);
 		return {
@@ -136,14 +142,14 @@ export function plans(): Plan[] {
 		conflict('conflict-high-low', high, low),
 		{
 			id: 'shelf',
-			title: 'Low shelf at 200 Hz, +10 dB, Q 2',
-			question: 'Which shelf does Q 2 give?',
+			title: "Low shelf at 200 Hz, +10 dB, Q 2, as Walkplay's web app writes it",
+			question: 'Is the Q the app shows heard, or the slope 0.8 of the coefficients it sends?',
 			frames: shelfFrames,
 			hypotheses: [
 				...asCoefficients(shelfFrames),
 				{
 					id: 'shelf-q',
-					label: 'a shelf with alpha = sin/2Q, built by the firmware',
+					label: 'the freq/Q/gain fields, a shelf that follows its Q',
 					curve: curveOf(rbj('LSC', 200, 10, 2), 96000)
 				},
 				{
@@ -156,15 +162,14 @@ export function plans(): Plan[] {
 		},
 		{
 			id: 'steep-shelf',
-			title: 'Low shelf at 200 Hz, +10 dB, Q 8 (all-zero coefficients)',
-			question: 'What does the band do when our coefficients come out as NaN and go out as zeros?',
-			frames: applyFrames([steep, ...rest]),
+			title: 'Low shelf at 200 Hz, +3 dB, Q 4, as the bridge writes it',
+			question: 'Does a steep shelf come out as designed, with its overshoot?',
+			frames: steepFrames,
+			// The fields and the coefficients agree, so the first of these is either of them.
 			hypotheses: [
-				{
-					id: 'shelf-q',
-					label: 'a shelf with alpha = sin/2Q, built by the firmware',
-					curve: curveOf(rbj('LSC', 200, 10, 8), 96000)
-				},
+				...asCoefficients(steepFrames).map((h) =>
+					h.id === 'coefficients-96000' ? { ...h, id: 'design', label: 'the shelf as designed' } : h
+				),
 				FLAT
 			]
 		}
@@ -173,14 +178,9 @@ export function plans(): Plan[] {
 
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
-/** Writes `state` back, unsaved. A band the device held as unset is left flat. */
+/** Writes `state` back, unsaved. */
 export async function restore(device: Device, state: State): Promise<State> {
-	const flat = flatBands();
-	const filters = state.filters.map((f, i) => f ?? flat[i]!);
-	await device.write(applyFrames(filters, state.slot));
-	const now = await device.read();
-	if (state.preamp === undefined || now.preamp === state.preamp) return now;
-	await device.write(applyFrames(filters, state.slot, state.preamp));
+	await device.write(restoreFrames(state));
 	return device.read();
 }
 
@@ -276,12 +276,16 @@ export async function run(
 	} finally {
 		log('Putting your EQ back');
 		try {
-			report.after = await restore(device, before);
+			const after = (report.after = await restore(device, before));
 			if (before.filters.includes(null)) {
 				report.problems.push('Some bands were unset and are flat now. Replug the device.');
 			}
-			if (report.after.slot !== before.slot || report.after.preamp !== before.preamp) {
-				report.problems.push('The preset or pre-gain is not as it was. Replug the device.');
+			if (
+				after.slot !== before.slot ||
+				after.preamp !== before.preamp ||
+				before.filters.some((f, i) => f && after.bands[i] !== before.bands[i])
+			) {
+				report.problems.push('The EQ is not exactly as it was. Replug the device.');
 			}
 		} catch (error) {
 			report.problems.push(`Your EQ was not put back (${String(error)}). Replug the device.`);
