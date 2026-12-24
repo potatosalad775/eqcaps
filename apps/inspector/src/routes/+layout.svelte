@@ -14,11 +14,6 @@
 			active: (p: string) => p === '/' || p.startsWith('/p/')
 		},
 		{
-			href: resolve('/playground'),
-			label: 'Playground',
-			active: (p: string) => p === '/playground'
-		},
-		{
 			href: resolve('/connect'),
 			label: 'Connect',
 			active: (p: string) => p === '/connect'

@@ -1,4 +1,4 @@
-// Engine output (SPEC §13.4) as sentences for the playground and the device check.
+// Engine output (SPEC §13.4) as sentences for the editor and the device check.
 
 import {
 	describeDomain,
