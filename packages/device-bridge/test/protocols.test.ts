@@ -278,7 +278,8 @@ describe('protocolOf', () => {
 	test('index entries carry the protocol', () => {
 		expect(protocolOf(indexFields(profile('crinear-protocol-micro')))).toEqual({
 			handler: 'walkplay-hid',
-			presets: [{ id: 101, name: 'Custom' }],
+			options: { defaultSlot: 0 },
+			presets: [{ id: 0, name: 'Custom' }],
 			controls: [
 				{
 					id: 'micGain',
@@ -692,7 +693,8 @@ test("protocolForMatches takes the client's matches over index entries", () => {
 		profileId: 'crinear-protocol-micro',
 		protocol: {
 			handler: 'walkplay-hid',
-			presets: [{ id: 101, name: 'Custom' }],
+			options: { defaultSlot: 0 },
+			presets: [{ id: 0, name: 'Custom' }],
 			controls: [
 				{
 					id: 'micGain',
