@@ -1242,6 +1242,30 @@ describe('Walkplay controls and firmware (NICEHCK PureAural)', () => {
 		});
 	});
 
+	test('a device that answers no band read is written to as before, after 600 ms', async () => {
+		vi.useFakeTimers();
+		try {
+			const t = new FakeWalkplay();
+			const send = t.sendReport.bind(t);
+			t.sendReport = async (id, d) => {
+				if (d[0] !== 0x80 || d[1] !== 0x09) return send(id, d);
+			};
+			let done = false;
+			const pushed = pureAural(t)
+				.push({ filters: [pk(200, 1, 1), pk(300, 2, 1)], preamp: -3 })
+				.then(() => void (done = true));
+			await vi.advanceTimersByTimeAsync(599);
+			expect(done).toBe(false);
+			await vi.advanceTimersByTimeAsync(1);
+			await pushed;
+			// Neither band is sent again, and the second isn't waited for.
+			expect(t.sent.filter(([op, cmd]) => op === 0x01 && cmd === 0x09)).toHaveLength(2);
+			expect(t.bands.get(1)).toEqual([300, 1, 2, 2, 101]);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	test('has no EQ switch, which Walkplay devices lack', async () => {
 		expect(pureAural(new FakeWalkplay()).capabilities.canEnable).toBe(false);
 		const micro = open(new FakeWalkplay(), 'crinear-protocol-micro', 8);
