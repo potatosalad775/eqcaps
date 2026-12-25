@@ -4,7 +4,9 @@ A vendor-neutral database of EQ constraint profiles (what each hardware DSP or s
 accepts), with the engine, client, device bridge and inspector around it.
 
 Run `npm run lint`, `npm run check` and `npm test` before a commit, and `npm run data:validate`
-after touching `data/`. They say what they want when they fail.
+after touching `data/`. They say what they want when they fail. While you iterate, run only what
+you touched (`npx vitest --run <file>`, `npx eslint <file>`: about 2 s, against about 30 s for all
+three), and all three once, before the commit.
 
 ## Always
 
