@@ -74,6 +74,11 @@ export class FakeWalkplay implements HidTransport {
 
 	private readonly buffer = new Uint8Array(63);
 
+	/** How many reports it has been sent. */
+	get count() {
+		return this.sent.length;
+	}
+
 	/** An answer; an undefined byte is left as it was in the buffer. */
 	private reply(...data: (number | undefined)[]) {
 		data.forEach((b, i) => {
