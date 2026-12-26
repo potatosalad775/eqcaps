@@ -1,6 +1,6 @@
 {
 	"source": "Walkplay's product catalog, as its Android app 2.3.1 (com.ttgk.musicbox) lists it",
-	"fetched": "2026-12-25",
+	"fetched": "2026-12-26",
 	"extra": [
 		{ "scheme": "10", "vendorId": ["0x0a12", "0x2972"], "productId": ["0x0104"], "note": "devicePEQ 0617f38" },
 		{ "scheme": "10", "vendorId": ["0x011b", "0x0d8c", "0x60c1", "0x60e1", "0xb445"], "productId": ["0x0881", "0x0888"], "note": "devicePEQ 0617f38: vendor ids the catalog never lists, under the scheme's product ids" },
@@ -386,6 +386,7 @@
 		{ "vendorId": "0x3302", "productId": "0x44da", "scheme": "18", "brand": "畅圣", "model": "HF03", "title": "AKM4493", "updated": "2026-08-11" },
 		{ "vendorId": "0x3302", "productId": "0x44db", "scheme": "18", "brand": "LELODY", "model": "PHA25 HiFi DSP Audio", "title": "PHA25 HiFi DSP Audio", "updated": "2026-09-15" },
 		{ "vendorId": "0x3302", "productId": "0x44dc", "scheme": "18", "brand": "TBD", "model": "TBD", "title": "TBD", "updated": "2026-09-23" },
+		{ "vendorId": "0x3302", "productId": "0x4a6c", "scheme": "16", "brand": "Walk Play", "model": "USB HiFi DSP Audio", "title": "USB HiFi DSP Audio", "updated": "2026-12-25" },
 		{ "vendorId": "0x3302", "productId": "0x51c0", "scheme": "11", "brand": "Walk Play", "model": "TT39510B01", "title": "USB HiFi DSP Audio", "updated": "2024-12-18" },
 		{ "vendorId": "0x3302", "productId": "0x5319", "scheme": "25", "brand": "Wlak Play", "model": "BP1532-5319", "title": "BP1532-5319", "updated": "2026-09-11" },
 		{ "vendorId": "0x3302", "productId": "0x60c0", "scheme": "13", "brand": "Walk Play", "model": "DAE4131HM-TT", "title": "USB AI ENC Audio", "updated": "2026-01-13" },
@@ -489,6 +490,7 @@
 		{ "vendorId": "0x3302", "productId": "0xd2a2", "scheme": "11", "brand": "iCON ProAudio", "model": "Tune Fit", "title": "Tune Fit", "updated": "2026-12-03" },
 		{ "vendorId": "0x3302", "productId": "0xe200", "scheme": "11", "brand": "Walk Play", "model": "DAT412PHM-TT", "title": "USB Audio with ENC", "updated": "2026-09-08" },
 		{ "vendorId": "0x3302", "productId": "0xe201", "scheme": "11", "brand": "MICHENSEN", "model": "K700/K700S/Q700", "title": "3.5 Audio", "updated": "2026-10-14" },
+		{ "vendorId": "0x3302", "productId": "0xe205", "scheme": "11", "brand": "Walk Play", "model": "USB Audio", "title": "USB Audio", "updated": "2026-12-25" },
 		{ "vendorId": "0x3302", "productId": "0xee10", "scheme": "16", "brand": "WalkPlay", "model": "10段 HIFI EQ", "title": "10段 HIFI EQ", "updated": "2025-03-27" },
 		{ "vendorId": "0x3302", "productId": "0xee20", "scheme": "16", "brand": "WALKPLAY", "model": "WALKPLAY-10", "title": "WALKPLAY-10", "updated": "2025-04-08" },
 		{ "vendorId": "0x3302", "productId": "0xeeee", "scheme": "1", "brand": "Walk Play", "model": "EQ", "title": "DSP Headphone", "updated": "2024-12-02" },
@@ -506,6 +508,7 @@
 		{ "vendorId": "0x36a7", "productId": "0xa862", "scheme": "11", "brand": "WLMOUSE", "model": "WL HUAN IEM", "title": "WL HUAN IEM", "updated": "2025-12-03" },
 		{ "vendorId": "0x373b", "productId": "0x120c", "scheme": "13", "brand": "ATK GEAR", "model": "ATK Horizon", "title": "ATK Horizon", "updated": "2025-11-05" },
 		{ "vendorId": "0x373b", "productId": "0x129f", "scheme": "19", "brand": "ATK GEAR", "model": "ATK Horizon", "title": "ATK Horizon", "updated": "2026-06-23" },
+		{ "vendorId": "0x39a5", "productId": "0x3226", "scheme": "11", "brand": "Misiom", "model": "Misiom-Gemini 2", "title": "Misiom-Gemini 2", "updated": "2026-12-25" },
 		{ "vendorId": "0x39a5", "productId": "0x3d23", "scheme": "11", "brand": "Misiom", "model": "Misiom-Aries Pro", "title": "Misiom-Aries Pro", "updated": "2026-12-04" },
 		{ "vendorId": "0xb44d", "productId": "0x4302", "scheme": "11", "brand": "FHG", "model": "FHG SoundFlex Fusion Series Px", "title": "FHG SoundFlex Fusion Series Px", "updated": "2024-12-18" }
 	]
