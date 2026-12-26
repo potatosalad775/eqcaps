@@ -1,0 +1,38 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"abstract": true,
+	"id": "azla-kt02h20",
+	"schemaVersion": "1.2",
+	"kind": "hardware",
+	"bandCount": 5,
+	"band": {
+		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ"],
+		"freq": { "min": 20, "max": 20000, "step": 2 },
+		"q": { "min": 0.1, "max": 16, "step": 0.001 },
+		"gain": { "min": -12, "max": 12, "step": 0.1 }
+	},
+	"preamp": { "mode": "none" },
+	"protocol": {
+		"handler": "ktmicro-usb-hid",
+		"options": {
+			"enableRegister": "0x24",
+			"enableLast": true,
+			"typeFlag": 8,
+			"freqUnit": 2,
+			"preampRegister": false,
+			"writeWait": 1800
+		},
+		"disconnectOnSave": true
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: how it reads, previews and saves the EQ of its five-band KT02H20 products, and its band editor",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "What AZLA's web app does with its five-band KT02H20 products: 5 bands from register 0x26 in the KT Micro register layout (gain s16 x 10 with the frequency, then Q u16 x 1000 with the type), peaking, low shelf, high shelf, low-pass and high-pass, 20 to 20000 Hz, gain +/-12 dB in 0.1 dB steps and Q 0.1 to 16 (0.001 on the wire), with no pre-gain. The frequency register holds half the Hz, so the editor moves in 2 Hz steps and refuses an odd frequency; Null Audio's app writes the same chip in whole Hz (null-audio-kt02h20), so the unit belongs to the firmware and not to the chip. The app refuses bands that are not in ascending order of frequency; whether the firmware needs that order is not known, and the bridge sends the bands as given. Bit 3 of the type byte is the band's own switch: the app sets it on every band that is on, clears it on every band to turn the EQ off, and keeps the bits above it as the device holds them. After the bands it writes a 1 to register 0x24, only when a band register changed; it never writes a 0 there. A save adds the commit, which it expects no answer to and after which the device may leave USB; it then connects again and reads the bands back. The app waits up to 1.8 s for the answer to each write and takes a value other than 3 or 0x4f as a refusal. Deliberate differences: the bridge writes every band register and the 1 to 0x24 on every push, with bit 3 set and the bits above it cleared, where the app first reads all ten registers, writes only those that differ, reads them back and, after a failure, writes the old values back; it waits for each write's answer as long as the app does but does not look at it; it sends the commit with every push, so every push is the app's save and not its preview; and it turns the EQ off with a 0 to register 0x24, as on other KT02H20 firmware, where the app clears each band's switch. A device the app switched off therefore still reads as on here, with its bands as they were. Before any of this the app reads register 1 and goes on only if it holds neither 1 nor 0x300; the bridge goes by the USB identity. Some units answer a read without repeating the register; the app then opens the device anew before each request, which the bridge does not do, so such a unit times out. These are the app's editor limits, not verified firmware limits, and nothing here is confirmed on a device. Out of scope: the app's firmware update."
+	}
+}

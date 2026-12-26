@@ -1,0 +1,37 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "azla-kt0231h",
+	"id": "azla-jyp",
+	"device": { "brand": "AZLA", "model": "JYP" },
+	"match": {
+		"usb": [
+			{
+				"vendorId": [
+					"0x0104",
+					"0x0661",
+					"0x0663",
+					"0x0666",
+					"0x0762",
+					"0x0d8c",
+					"0x2fc6",
+					"0x31b2",
+					"0x3302",
+					"0x35d8",
+					"0xb44d"
+				],
+				"productName": "JYP"
+			}
+		]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: the USB product name it takes for this product, \"JYP\", and the vendor ids its chooser lets through",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "Named as its USB descriptor names it; which of the products the app lists it is, is not known. The app names no USB id for it: it accepts the exact USB product name under any of the eleven vendor ids its chooser lets through, on the interface whose report 0x4B carries 10 bytes each way, and then only if the device identifies itself as a KT0231."
+	}
+}

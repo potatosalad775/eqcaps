@@ -1,0 +1,29 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"extends": "walkplay-hid",
+	"abstract": true,
+	"id": "azla-walkplay",
+	"bandCount": 10,
+	"band": {
+		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ"],
+		"freq": { "min": 20, "max": 20000, "step": 1 },
+		"q": { "min": 0.5, "max": 5, "step": 0.00390625 },
+		"gain": { "min": -12, "max": 12, "step": 0.00390625 }
+	},
+	"preamp": { "mode": "none" },
+	"protocol": {
+		"options": { "defaultSlot": 14, "preampWithBands": true },
+		"presets": [{ "id": 14, "name": "Custom" }]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: the commands it sends to its Walkplay-protocol DAC, the tags of its sound modes, and its band editor",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "What AZLA's web app does with its Walkplay-protocol DAC: 10 bands of peaking, low shelf, high shelf, low-pass and high-pass, 20 to 20000 Hz in whole Hz, gain +/-12 dB and Q 0.5 to 5, both typed freely and sent in 256ths, with no pre-gain: the app sends 0 in each band's pre-gain byte and, with a save, a pre-gain of 0 dB (0x03). For earphones it advises no more than +6 dB below 1 kHz and +4 dB from there up, without enforcing it. It writes the ten band frames, then [1,0x0A,4,0,0,FF,FF] to play them; a save adds the 0 dB pre-gain and, 1.1 s later, [1,0x01,0], after which the app waits two seconds. Every band carries a tag: 13, 11, 16, 12 and 20 for the app's five sound modes and 14 for anything else, which is what the bridge sends. The app reads only that tag from the device ([0x80,0x09,0], byte 35 of the answer) and never the bands, which it keeps in the browser; whether the device answers a band read is not known. It has no EQ switch: off is ten peaking bands at 0 dB. Deliberate differences: the bridge leaves the device's pre-gain alone, where the app sets it to 0 dB with every save; it waits 1 s before the save, not 1.1 s; and after a push it reads the bands back and sends a lost one again, which the app never does. The shelves differ as on every Walkplay device (walkplay-hid): the app sends a low shelf with a fixed slope and a high shelf at 0.85 of its gain on a coarser scale, and refuses a high shelf whose poles come within 0.001 of the unit circle. These are the app's editor limits, not verified firmware limits, and nothing here is confirmed on a device. Out of scope: the app's firmware update."
+	}
+}

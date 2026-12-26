@@ -1,0 +1,18 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "azla-kt02h20",
+	"id": "azla-three-stars-earphones",
+	"device": { "brand": "AZLA", "model": "THREE STARS Earphones" },
+	"match": { "usb": [{ "vendorId": "0x3302", "productId": "0x2062" }] },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: the USB id it takes for this product, 0x3302:0x2062, and what it found the product to hold as shipped",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "Matched by USB id alone: the app compares the USB product name \"THREE STARS Earphones\" without regard to case, repeated spaces or what trails it, so the exact string the device reports is not known. Walkplay's catalog lists the id under scheme 17, whose group also matches it; this profile wins. Warning: by the app's account the product can hold, with every band switched off, frequency registers that read 33240 and 61340 Hz in its last two bands, outside the editor's range; the app then shows its default bands, and the bridge reads the registers as they are."
+	}
+}

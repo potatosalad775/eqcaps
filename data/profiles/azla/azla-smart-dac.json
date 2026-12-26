@@ -1,0 +1,20 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "azla-kt02h20",
+	"id": "azla-smart-dac",
+	"device": { "brand": "AZLA", "model": "SMART DAC" },
+	"match": {
+		"usb": [{ "vendorId": "0x3302", "productId": "0x2010", "productName": "AZLA-SMART DAC" }]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: the USB product name it takes for this product, \"AZLA-SMART DAC\", and 0x3302:0x2010 among the USB ids it keeps in its chooser",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "Named as its USB descriptor names it; which of the products the app lists (AIM-C, AIM8, AWACS, DMO-0, PATINA) report this name is not known. The app accepts the product by its exact USB product name, on the interface whose report 0x4B carries 10 bytes each way; the USB id is the one Walkplay's catalog gives the name, which the app keeps in its chooser without naming it. The catalog lists it under scheme 17, whose group also matches it; this profile wins, and differs from the group in its high shelf, its +/-12 dB and its Q up to 16."
+	}
+}
