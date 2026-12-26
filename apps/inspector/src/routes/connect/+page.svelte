@@ -387,7 +387,7 @@
 			{#if !testing}
 				<div class="space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
 					{#if pulled && channels}
-						{@const apart = channels.length > 1}
+						{const apart = $derived(channels.length > 1)}
 						<details open={!profile || !!listedEq}>
 							<summary class="cursor-pointer font-medium">
 								The EQ on the device now
@@ -466,8 +466,10 @@
 									</div>
 
 									{#if ch.findings}
-										{@const lines = findingLines(ch.findings, ch.filters)}
-										{@const which = ch.channel ? `the ${ch.channel.toLowerCase()} channel` : ''}
+										{const lines = $derived(findingLines(ch.findings, ch.filters))}
+										{const which = $derived(
+											ch.channel ? `the ${ch.channel.toLowerCase()} channel` : ''
+										)}
 										<div>
 											<h3 class="font-medium">
 												Check {which ? `${which} ` : ''}against {profile?.id}{listedEq
@@ -591,7 +593,7 @@
 								</div>
 							{/if}
 							{#if device}
-								{@const c = device.capabilities}
+								{const c = $derived(device.capabilities)}
 								<p class="text-xs text-zinc-500">
 									Reads {c.canRead ? 'yes' : 'no'} · writes {c.canWrite ? 'yes' : 'no'} · preamp
 									{c.readsPreamp ? 'read' : 'not read'} · preset slots {c.slots.length || 'none'}

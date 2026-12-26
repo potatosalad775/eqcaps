@@ -256,7 +256,7 @@
 	{:else}
 		<ol class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
 			{#each planned as s (s.id)}
-				{@const state = stepState(s, entries)}
+				{const state = $derived(stepState(s, entries))}
 				<li>
 					<button
 						type="button"

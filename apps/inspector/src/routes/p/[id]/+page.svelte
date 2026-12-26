@@ -45,7 +45,7 @@
 		<a href={resolve('/')}>Search</a> instead.
 	</p>
 {:else}
-	{@const p = profile}
+	{const p = $derived(profile)}
 	<article class="space-y-8">
 		<header class="space-y-2">
 			<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -217,7 +217,7 @@
 					</thead>
 					<tbody>
 						{#each p.meta.sources as s, i (i)}
-							{@const href = sourceHref(s)}
+							{const href = $derived(sourceHref(s))}
 							<tr class="border-b border-zinc-100 align-top dark:border-zinc-900">
 								<td class="py-1.5 pr-4 whitespace-nowrap">
 									{s.kind}
