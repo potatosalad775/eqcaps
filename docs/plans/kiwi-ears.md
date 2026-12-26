@@ -65,14 +65,16 @@ Kiwi Ears' web EQ, `https://equalizer.kiwiears.com`, read 2026-11-09 for facts o
   flag 0x4F on every write and reads each one back. No Kiwi profile: the id stays in Walkplay's
   SchemeNo19 group.
 
-### Where the bridge differs on the SPV4040B
+### How the bridge follows it on the SPV4040B
 
-`walkplay-hid` writes 0x18 in byte 2 of a band write where the app writes 0x21, the block's
-length. It writes the pre-gain into every band and preset 101, where the app keeps the bytes it
-read. It saves a second after the apply in the same push, and writes the global gain in whole dB
-only. Walkplay's web app also writes 0x18 on every scheme but 32, including SchemeNo11, where its
-catalog lists an SPV6040. At whole dB, the app's global gain frame is the same as Walkplay's
-pre-gain slider sends, `[1,3,2,0,dB]`.
+As the app does: the chip checked first, only the changed bands sent (33 in byte 2, the pre-gain
+and preset bytes as read), the global gain in half dB, everything read back before the save, and a
+reconnect after it. A band that isn't peaking is refused, as the app won't edit one. It differs in
+three ways: a push saves unless told not to, an unanswered read is asked again, and the firmware is
+only checked by the profile's match, which a device whose firmware isn't read passes.
+
+Walkplay's own web app writes bands differently (0x18 in byte 2, the pre-gain and preset in every
+band) on every scheme but 32, including SchemeNo11, where its catalog lists an SPV6040.
 
 ## Disagreements with the bridge and data
 
@@ -134,6 +136,5 @@ each push, and Mute doesn't fit a dB range.
    their own vendor apps are the reference.
 3. **Devices nobody here has**: confirm USB product names, the S-Link pair's register maps, the
    Allegro Pro's frequency unit, and that `0x3006` is the Belle.
-4. **`0666:0999`**: which product it is, its USB product name and firmware, whether it takes a
-   band write with 0x18 in byte 2 as the bridge sends it, and whether the global gain acts before
-   the EQ.
+4. **`0666:0999`**: which product it is, its USB product name and firmware, and whether the global
+   gain acts before the EQ.
