@@ -1,0 +1,20 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "azla-walkplay",
+	"id": "azla-usb-dac-a500",
+	"device": { "brand": "AZLA", "model": "USB DAC-A500" },
+	"match": {
+		"usb": [{ "vendorId": "0x3302", "productId": "0x4330", "productName": "AZLA USB DAC-A500" }]
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: the USB id and product name it takes for the A500, 0x3302:0x4330 \"AZLA USB DAC-A500\"",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "The A500 of the app's product list. The app takes it only under this USB id with this exact product name, and only on the interface whose report 0x4B carries at least 36 bytes each way. Walkplay's catalog lists the same id under scheme 16, whose group also matches it; this profile wins."
+	}
+}

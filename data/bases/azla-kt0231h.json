@@ -1,0 +1,38 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"abstract": true,
+	"id": "azla-kt0231h",
+	"schemaVersion": "1.2",
+	"kind": "hardware",
+	"bandCount": 6,
+	"band": {
+		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ"],
+		"freq": { "min": 20, "max": 20000, "step": 1 },
+		"q": { "min": 0.1, "max": 16, "step": 0.001 },
+		"gain": { "min": -12, "max": 12, "step": 0.1 }
+	},
+	"preamp": { "mode": "none" },
+	"protocol": {
+		"handler": "ktmicro-usb-hid",
+		"options": {
+			"baseRegister": "0x35",
+			"enableRegister": "0x34",
+			"enableLast": true,
+			"typeFlag": 8,
+			"preampRegister": false,
+			"writeWait": 1800
+		},
+		"disconnectOnSave": true
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: how it reads, previews and saves the EQ of its six-band KT0231H product, and its band editor",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "What AZLA's web app does with its six-band KT0231H product: 6 bands from register 0x35 in the KT Micro register layout (gain s16 x 10 with the frequency in whole Hz, then Q u16 x 1000 with the type), peaking, low shelf, high shelf, low-pass and high-pass, 20 to 20000 Hz, gain +/-12 dB in 0.1 dB steps and Q 0.1 to 16 (0.001 on the wire), with no pre-gain. The app refuses bands that are not in ascending order of frequency; whether the firmware needs that order is not known, and the bridge sends the bands as given. Register 0x34 is the EQ switch, 1 on and 0 off, which the app writes after the bands and only when it changes. The app keeps bit 3 of each type byte, and the bits above it, as the device holds them. A save adds the commit, which it expects no answer to and after which the device may leave USB; it then connects again and reads the bands back. The app waits up to 1.8 s for the answer to each write and takes a value other than 3 or 0x4f as a refusal. Deliberate differences: the bridge writes every band register and the 1 to 0x34 on every push, with bit 3 of the type byte set and the bits above it cleared, as Walkplay's app writes this chip (walkplay-ktmicro-scheme19), where AZLA's app reads all twelve registers first, writes only those that differ, reads them back and, after a failure, writes the old values back; it waits for each write's answer as long as the app does but does not look at it; and it sends the commit with every push, so every push is the app's save and not its preview. Before any of this the app reads register 1 and goes on only if it holds 0x300 and registers 2 to 5 spell 0231; the bridge goes by the USB identity. These are the app's editor limits, not verified firmware limits, and nothing here is confirmed on a device. Out of scope: the app's firmware update."
+	}
+}
