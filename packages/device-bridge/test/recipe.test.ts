@@ -22,7 +22,7 @@ import { profiles, PROTOCOLS } from './data.ts';
 import { FakeQudelix, FakeQudelixV2 } from './fake-qudelix.ts';
 import { FakeDs3 } from './fake-ds3.ts';
 import { FakeTopping } from './fake-topping.ts';
-import { FakeWalkplay } from './fake-walkplay.ts';
+import { FakeSpv, FakeWalkplay } from './fake-walkplay.ts';
 import type { ToppingFamily } from '../src/handlers/topping-usb-hid.ts';
 import { noSleep } from './replay.ts';
 
@@ -138,8 +138,11 @@ function fosiFake(handler: string) {
  * Walkplay's devices answer the read of each band that follows a write, which an echo of the
  * request is too short for: the handler would wait 600 ms for it, and then check nothing.
  */
-function walkplayFake(handler: string) {
-	return handler === 'walkplay-hid' ? new FakeWalkplay() : undefined;
+function walkplayFake(handler: string, options: unknown) {
+	if (handler !== 'walkplay-hid') return undefined;
+	return (options as { editInPlace?: boolean } | undefined)?.editInPlace
+		? new FakeSpv()
+		: new FakeWalkplay();
 }
 
 describe.each(Object.entries(PROTOCOLS))('%s', (profileId, protocol) => {
@@ -151,7 +154,7 @@ describe.each(Object.entries(PROTOCOLS))('%s', (profileId, protocol) => {
 			qudelixFake(profile, protocol.handler) ??
 			toppingFake(protocol.handler, protocol.options ?? {}) ??
 			fosiFake(protocol.handler) ??
-			walkplayFake(protocol.handler) ??
+			walkplayFake(protocol.handler, protocol.options) ??
 			(kind === 'hid' ? hidSink(writeAck) : streamSink(kind));
 		const device = openDevice(transport, protocol, { sleep: noSleep });
 		const driven = [undefined, ...device.capabilities.eqs.map((e) => e.id)];
