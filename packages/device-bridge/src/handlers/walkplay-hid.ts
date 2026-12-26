@@ -28,6 +28,11 @@
 // factory reset and reset a Tanchjim Space II's DAC settings: never send them. A push then reads
 // its bands back and sends a lost one again.
 //
+// Kiwi Ears' web EQ edits a SpaceTouch SPV4040B in place (`editInPlace`): it reads the chip (0x0E),
+// the gain and every band, sends only the bands that change, each as the block it read (33 bytes
+// from byte 3, and 33 in byte 2) with new coefficients, frequency, Q and gain, then the apply, and
+// reads everything back before it lets the user save. Its gain is s16 LE ×256 dB, in half dB.
+//
 // Firmware (0x0C) and the device controls come from NICEHCK's web app (app.nicehck.cn), which
 // drives its Walkplay devices with the same requests: the version is ASCII from byte 3; a control
 // is one byte at byte 3 of its answer, except the mic gain (0x02) and the per-channel gain (0x16,
@@ -51,6 +56,7 @@ import {
 	readI32le,
 	readI8,
 	readU16le,
+	readU32le,
 	U8
 } from '../bytes.ts';
 import { BridgeError } from '../errors.ts';
@@ -98,6 +104,16 @@ export interface WalkplayHidOptions {
 	 * before the save.
 	 */
 	frameDelay?: number;
+	/**
+	 * Whether a push edits the bands the device holds, as Kiwi Ears' app does on a SpaceTouch
+	 * SPV4040B: only what changes is sent, a band keeps its pre-gain and preset bytes, the pre-gain
+	 * goes in fractions of a dB, and the save follows a read-back that agrees, after which the
+	 * device is to be reconnected. A device that holds a band that isn't peaking is refused. The
+	 * other write options don't apply. Default false.
+	 */
+	editInPlace?: boolean;
+	/** With `editInPlace`: the chip id (0x0E, u32 LE) a push needs; another chip is refused. */
+	chipId?: number;
 }
 
 const REPORT_ID = 0x4b;
@@ -108,6 +124,7 @@ const PREAMP = 0x03;
 const MIC_GAIN = 0x02;
 const DAC_DONE = 0x04;
 const FIRMWARE = 0x0c;
+const CHIP = 0x0e;
 /**
  * Every read is sent again this often until it's answered: the PureAural drops requests while
  * it's busy, for up to about 250 ms after a work mode switch and about 50 ms after [1,0x04].
@@ -118,6 +135,11 @@ const APPLY = [WRITE, 0x0a, 0x04, 0x00, 0x00, 0xff, 0xff];
 const SAVE = [WRITE, 0x01, 0x00];
 /** How long Walkplay's app waits between the apply and the save. */
 const SAVE_DELAY_MS = 1000;
+/** `editInPlace`: every report's size, the size of a band's block, and the wait between reports. */
+const REPORT_SIZE = 63;
+const BLOCK_SIZE = 33;
+const BLOCK = [3, 3 + BLOCK_SIZE] as const;
+const IN_PLACE_DELAY_MS = 60;
 /** What `afterControl` sends after a control write. */
 const AFTER_CONTROL: Record<'done' | 'save', number[][]> = {
 	done: [[WRITE, DAC_DONE]],
@@ -208,6 +230,10 @@ export function decodeWalkplayFirmware(d: ArrayLike<number>): string | null {
 	return version || null;
 }
 
+/** The pre-gain of an answer or write: the whole dB, or with `editInPlace` its fraction too. */
+const decodePreamp = (d: ArrayLike<number>, o: WalkplayHidOptions) =>
+	o.editInPlace ? readI16le(d, 3) / 256 : readI8(d, 4);
+
 /** The frames of a push. `held` is the pre-gain the device has, for a push that sets none. */
 function writeFrames(
 	{ filters, preamp, slot, save, coefficients: stored }: PushRequest,
@@ -219,6 +245,25 @@ function writeFrames(
 			'invalid-request',
 			`Walkplay: coefficients go out one per band, designed for ${DESIGN_RATE} Hz`
 		);
+	}
+	if (o.editInPlace) {
+		if (slot !== undefined) {
+			throw new BridgeError('invalid-request', 'Walkplay: a band edited in place keeps its preset');
+		}
+		return [
+			...(preamp === undefined
+				? []
+				: [[WRITE, PREAMP, 0x02, ...le16(field(preamp, 256, I16, 'preamp') & 0xffff)]]),
+			...filters.map((f, i) => {
+				// The coefficients are of the values the device is told, not of the ones asked for.
+				const told = { ...f, q: Math.round(f.q * 256) / 256, gain: Math.round(f.gain * 256) / 256 };
+				const d = encodeWalkplayBand(i, told, 0, 0, stored?.bands[i]);
+				d[2] = BLOCK_SIZE;
+				return d;
+			}),
+			APPLY,
+			...(save === false ? [] : [SAVE])
+		].map((d) => hidFrame(REPORT_ID, d));
 	}
 	const slotByte = field(slot ?? o.defaultSlot ?? 101, 1, U8, 'slot');
 	const inBands = o.preampWithBands ? 0 : (preamp ?? held);
@@ -240,21 +285,21 @@ function writeFrames(
 
 export const walkplayHidCodec: Codec<WalkplayHidOptions, HidFrame> = {
 	types: WALKPLAY_TYPES.types,
-	wire: () => ({
+	wire: (o) => ({
 		freq: grid(1, FREQ),
 		q: grid(256, Q),
 		gain: grid(256, I16),
-		preamp: grid(1, I8)
+		preamp: o.editInPlace ? grid(256, I16) : grid(1, I8)
 	}),
 	encode: (request, o) => writeFrames(request, o),
-	decode(frames) {
+	decode(frames, o) {
 		const state: WriteState = { filters: [] };
 		for (const { data: d } of frames) {
 			if (d[0] !== WRITE) continue;
 			if (d[1] === BAND) {
 				state.filters[d[4]!] = decodeWalkplayBand(d);
-				state.slot = d[35]!;
-			} else if (d[1] === PREAMP) state.preamp = readI8(d, 4);
+				if (!o.editInPlace) state.slot = d[35]!;
+			} else if (d[1] === PREAMP) state.preamp = decodePreamp(d, o);
 		}
 		return state;
 	}
@@ -265,12 +310,23 @@ type Ctx = HandlerContext<HidTransport, WalkplayHidOptions>;
 const send = (ctx: Ctx, bytes: number[]) =>
 	ctx.transport.sendReport(REPORT_ID, Uint8Array.from(bytes));
 
+/** A request as it goes out: padded to the report with `editInPlace`, as Kiwi Ears' app sends it. */
+const sized = (o: WalkplayHidOptions, bytes: ArrayLike<number>) => {
+	const out = new Uint8Array(o.editInPlace ? REPORT_SIZE : bytes.length);
+	out.set(Array.from(bytes));
+	return out;
+};
+
+/** The read of band `index`. */
+const bandRequest = (o: WalkplayHidOptions, index: number) =>
+	sized(o, [READ, BAND, o.editInPlace ? 0x04 : 0x00, 0x00, index, 0x00]);
+
 /** Sends the read [0x80, cmd, …rest] and returns the answer that repeats [0x80, cmd]. */
 const ask = (ctx: Ctx, cmd: number, rest: number[] = [], also = (_d: Uint8Array) => true) =>
 	hidRequest(
 		ctx.transport,
 		REPORT_ID,
-		[READ, cmd, ...rest],
+		sized(ctx.options, [READ, cmd, ...rest]),
 		(d) => d[0] === READ && d[1] === cmd && also(d),
 		1000,
 		`Walkplay 0x${cmd.toString(16)}`,
@@ -348,7 +404,7 @@ async function readBand(ctx: HandlerContext<HidTransport, WalkplayHidOptions>, i
 		const answer = await hidRequest(
 			ctx.transport,
 			REPORT_ID,
-			[READ, BAND, 0x00, 0x00, index, 0x00],
+			bandRequest(ctx.options, index),
 			(d) => d[1] === BAND && d[4] === index && d.length >= 34,
 			600,
 			`Walkplay band ${index}`,
@@ -402,24 +458,120 @@ async function sendFrames(ctx: Ctx, frames: readonly HidFrame[]) {
 /** The pre-gain the device has; undefined if it doesn't answer. */
 async function readPreamp(ctx: Ctx): Promise<number | undefined> {
 	try {
-		return readI8(await ask(ctx, PREAMP, [0x00]), 4);
+		return decodePreamp(await ask(ctx, PREAMP, [0x00]), ctx.options);
 	} catch (error) {
 		ctx.log(`Walkplay: no preamp (${String(error)})`);
 		return undefined;
 	}
 }
 
+/** What the device holds: the pre-gain and the first `count` bands' answers, as they came. */
+async function readHeld(ctx: Ctx, count: number) {
+	const preamp = decodePreamp(await ask(ctx, PREAMP), ctx.options);
+	const bands: Uint8Array[] = [];
+	for (let i = 0; i < count; i++) {
+		await ctx.sleep(IN_PLACE_DELAY_MS);
+		bands.push(
+			await hidRequest(
+				ctx.transport,
+				REPORT_ID,
+				bandRequest(ctx.options, i),
+				(d) => d[0] === READ && d[1] === BAND && d[4] === i && d.length >= BLOCK[1],
+				2000,
+				`Walkplay band ${i}`,
+				RESEND_MS
+			)
+		);
+	}
+	return { preamp, bands };
+}
+
+const sameBlock = (a: Uint8Array, b: Uint8Array) =>
+	a.subarray(...BLOCK).every((v, i) => v === b[BLOCK[0] + i]);
+
+/**
+ * A push with `editInPlace`. Nothing is sent before everything is read and checked, nothing is sent
+ * twice, and nothing is saved unless the device reads back as it was told.
+ */
+async function pushInPlace(ctx: Ctx, request: PushRequest) {
+	const { chipId } = ctx.options;
+	const frames = writeFrames(request, ctx.options);
+	const count = request.filters.length;
+	if (chipId !== undefined) {
+		const chip = readU32le(await ask(ctx, CHIP), 3);
+		if (chip !== chipId) {
+			const name = (id: number) => `0x${id.toString(16).padStart(8, '0')}`;
+			throw new BridgeError(
+				'unsupported',
+				`Walkplay: the chip is ${name(chip)}, and only ${name(chipId)} is written to`
+			);
+		}
+		await ctx.sleep(IN_PLACE_DELAY_MS);
+	}
+	const held = await readHeld(ctx, count);
+	const preamp = request.preamp === undefined ? held.preamp : wirePreamp(request.preamp);
+	const wanted = frames
+		.filter((f) => f.data[1] === BAND)
+		.map(({ data }, i) => {
+			const was = held.bands[i]!;
+			const f = request.filters[i]!;
+			const peaking = WALKPLAY_TYPES.encode('PK');
+			if (data[33] !== peaking || was[33] !== peaking || !decodeWalkplayBand(was)) {
+				throw new BridgeError(
+					'unsupported',
+					`Walkplay: band ${i} can't be edited: only a peaking band can, into a peaking band`
+				);
+			}
+			// Coefficients the wire can't hold wrap, so they don't read back as computed.
+			if (
+				!request.coefficients &&
+				coefficients(decodeWalkplayBand(data)!, readU16le(data, 27)).some((c) => c !== (c | 0))
+			) {
+				throw new BridgeError(
+					'unrepresentable',
+					`Walkplay: band ${i} (${f.freq} Hz, Q ${f.q}, ${f.gain} dB) has a coefficient past Q2.30`
+				);
+			}
+			const edited = sized(ctx.options, data);
+			for (const at of [3, 5, 6, 34, 35]) edited[at] = was[at]!;
+			return edited;
+		});
+	const changed = wanted.filter((d, i) => !sameBlock(d, held.bands[i]!));
+	const out = async (data: ArrayLike<number>) => {
+		await ctx.sleep(IN_PLACE_DELAY_MS);
+		await ctx.transport.sendReport(REPORT_ID, sized(ctx.options, data));
+	};
+	if (preamp !== held.preamp) await out(frames.find((f) => f.data[1] === PREAMP)!.data);
+	for (const d of changed) await out(d);
+	if (changed.length) await out(APPLY);
+	await ctx.sleep(IN_PLACE_DELAY_MS);
+	const now = await readHeld(ctx, count);
+	const wrong = [
+		...(now.preamp === preamp ? [] : [`the pre-gain (${now.preamp} dB, not ${preamp})`]),
+		...wanted.flatMap((d, i) => (sameBlock(d, now.bands[i]!) ? [] : [`band ${i}`]))
+	];
+	if (wrong.length) {
+		throw new BridgeError('rejected', `Walkplay: ${wrong.join(', ')} not taken; nothing was saved`);
+	}
+	if (request.save === false) return { reconnect: false };
+	await out(SAVE);
+	return { reconnect: true };
+}
+
+/** The pre-gain the device is told for `preamp`. */
+const wirePreamp = (preamp: number) => field(preamp, 256, I16, 'preamp') / 256;
+
 export const walkplayHid: HidHandler<WalkplayHidOptions> = {
 	id: 'walkplay-hid',
 	transport: 'hid',
 	codec: walkplayHidCodec,
 
-	capabilities: () => ({
+	capabilities: (_transport, o) => ({
 		canRead: true,
 		canWrite: true,
 		readsPreamp: true,
 		readsSlot: false,
-		writesSlot: true,
+		writesSlot: !o.editInPlace,
 		// A Protocol Micro plays a write once it is applied, without the save (2026-12-24).
 		writesUnsaved: true,
 		writesCoefficients: true,
@@ -433,10 +585,11 @@ export const walkplayHid: HidHandler<WalkplayHidOptions> = {
 		const filters: (Filter | null)[] = [];
 		const biquads: Biquad[] = [];
 		for (let i = 0; i < bands; i++) {
+			if (ctx.options.editInPlace) await ctx.sleep(IN_PLACE_DELAY_MS);
 			const answer = await hidRequest(
 				ctx.transport,
 				REPORT_ID,
-				[READ, BAND, 0x00, 0x00, i, 0x00],
+				bandRequest(ctx.options, i),
 				(d) => d[1] === BAND && d[4] === i && d.length >= 34,
 				2000,
 				`Walkplay band ${i}`,
@@ -454,6 +607,7 @@ export const walkplayHid: HidHandler<WalkplayHidOptions> = {
 	},
 
 	async push(ctx, request) {
+		if (ctx.options.editInPlace) return pushInPlace(ctx, request);
 		const known = request.preamp !== undefined || ctx.options.preampWithBands;
 		const frames = writeFrames(request, ctx.options, known ? undefined : await readPreamp(ctx));
 		await sendFrames(ctx, frames);

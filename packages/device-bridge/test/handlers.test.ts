@@ -69,7 +69,7 @@ import { protocolFor } from './data.ts';
 import { FakeDs3 } from './fake-ds3.ts';
 import { FakeTopping, NO_CONFIG, toppingConfig } from './fake-topping.ts';
 import type { Biquad } from '../src/handler.ts';
-import { FakeWalkplay } from './fake-walkplay.ts';
+import { FakeSpv, FakeWalkplay, SPV4040B } from './fake-walkplay.ts';
 import { noSleep } from './replay.ts';
 
 const pk = (freq: number, gain: number, q = 1): Filter => ({ type: 'PK', freq, gain, q });
@@ -1942,6 +1942,82 @@ describe("Moondrop USB HID as Moondrop's web app drives it", () => {
 		expect(() => moondropUsbHidCodec.encode({ ...two, slot: 2 }, {})).toThrow(
 			expect.objectContaining({ code: 'invalid-request' })
 		);
+	});
+});
+
+describe("A SpaceTouch SPV4040B as Kiwi Ears' web EQ drives it", () => {
+	const spv = (t: FakeSpv) =>
+		openDevice(
+			t,
+			{ handler: 'walkplay-hid', options: { editInPlace: true, chipId: SPV4040B } },
+			{ sleep: noSleep, profile: { bandCount: 8 } }
+		);
+	/** The device's eight bands, with some replaced. */
+	const eq = async (t: FakeSpv, edits: Record<number, Filter> = {}) =>
+		(await spv(t).pull()).filters.map((f, i) => edits[i] ?? f!);
+	const head = (d: Uint8Array, n = 7) => Array.from(d.subarray(0, n));
+
+	test('sends only the band that changed, as the block it read, then the apply and the save', async () => {
+		const t = new FakeSpv();
+		const filters = await eq(t, { 3: pk(300, -4.5) });
+		expect(await spv(t).push({ filters })).toEqual({ reconnect: true });
+		const [band, apply, save, ...rest] = t.writes;
+		expect(rest).toEqual([]);
+		expect(t.requests.every((d) => d.length === 63)).toBe(true);
+		expect(head(band!)).toEqual([0x01, 0x09, 0x21, 0, 3, 0, 0]);
+		// 300 Hz, Q 1, -4.5 dB, peaking, then the pre-gain and preset bytes the device had.
+		expect(Array.from(band!.subarray(27, 36))).toEqual([0x2c, 1, 0, 1, 0x80, 0xfb, 2, 0xfd, 7]);
+		expect(head(apply!)).toEqual([0x01, 0x0a, 4, 0, 0, 0xff, 0xff]);
+		expect(head(save!)).toEqual([0x01, 0x01, 0, 0, 0, 0, 0]);
+	});
+
+	test('reads everything back before the save', async () => {
+		const t = new FakeSpv();
+		await spv(t).push({ filters: await eq(t, { 0: pk(40, 2) }) });
+		const ops = t.requests.map((d) => `${d[0] === 0x80 ? 'r' : 'w'}${d[1]!.toString(16)}`);
+		const bands = Array(8).fill('r9');
+		expect(ops.slice(-22)).toEqual(['re', 'r3', ...bands, 'w9', 'wa', 'r3', ...bands, 'w1']);
+	});
+
+	test('writes the pre-gain in half dB, alone when no band changes', async () => {
+		const t = new FakeSpv();
+		const filters = await eq(t);
+		expect(await spv(t).push({ filters, preamp: -3.5, save: false })).toEqual({ reconnect: false });
+		expect(t.writes.map((d) => head(d, 5))).toEqual([[0x01, 0x03, 2, 0x80, 0xfc]]);
+		expect((await spv(t).pull()).preamp).toBe(-3.5);
+		await spv(t).push({ filters, preamp: -3.5, save: false });
+		expect(t.writes).toHaveLength(1);
+	});
+
+	test('saves nothing and sends nothing again when a band is not taken', async () => {
+		const t = new FakeSpv();
+		const filters = await eq(t, { 7: pk(5000, 3) });
+		t.stuck = true;
+		await expect(spv(t).push({ filters })).rejects.toMatchObject({ code: 'rejected' });
+		expect(t.writes.map((d) => d[1])).toEqual([0x09, 0x0a]);
+	});
+
+	test('writes nothing to another chip, over or into another type, past Q2.30, or to a preset', async () => {
+		const refuses = async (
+			t: FakeSpv,
+			code: string,
+			edit: Filter = pk(40, 2),
+			extra: { slot?: number } = {}
+		) => {
+			const filters = await eq(t, { 0: edit });
+			await expect(spv(t).push({ filters, ...extra })).rejects.toMatchObject({ code });
+			expect(t.writes).toEqual([]);
+		};
+		const other = new FakeSpv();
+		other.chip = 0x49014180;
+		await refuses(other, 'unsupported');
+		const shelf = new FakeSpv();
+		shelf.blocks[0]![30] = 1;
+		await refuses(shelf, 'unsupported');
+		await refuses(new FakeSpv(), 'unsupported', { type: 'LSC', freq: 100, q: 0.7, gain: 3 });
+		await refuses(new FakeSpv(), 'unrepresentable', { type: 'PK', freq: 20000, q: 0.1, gain: 12 });
+		await refuses(new FakeSpv(), 'invalid-request', pk(40, 2), { slot: 1 });
+		expect(spv(new FakeSpv()).capabilities.writesSlot).toBe(false);
 	});
 });
 

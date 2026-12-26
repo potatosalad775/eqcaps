@@ -178,3 +178,88 @@ export class FakeWalkplay implements HidTransport {
 	}
 	async close() {}
 }
+
+/** The coefficients of a peaking band at 0 dB, designed for 96 kHz: [b0, b1, b2, −a1, −a2], Q2.30. */
+function flat(freq: number, q: number) {
+	const w = (2 * Math.PI * freq) / 96000;
+	const alpha = Math.sin(w) / (2 * q);
+	const b1 = (-2 * Math.cos(w)) / (1 + alpha);
+	const b2 = (1 - alpha) / (1 + alpha);
+	const q30 = Int32Array.from([1, b1, b2, -b1, -b2], (c) => Math.round(c * 2 ** 30));
+	return new Uint8Array(q30.buffer);
+}
+
+/** The chip id a SpaceTouch SPV4040B answers. */
+export const SPV4040B = 0x49014080;
+
+/**
+ * A SpaceTouch SPV4040B as Kiwi Ears' web EQ talks to it, simulated from what the app sends and
+ * expects back: a band is a block of 33 bytes, answered as it was written, and the pre-gain is
+ * s16 ×256 dB. It starts with the app's defaults. `sent` holds each write whole.
+ */
+export class FakeSpv implements HidTransport {
+	readonly kind = 'hid' as const;
+	readonly vendorId = 0x0666;
+	readonly productId = 0x0999;
+	readonly productName = 'USB Audio';
+	readonly collections = [];
+	chip = SPV4040B;
+	gain: [number, number] = [0, 0];
+	/** Ignores band writes. */
+	stuck = false;
+	readonly requests: Uint8Array[] = [];
+	readonly blocks: Uint8Array[];
+	private readonly listeners = new Set<(reportId: number, data: Uint8Array) => void>();
+
+	constructor() {
+		this.blocks = [31, 62, 125, 250, 500, 1000, 2000, 4000].map((freq, i) => {
+			const b = new Uint8Array(33);
+			// Bytes the app never touches, set so that a write that drops them shows.
+			b.set([0, i, 0, 0]);
+			b.set(flat(freq, 0.75), 4);
+			b.set([freq & 0xff, freq >> 8, ...le16(0.75), ...le16(0), 2, 0xfd, 7], 24);
+			return b;
+		});
+	}
+
+	/** The writes, in order. */
+	get writes() {
+		return this.requests.filter((d) => d[0] === WRITE);
+	}
+	/** How many reports it has been sent. */
+	get count() {
+		return this.requests.length;
+	}
+
+	async sendReport(_reportId: number, data: Uint8Array) {
+		const d = Uint8Array.from(data);
+		this.requests.push(d);
+		const cmd = d[1]!;
+		if (d[0] === WRITE) {
+			if (cmd === 0x09 && !this.stuck) this.blocks[d[4]!] = d.slice(3, 36);
+			if (cmd === 0x03) this.gain = [d[3]!, d[4]!];
+			return;
+		}
+		const answer = new Uint8Array(63);
+		answer.set([READ, cmd]);
+		if (cmd === 0x0e) {
+			answer.set(
+				[0, 8, 16, 24].map((n) => (this.chip >>> n) & 0xff),
+				3
+			);
+		} else if (cmd === 0x0c) answer.set(Buffer.from('0.2'), 3);
+		else if (cmd === 0x03) answer.set(this.gain, 3);
+		else if (cmd === 0x09) answer.set(this.blocks[d[4]!]!, 3);
+		else return;
+		for (const l of [...this.listeners]) l(0x4b, answer);
+	}
+	async sendFeatureReport() {}
+	async receiveFeatureReport() {
+		return new Uint8Array(63);
+	}
+	onInputReport(listener: (reportId: number, data: Uint8Array) => void) {
+		this.listeners.add(listener);
+		return () => void this.listeners.delete(listener);
+	}
+	async close() {}
+}

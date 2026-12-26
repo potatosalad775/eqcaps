@@ -122,7 +122,9 @@ const OPTIONS: {
 		micGainDone: flag,
 		afterControl: afterControl,
 		preampWithBands: flag,
-		frameDelay: nonNegative
+		frameDelay: nonNegative,
+		editInPlace: flag,
+		chipId: nonNegative
 	},
 	'moondrop-usb-hid': {
 		bandFrame: oneOf('biquad', 'compact', 'wide'),
