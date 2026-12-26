@@ -47,6 +47,33 @@ Kiwi Ears' web EQ, `https://equalizer.kiwiears.com`, read 2026-11-09 for facts o
   (`31B2:5000` against `CB01:5000`), so it can't connect to them, and no product is listed.
   Ignored.
 
+## Two more devices (read 2026-12-25)
+
+- **`0666:0999` "SpaceTouch USB Audio"**: a SpaceTouch SPV4040B, driven with Walkplay's own
+  protocol (report 0x4B, 63 bytes, Q2.30 coefficients at 96 kHz plus the band's metadata), so on
+  `walkplay-hid` here. The app writes only to an SPV4040B on firmware 0.2 and only reads anything
+  else. 8 bands, peaking only and the type not editable, 20–20000 Hz, gain −24…+12 dB, Q 0.1–100,
+  frequencies needn't ascend. A write sends only the bands that changed, each as the block it read
+  with new coefficients and values, then the apply, and reads everything back. Global gain is
+  command 0x03 as s16 ×256 dB, −24…+12 in 0.5 dB steps, counted in the app's response graph.
+  Save is its own button (`[1,1,0]`), and the app then asks for the DAC to be reconnected. Restore
+  defaults sends Walkplay's factory reset, `[1,5,1,3]` then `[1,5,1,2]`. No EQ switch. Which
+  product this is isn't known. Drafted as `kiwi-ears-spacetouch-usb-audio`.
+- **`3302:2334` "USB DSP Audio PRO"**: labelled a six-band test and marked experimental. It's a
+  KT0231 board that Walkplay's catalog puts in SchemeNo19, and the app agrees with how Walkplay's
+  app drives that scheme: EQ switch 0x34, 6 bands from 0x35, global gain 0x57. It also expects
+  flag 0x4F on every write and reads each one back. No Kiwi profile: the id stays in Walkplay's
+  SchemeNo19 group.
+
+### Where the bridge differs on the SPV4040B
+
+`walkplay-hid` writes 0x18 in byte 2 of a band write where the app writes 0x21, the block's
+length. It writes the pre-gain into every band and preset 101, where the app keeps the bytes it
+read. It saves a second after the apply in the same push, and writes the global gain in whole dB
+only. Walkplay's web app also writes 0x18 on every scheme but 32, including SchemeNo11, where its
+catalog lists an SPV6040. At whole dB, the app's global gain frame is the same as Walkplay's
+pre-gain slider sends, `[1,3,2,0,dB]`.
+
 ## Disagreements with the bridge and data
 
 1. **Register 0x24 isn't a slot.** devicePEQ read it with `[3,0,0,0]` and took the answer's first
@@ -107,3 +134,6 @@ each push, and Mute doesn't fit a dB range.
    their own vendor apps are the reference.
 3. **Devices nobody here has**: confirm USB product names, the S-Link pair's register maps, the
    Allegro Pro's frequency unit, and that `0x3006` is the Belle.
+4. **`0666:0999`**: which product it is, its USB product name and firmware, whether it takes a
+   band write with 0x18 in byte 2 as the bridge sends it, and whether the global gain acts before
+   the EQ.

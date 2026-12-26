@@ -1,0 +1,21 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "kiwi-ears-spv4040b",
+	"id": "kiwi-ears-spacetouch-usb-audio",
+	"device": { "brand": "Kiwi Ears", "model": "SpaceTouch USB Audio" },
+	"match": {
+		"usb": [{ "vendorId": "0x0666", "productId": "0x0999" }],
+		"firmware": { "min": "0.2", "max": "0.3" }
+	},
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "Kiwi Ears web EQ (https://equalizer.kiwiears.com): the USB ids it knows, 0x0666:0x0999 \"SPV_USB_AUDIO\", listed as \"SpaceTouch USB Audio\"",
+				"date": "2026-12-25"
+			}
+		],
+		"notes": "The app lists this id under the chip maker's name rather than a product's; which product it is isn't known. The app writes to it only as an SPV4040B on firmware 0.2, and the match's firmware range follows that (a device whose firmware isn't read still matches). Vendor id 0x0666 is the one Walkplay's catalog gives its SPV-chip devices in schemes 10 and 11; product id 0x0999 isn't in that catalog."
+	}
+}
