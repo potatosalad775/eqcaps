@@ -1,0 +1,27 @@
+{
+	"$schema": "../../schema/v1/source.schema.json",
+	"abstract": true,
+	"id": "azla-kt0210",
+	"schemaVersion": "1.2",
+	"kind": "hardware",
+	"bandCount": 5,
+	"band": {
+		"types": ["PK", "LSC", "HSC", "LPQ", "HPQ"],
+		"freq": { "min": 20, "max": 20000, "step": 0.1 },
+		"q": { "min": 0.1, "max": 16, "step": 0.001 },
+		"gain": { "min": -12, "max": 12, "step": 0.1 }
+	},
+	"preamp": { "mode": "none" },
+	"protocol": { "handler": "ktmicro-kt0210-usb-hid", "disconnectOnSave": true },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: how it identifies, reads, previews and saves the EQ of its KT0210 product, and its band editor",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "What AZLA's web app does with its KT0210 product. The chip has 15 filters, two registers each from 0x35 (gain s16 x 10 over Q u16 x 1000; then the frequency in tenths of a Hz, the type and the filter's own switch), read with command 0x21, written with 0x31 and saved with 0x32. The app edits the first five and parks the other ten, switched off, at 20 kHz; a device that holds more than five active filters keeps playing them until the first write. Its editor: peaking, low shelf, high shelf, low-pass and high-pass, 20 to 20000 Hz in 0.1 Hz steps, gain +/-12 dB in 0.1 dB steps and Q 0.1 to 16 (0.001 on the wire), with no pre-gain. The app refuses bands that are not in ascending order of frequency; whether the firmware needs that order is not known, and the bridge sends the bands as given. There is no EQ switch besides the filters' own: the app turns the EQ off by switching all of them off, and so does the bridge, which switches the first five back on to turn it on; a filter that is off reads as an unset band. Before it reads or writes, the app checks four registers (0, 1, 0x15 and 0x18), and so does the bridge, which refuses a device that answers otherwise. A write reads all 30 registers, switches off the parked filters that were on, writes the registers that differ, each answered with a 3, reads all 30 back and compares, and only then saves; nothing answers the save, the device may leave USB after it, and the app connects again and reads the registers back. One deliberate difference: after a failed write the app writes the old values back, and the bridge stops with an error, with nothing saved. Some units answer in a form only the vendor's own codec reads, which the app asks the user to supply; the bridge refuses those. These are the app's editor limits, not verified firmware limits, and nothing here is confirmed on a device. Out of scope: the app's firmware update."
+	}
+}

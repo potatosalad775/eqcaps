@@ -1,0 +1,18 @@
+{
+	"$schema": "../../../schema/v1/source.schema.json",
+	"extends": "azla-kt0210",
+	"id": "azla-aim",
+	"device": { "brand": "AZLA", "model": "AIM" },
+	"match": { "usb": [{ "vendorId": "0x31b2", "productId": "0x0010", "productName": "AZLA-AIM" }] },
+	"meta": {
+		"status": "draft",
+		"sources": [
+			{
+				"kind": "vendor-app",
+				"ref": "AZLA Equalizer 2.0 web app (https://eq.azla.co.kr), as served 2026-12-26: the USB id and product name it takes for this product, 0x31b2:0x0010 \"AZLA-AIM\"",
+				"date": "2026-12-26"
+			}
+		],
+		"notes": "Named as its USB descriptor names it; whether it is the AIM-C, the AIM8 or both of the app's product list is not known. The app takes it on the interface whose report 0x4B carries 10 bytes each way. Older units answer in a form only the vendor's own codec reads, which the app asks the user to supply as a file; the bridge refuses those."
+	}
+}
