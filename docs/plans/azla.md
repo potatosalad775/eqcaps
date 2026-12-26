@@ -3,8 +3,7 @@
 Started 2026-12-26. AZLA's one web app serves four kinds of device: a Walkplay-protocol DAC, two
 five-band KT02H20 products, a six-band KT0231H product, and a KT0210 product. The bridge drives
 the first three kinds on handlers it had, with options, and the KT0210 on a handler of its own.
-Every profile is `draft`: nobody here has an AZLA device. The AIM's base and profile wait for the
-bridge release that carries its handler.
+Every profile is `draft`: nobody here has an AZLA device.
 
 ## The app
 
@@ -67,7 +66,6 @@ only (D25). It runs in Chrome and Edge on Windows. Its firmware update was not r
 
 ## Next
 
-1. **The AIM's base and profile**, once a released bridge has the KT0210 handler.
 1. **A device**: any of the five, recorded with the app.
 2. **The USB ids and names**: JYP's id, the exact THREE STARS string, and which listed product
    reports which name.
