@@ -11,6 +11,7 @@ import { fiioSerialFrame } from '../src/handlers/fiio-usb-serial.ts';
 import { encodeFiioBand } from '../src/handlers/fiio-usb-hid.ts';
 import { JDS_BANDS } from '../src/handlers/jds-labs-usb-serial.ts';
 import { edgeCodec } from '../src/handlers/moondrop-edge-serial.ts';
+import { ktmicroKt0210Codec } from '../src/handlers/ktmicro-kt0210-usb-hid.ts';
 import { ktmicroCodec } from '../src/handlers/ktmicro-usb-hid.ts';
 import { moondropOldFashionedHid } from '../src/handlers/moondrop-old-fashioned-hid.ts';
 import {
@@ -67,6 +68,7 @@ import {
 } from '../src/index.ts';
 import { protocolFor } from './data.ts';
 import { FakeDs3 } from './fake-ds3.ts';
+import { FakeKt0210 } from './fake-kt0210.ts';
 import { FakeTopping, NO_CONFIG, toppingConfig } from './fake-topping.ts';
 import type { Biquad } from '../src/handler.ts';
 import { FakeSpv, FakeWalkplay, SPV4040B } from './fake-walkplay.ts';
@@ -3449,6 +3451,126 @@ describe('Topping', () => {
 			);
 			await expect(device.writeControl('mute', 1)).rejects.toMatchObject({ code: 'unsupported' });
 			expect(settingWrites(t)).toEqual([]);
+		});
+	});
+});
+
+describe('AZLA as its web EQ drives it', () => {
+	const BASE = 0x35;
+	const ON = 0x80000000;
+	/** The AZLA-AIM's protocol, which has no options. */
+	const AIM: Protocol = { handler: 'ktmicro-kt0210-usb-hid', disconnectOnSave: true };
+
+	/** A KT0210 with `seed` in its registers, answering a write with `flag`. */
+	function aim(seed: Record<number, number> = {}, flag = 3) {
+		const t = new FakeKt0210(seed);
+		t.flag = flag;
+		return { t, sent: t.sent, registers: t.registers, writes: () => t.writes };
+	}
+
+	const filters: Filter[] = [
+		pk(60.5, -3.2, 1.4),
+		{ type: 'LSC', freq: 250, gain: 2, q: 0.7 },
+		pk(1000, 0, 1.4),
+		{ type: 'HSC', freq: 4000, gain: -1.5, q: 0.7 },
+		{ type: 'HPQ', freq: 12000, gain: 0, q: 0.707 }
+	];
+
+	test('the AIM takes five bands, parks the other ten filters and saves last', async () => {
+		// Filter 7 is on at 5 kHz, with bits the app keeps.
+		const { t, sent, registers, writes } = aim({ [BASE + 15]: (ON | 0x00a00000 | 50000) >>> 0 });
+		const device = openDevice(t, AIM, { sleep: noSleep });
+		expect(device.capabilities).toMatchObject({
+			writesPreamp: false,
+			writesUnsaved: true,
+			canEnable: true,
+			readsEnabled: true
+		});
+		expect(await device.push({ filters })).toEqual({ reconnect: true });
+		// The parked filter goes off before anything else is written.
+		expect(writes()[0]).toEqual([BASE + 15, 0x31, 0x00a00000 | 50000]);
+		expect(registers.get(BASE)).toBe((((-32 & 0xffff) << 16) | 1400) >>> 0);
+		expect(registers.get(BASE + 1)).toBe((ON | 605) >>> 0);
+		// Low shelf is type 3.
+		expect(registers.get(BASE + 3)).toBe((ON | (3 << 28) | 2500) >>> 0);
+		expect(registers.get(BASE + 15)).toBe(0x00a00000 | 200000);
+		expect(registers.get(BASE + 29)).toBe(200000);
+		expect(sent.at(-1)).toEqual([0, 0x32, 0]);
+		// Every register is read back before the save.
+		expect(sent.slice(-31, -1).map(([r, cmd]) => [r, cmd])).toEqual(
+			Array.from({ length: 30 }, (_, i) => [BASE + i, 0x21])
+		);
+		expect((await device.pull()).filters).toEqual(filters);
+	});
+
+	test('a second push of the same bands writes nothing, and save: false sends no save', async () => {
+		const { t, sent, writes } = aim();
+		const device = openDevice(t, AIM, { sleep: noSleep });
+		await device.push({ filters });
+		sent.length = 0;
+		expect(await device.push({ filters, save: false })).toEqual({ reconnect: false });
+		expect(writes()).toEqual([]);
+		expect(sent.some(([, cmd]) => cmd === 0x32)).toBe(false);
+	});
+
+	test('the EQ switch is the filters own: off clears them all, on sets the first five', async () => {
+		const { t, registers } = aim();
+		const device = openDevice(t, AIM, { sleep: noSleep });
+		await device.push({ filters, save: false });
+		await device.setEnabled(false);
+		expect(await device.eqEnabled()).toBe(false);
+		expect((await device.pull()).filters).toEqual([null, null, null, null, null]);
+		await device.setEnabled(true);
+		expect(await device.eqEnabled()).toBe(true);
+		expect((await device.pull()).filters).toEqual(filters);
+		expect(registers.get(BASE + 11)! & ON).toBe(0);
+	});
+
+	test('a device that fails the identity check, or refuses a write, is not saved to', async () => {
+		const other = aim({ 0x15: 0x2a2a2a32 });
+		const refused = openDevice(other.t, AIM, { sleep: noSleep });
+		await expect(refused.push({ filters })).rejects.toMatchObject({ code: 'unsupported' });
+		await expect(refused.pull()).rejects.toMatchObject({ code: 'unsupported' });
+		expect(other.writes()).toEqual([]);
+
+		const deaf = aim({}, 0);
+		const device = openDevice(deaf.t, AIM, { sleep: noSleep });
+		await expect(device.push({ filters })).rejects.toMatchObject({ code: 'rejected' });
+		expect(deaf.sent.some(([, cmd]) => cmd === 0x32)).toBe(false);
+	});
+
+	test('more than five bands are refused, and the codec round-trips', () => {
+		expect(() => ktmicroKt0210Codec.encode({ filters: [...filters, pk(100, 1)] }, {})).toThrow(
+			BridgeError
+		);
+		const frames = ktmicroKt0210Codec.encode({ filters }, {});
+		expect(frames).toHaveLength(31);
+		expect(ktmicroKt0210Codec.decode(frames, {}).filters).toEqual(filters);
+	});
+
+	test('the A500 gets its bands tagged 14 with no pre-gain, then the apply and the save', () => {
+		const p = protocol('azla-usb-dac-a500');
+		if (p.handler !== 'walkplay-hid') throw new Error('not on walkplay-hid');
+		const frames = walkplayHidCodec.encode({ filters: [pk(31, 2), pk(62, -1)] }, p.options ?? {});
+		expect(frames.map((f) => [...f.data.slice(0, 2)])).toEqual([
+			[1, 9],
+			[1, 9],
+			[1, 0x0a],
+			[1, 1]
+		]);
+		expect([frames[0]!.data[33], frames[0]!.data[34], frames[0]!.data[35]]).toEqual([2, 0, 14]);
+	});
+
+	test('the five-band KT02H20 products halve the frequency and switch on after the bands', () => {
+		const p = protocol('azla-smart-dac');
+		if (p.handler !== 'ktmicro-usb-hid') throw new Error('not on ktmicro-usb-hid');
+		const [a, b] = ktmicroCodec.encode({ filters: [{ ...pk(250, -2), type: 'HSC' }] }, p.options!);
+		expect([...a!.data]).toEqual([0x26, 0, 0, 0, 0x57, 0, 0xec, 0xff, 125, 0]);
+		expect(b!.data[8]).toBe(8 + 4);
+		expect(p.options).toMatchObject({ enableRegister: 0x24, enableLast: true });
+		expect(protocol('azla-jyp').options).toMatchObject({
+			baseRegister: 0x35,
+			enableRegister: 0x34
 		});
 	});
 });

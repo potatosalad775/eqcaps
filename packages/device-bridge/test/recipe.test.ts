@@ -21,6 +21,7 @@ import {
 import { profiles, PROTOCOLS } from './data.ts';
 import { FakeQudelix, FakeQudelixV2 } from './fake-qudelix.ts';
 import { FakeDs3 } from './fake-ds3.ts';
+import { FakeKt0210 } from './fake-kt0210.ts';
 import { FakeTopping } from './fake-topping.ts';
 import { FakeSpv, FakeWalkplay } from './fake-walkplay.ts';
 import type { ToppingFamily } from '../src/handlers/topping-usb-hid.ts';
@@ -155,6 +156,7 @@ describe.each(Object.entries(PROTOCOLS))('%s', (profileId, protocol) => {
 			toppingFake(protocol.handler, protocol.options ?? {}) ??
 			fosiFake(protocol.handler) ??
 			walkplayFake(protocol.handler, protocol.options) ??
+			(protocol.handler === 'ktmicro-kt0210-usb-hid' ? new FakeKt0210() : undefined) ??
 			(kind === 'hid' ? hidSink(writeAck) : streamSink(kind));
 		const device = openDevice(transport, protocol, { sleep: noSleep });
 		const driven = [undefined, ...device.capabilities.eqs.map((e) => e.id)];

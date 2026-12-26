@@ -23,6 +23,11 @@
 // register 0x3d, a 1 to register 0x3c before them, the DAC offset in dB in register 0x79, and its
 // preset index in 0x70. Its save ends with cmd 0x63, not 0x53, which it never sends to this chip:
 // `commitCommand` says so.
+//
+// AZLA's web EQ (eq.azla.co.kr) drives its KT02H20 and KT0231H products with the same registers and
+// reads bit 3 of the type byte as the band's own switch on the KT02H20: set on a band that is on,
+// cleared on all to turn the EQ off. Its KT0210 has commands and a layout of its own
+// (ktmicro-kt0210-usb-hid.ts).
 
 import type { Filter } from '@potatosalad775/eqcaps-core';
 import {

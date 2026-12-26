@@ -6,6 +6,7 @@ import { fiioUsbHid } from './fiio-usb-hid.ts';
 import { fiioUsbSerial } from './fiio-usb-serial.ts';
 import { fosiAudioUsbHid } from './fosi-audio-usb-hid.ts';
 import { jdsLabsUsbSerial } from './jds-labs-usb-serial.ts';
+import { ktmicroKt0210UsbHid } from './ktmicro-kt0210-usb-hid.ts';
 import { ktmicroUsbHid } from './ktmicro-usb-hid.ts';
 import { moondropEdgeSerial } from './moondrop-edge-serial.ts';
 import { moondropOldFashionedHid } from './moondrop-old-fashioned-hid.ts';
@@ -31,6 +32,7 @@ export const HANDLERS = {
 	'moondrop-old-fashioned-hid': moondropOldFashionedHid,
 	'conexant-usb-hid': conexantUsbHid,
 	'ktmicro-usb-hid': ktmicroUsbHid,
+	'ktmicro-kt0210-usb-hid': ktmicroKt0210UsbHid,
 	'fosi-audio-usb-hid': fosiAudioUsbHid,
 	'topping-usb-hid': toppingUsbHid,
 	'qudelix-usb-hid': qudelixUsbHid,
