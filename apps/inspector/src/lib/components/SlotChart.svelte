@@ -40,7 +40,7 @@
 </script>
 
 {#snippet window(d: Domain, variant: boolean)}
-	{@const dots = points(d)}
+	{const dots = $derived(points(d))}
 	{#if dots.length > 0}
 		{#each dots as f, i (i)}
 			<span
@@ -51,7 +51,7 @@
 			></span>
 		{/each}
 	{:else}
-		{@const [lo] = span(d)}
+		{const [lo] = $derived(span(d))}
 		<span
 			class="absolute inset-y-1 rounded-sm {variant
 				? 'border border-dashed border-amber-500 bg-amber-400/20'
