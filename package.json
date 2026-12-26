@@ -18,7 +18,7 @@
 	"scripts": {
 		"lint": "prettier --check . && npm run data:format -- --check && eslint .",
 		"format": "prettier --write . && npm run data:format",
-		"check": "node scripts/codegen.ts --check && node --conditions=eqcaps:source scripts/conformance.ts --check && node --conditions=eqcaps:source scripts/walkplay-catalog.ts --check && node scripts/docs-check.ts && tsc -p tsconfig.json && npm run check -w apps/inspector",
+		"check": "node scripts/codegen.ts --check && node --conditions=eqcaps:source scripts/conformance.ts --check && node --conditions=eqcaps:source scripts/walkplay-catalog.ts --check && node scripts/docs-check.ts && tsc -p tsconfig.json && tsc -p tools/loopback && npm run check -w apps/inspector",
 		"test": "vitest --run",
 		"test:watch": "vitest",
 		"build": "npm run build --workspaces --if-present",
@@ -29,7 +29,8 @@
 		"data:walkplay": "node --conditions=eqcaps:source scripts/walkplay-catalog.ts",
 		"data:build": "node --conditions=eqcaps:source packages/build/src/cli.ts build --out dist/site/v1",
 		"release": "node scripts/release.ts",
-		"inspector:dev": "npm run dev -w apps/inspector"
+		"inspector:dev": "npm run dev -w apps/inspector",
+		"loopback": "node tools/loopback/server.ts"
 	},
 	"engines": {
 		"node": ">=22.18"

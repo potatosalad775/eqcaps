@@ -1,0 +1,6 @@
+{
+	// The spike runs in a browser, so it is typechecked apart from the platform-free packages.
+	"extends": "../../tsconfig.json",
+	"compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"] },
+	"include": ["*.ts"]
+}

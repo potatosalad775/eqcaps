@@ -141,8 +141,8 @@ export default defineConfig(
 		languageOptions: { globals: { ...globals.browser } }
 	},
 	{
-		// Userscripts run in the vendor app's page.
-		files: ['tools/userscripts/**'],
+		// Userscripts run in the vendor app's page, the loopback spike in its own.
+		files: ['tools/userscripts/**', 'tools/loopback/**'],
 		languageOptions: { globals: { ...globals.browser } }
 	},
 	...boundaries,
