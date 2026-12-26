@@ -44,8 +44,6 @@ for (const p of Object.values(PROTOCOLS)) add(p.handler, p.options);
 for (const v of KNOWN_HID_VENDORS) add(guessProtocol(v)!.handler, guessProtocol(v)!.options);
 // Airoha: the BLE layout, which the handler takes from the transport.
 add('airoha', { ble: true }, { kind: 'ble' });
-// Walkplay: bands edited in place, which no profile uses yet.
-add('walkplay-hid', { editInPlace: true });
 // Qudelix: the speaker EQ, which an operation selects (SPEC §9.2), not a profile's options.
 add('qudelix-usb-hid');
 add('qudelix-usb-hid', { group: 'spk' }, { eq: 'spk' });
