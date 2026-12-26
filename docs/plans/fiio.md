@@ -1,11 +1,11 @@
 # FiiO Control, against the FiiO profiles
 
 The FiiO, Snowsky and JadeAudio profiles came from devicePEQ and were out of date: a user reported
-that the Snowsky Tiny A has 10 bands, not 5. FiiO's web app, fiiocontrol.fiio.com, is the
-reference (D50), read for facts only (D25) and cited as a `vendor-app` source: version 4.3.4 of
-2026-10-13, read on 2026-11-03, version 4.4.6 of 2026-11-21, read on 2026-11-26, and version
-4.5.4 of 2026-12-09, read on 2026-12-11. Nothing here has run on a device: every profile stays
-`draft`.
+that the Snowsky Tiny A has 10 bands, not 5. FiiO's web app, fiiocontrol.fiio.com, is the reference
+(D50), read for facts only (D25) and cited as a `vendor-app` source: version 4.3.4 of 2026-10-13,
+read on 2026-11-03, version 4.4.6 of 2026-11-21, read on 2026-11-26, version 4.5.4 of 2026-12-09,
+read on 2026-12-11, and version 4.5.5 of 2026-12-17, read on 2026-12-26. Nothing here has run on a
+device: every profile stays `draft`.
 
 ## FiiO Control 4.3.4 (2026-11-03)
 
@@ -60,7 +60,7 @@ Mini and ROO profiles are the app's default layout, as for the profiles of 2026-
   custom presets. `snowsky-kora` follows; its 10 bands are the app's default layout.
 - **BTR17**: 4.5.4 opened its editor to all seven filter types, and `fiio-btr17` allows them.
   Until then the app offered peaking and shelves only, so older firmware may not take the rest.
-- **KA15**: 4.5.3 moved its custom presets from 7–9 to 160–162, as a fix; Close EQ stays 10. The
+- **KA15**: 4.5.3 moved its custom presets from 7–9 to 160–162, as a fix. The
   profile follows. devicePEQ's capture of 2026-05-03 shows a KA15 on preset 9, so firmware that
   numbers them the old way exists (Next 9).
 - **JK13**: 4.4.9 renamed it FIIO JK13, and the app also takes firmware that reports "JK13" or
@@ -71,6 +71,19 @@ Mini and ROO profiles are the app's default layout, as for the profiles of 2026-
   range the app gives it are unchanged; its game slots stay read-only here (Next 6).
 
 Every other model agrees with its profile as it did for 4.4.6, with the same exceptions.
+
+## FiiO Control 4.5.5 (2026-12-26)
+
+- **KA15**: Close EQ is 240, as on most models. It was 10 in 4.5.4; the app moved it to 15 on
+  2026-12-24 and to 240 the day after, with no new version and no changelog entry. The profile
+  follows; which number a device takes is Next 9.
+- **KG13**: the gain range is −24…+12 dB, was ±12. The changelog names the global gain; the
+  editor uses one range for it and the bands.
+- **BTR17**: Retro and the two sDamp presets (8–10), as on the BTR19.
+
+Filter types, gain ranges and presets are unchanged from 4.5.4 for every other model. The
+changelog also has the Kora's firmware update, which the bridge doesn't do, and the KG13's game
+mode without microphone noise reduction.
 
 ## Next
 
@@ -101,5 +114,6 @@ on what a HID profile means for a device the app drives over serial.
    no split yet.
 8. **USB ids**: the app also accepts `0x3302:0x3bc0–2`, `0x0a12:0x4007`, `0x0666:0x0888` and
    `0x31b2:0xfff8`, without saying which models use them. Add them when a device shows up there.
-9. **KA15 custom presets**: which numbers a device takes, 160–162 as the app has it since 4.5.3 or
-   7–9 as the capture of 2026-05-03 shows, and whether that depends on the firmware.
+9. **KA15 presets**: which numbers a device takes, and whether that depends on the firmware. The
+   custom ones are 160–162 in the app since 4.5.3 and 7–9 in the capture of 2026-05-03; Close EQ is
+   240 in the app now, and was 10, then 15.

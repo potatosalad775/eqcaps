@@ -22,7 +22,7 @@
 			{ "id": 160, "name": "USER1", "writable": true },
 			{ "id": 161, "name": "USER2", "writable": true },
 			{ "id": 162, "name": "USER3", "writable": true },
-			{ "id": 10, "name": "Close EQ", "bypass": true }
+			{ "id": 240, "name": "Close EQ", "bypass": true }
 		]
 	},
 	"meta": {
@@ -42,8 +42,13 @@
 				"kind": "vendor-app",
 				"ref": "FiiO Control web app 4.5.4 of 2026-12-09 (https://fiiocontrol.fiio.com): its changelog, and the presets it gives this model",
 				"date": "2026-12-11"
+			},
+			{
+				"kind": "vendor-app",
+				"ref": "FiiO Control web app 4.5.5 of 2026-12-17 (https://fiiocontrol.fiio.com), as served on 2026-12-26: the presets it gives this model",
+				"date": "2026-12-26"
 			}
 		],
-		"notes": "The seed gave this device the Walkplay handler's wire grids, because devicePEQ lets the \"WalkPlay-SchemeNo10\" group that its product id falls in pick the handler; its recorded capture is FiiO's protocol, so it has FiiO's grids (corrected 2026-10-02). FiiO Control 4.5.3 moved this model's custom presets from 7–9 to 160–162, calling the old numbers a bug; Close EQ stays 10. devicePEQ has USER1–3 at 7–9, and its capture of 2026-05-03 shows a device on preset 9, so older firmware may still number them that way."
+		"notes": "The seed gave this device the Walkplay handler's wire grids, because devicePEQ lets the \"WalkPlay-SchemeNo10\" group that its product id falls in pick the handler; its recorded capture is FiiO's protocol, so it has FiiO's grids (corrected 2026-10-02). FiiO Control 4.5.3 moved this model's custom presets from 7–9 to 160–162, calling the old numbers a bug. Close EQ was 10 until the app moved it to 15 on 2026-12-24 and to 240, the number most FiiO models use, on 2026-12-25, both without a changelog entry; no device has confirmed any of the three. devicePEQ has USER1–3 at 7–9, and its capture of 2026-05-03 shows a device on preset 9, so older firmware may still number them that way."
 	}
 }
