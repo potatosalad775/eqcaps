@@ -4,8 +4,8 @@ The FiiO, Snowsky and JadeAudio profiles came from devicePEQ and were out of dat
 that the Snowsky Tiny A has 10 bands, not 5. FiiO's web app, fiiocontrol.fiio.com, is the reference
 (D50), read for facts only (D25) and cited as a `vendor-app` source: version 4.3.4 of 2026-10-13,
 read on 2026-11-03, version 4.4.6 of 2026-11-21, read on 2026-11-26, version 4.5.4 of 2026-12-09,
-read on 2026-12-11, and version 4.5.5 of 2026-12-17, read on 2026-12-26. Nothing here has run on a
-device: every profile stays `draft`.
+read on 2026-12-11, version 4.5.5 of 2026-12-17, read on 2026-12-26, and version 4.5.8 of
+2026-12-30, read on 2026-12-31. Nothing here has run on a device: every profile stays `draft`.
 
 ## FiiO Control 4.3.4 (2026-11-03)
 
@@ -84,6 +84,14 @@ Every other model agrees with its profile as it did for 4.4.6, with the same exc
 Filter types, gain ranges and presets are unchanged from 4.5.4 for every other model. The
 changelog also has the Kora's firmware update, which the bridge doesn't do, and the KG13's game
 mode without microphone noise reduction.
+
+## FiiO Control 4.5.8 (2026-12-31)
+
+- **KA21** (4.5.8, beta, USB HID): the app drives its EQ as it drives the JadeAudio ROO's and the
+  Snowsky Kora's: peaking and shelves, ±12 dB, Q 0.25–8, the same presets with Close EQ (240), EQ
+  always on, three renamable custom presets. `fiio-ka21` follows; its 10 bands are the app's
+  default layout, and its USB vendor ids are the family's, since the app gives none for it.
+- **JadeAudio ROO**: its presets are the same as before.
 
 ## Next
 
