@@ -182,6 +182,7 @@
 					"0xc266",
 					"0xc267",
 					"0xc268",
+					"0xc26d",
 					"0xd2a0",
 					"0xd2a1",
 					"0xd2a2",
@@ -195,6 +196,7 @@
 			{ "vendorId": "0x34be", "productId": "0x0004" },
 			{ "vendorId": "0x35d8", "productId": "0x98d5" },
 			{ "vendorId": "0x36a7", "productId": ["0xa852", "0xa862"] },
+			{ "vendorId": "0x38b1", "productId": "0x3229" },
 			{ "vendorId": "0x39a5", "productId": ["0x3226", "0x3d23"] },
 			{ "vendorId": "0xb44d", "productId": "0x4302" },
 			{
@@ -365,7 +367,7 @@
 			{
 				"kind": "vendor-app",
 				"ref": "Walkplay Android app 2.3.1 (com.ttgk.musicbox): its product catalog, kept in data/catalogs/walkplay.json",
-				"date": "2026-12-31"
+				"date": "2027-01-01"
 			},
 			{
 				"kind": "handler-code",
